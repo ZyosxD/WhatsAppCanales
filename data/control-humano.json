@@ -1,0 +1,8 @@
+{
+  "config": {
+    "diasPausaDefault": 7,
+    "notificarInstantaneo": true,
+    "incluirLinkDirecto": true
+  },
+  "contactosEnPausa": {}
+}
