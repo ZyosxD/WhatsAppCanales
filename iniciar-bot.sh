@@ -6,6 +6,19 @@ CYAN='\033[0;36m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+matrix_effect() {
+    echo -e "${GREEN}"
+    for i in {1..50}
+    do
+        echo -e "$RANDOM 0 1 0 1 1 0 1 0 0 1 0 1 $RANDOM $RANDOM 1 0 1"
+        sleep 0.05
+    done
+    clear
+    echo -e "${NC}"
+}
+
+matrix_effect
+
 echo -e "${GREEN}"
 echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
 echo "           v1.4.3"

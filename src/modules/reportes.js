@@ -28,7 +28,10 @@ class Reportes {
       reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
       reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
       reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n`;
+      reporte += `🚨 Alertas Urgentes: ${stats.alertasUrgentes || 0}\n`;
+      reporte += `⚠️ Alertas Importantes: ${stats.alertasImportantes || 0}\n`;
+      reporte += `💡 Oportunidades: ${stats.alertasOportunidad || 0}\n\n`;
 
       reporte += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {
