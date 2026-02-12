@@ -1,0 +1,51 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+
+Entre [NOMBRE DEL CLIENTE/EMPRESA] (en adelante "EL CLIENTE") y [NOMBRE DEL DESARROLLADOR/AGENCIA] (en adelante "EL PRESTADOR"), se celebra el presente contrato bajo las siguientes cláusulas:
+
+1. OBJETO DEL CONTRATO
+   El desarrollo, implementación y mantenimiento de un Bot de WhatsApp Automatizado ("PROMPT MAESTRO v1.4.3") con las siguientes funcionalidades principales:
+   - Distribución de contenido (Reenvío Canal -> Grupos)
+   - Respuestas automáticas con menú interactivo
+   - Captura de leads mediante formularios conversacionales
+   - Notificaciones instantáneas al administrador
+   - Control humano y pausas automáticas
+   - Reportes diarios de actividad
+
+2. COSTOS Y FORMA DE PAGO
+   a) Costo de Creación/Implementación: $400 USD (pago único al inicio).
+   b) Costo de Mantenimiento Mensual: $50 USD/mes.
+   c) El pago mensual cubre: alojamiento en servidor, monitoreo 24/7, actualizaciones de seguridad y soporte técnico básico.
+
+3. DURACIÓN DEL CONTRATO
+   La duración mínima del servicio es de tres (3) meses a partir de la fecha de entrega. Posteriormente, se renovará automáticamente mes a mes salvo aviso de cancelación con 30 días de anticipación.
+
+4. TERMINACIÓN ANTICIPADA
+   En caso de terminación anticipada por parte de EL CLIENTE antes de cumplir el plazo mínimo de 3 meses, se deberá abonar el monto correspondiente a los meses restantes como penalización.
+
+5. PROPIEDAD INTELECTUAL
+   El código fuente, scripts y arquitectura del Bot son propiedad exclusiva de EL PRESTADOR. EL CLIENTE adquiere una licencia de uso no exclusiva mientras mantenga activo el servicio mensual. La compra del código fuente para uso independiente tiene un costo adicional no incluido en este contrato.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+   EL PRESTADOR no se hace responsable por bloqueos de número de WhatsApp (baneos) derivados del mal uso por parte de EL CLIENTE o cambios en las políticas de Meta/WhatsApp. Se implementan medidas anti-ban, pero el riesgo cero no existe. Tampoco se responsabiliza por pérdidas de servicio debidas a caídas generales de WhatsApp o fallas en el proveedor de internet del servidor.
+
+7. CONFIDENCIALIDAD
+   Ambas partes acuerdan mantener la confidencialidad de la información compartida (datos de clientes, estrategias, código).
+
+8. REQUISITOS TÉCNICOS
+   EL CLIENTE debe proporcionar un número de WhatsApp dedicado para el Bot y mantener la conexión activa (escaneo de QR) cuando sea requerido.
+
+9. SOPORTE TÉCNICO
+   El soporte incluye corrección de errores (bugs) del software. No incluye cambios de funcionalidad o nuevas características, las cuales se cotizarán por separado.
+
+10. JURISDICCIÓN
+    Para la interpretación y cumplimiento de este contrato, las partes se someten a las leyes y tribunales de [CIUDAD/PAÍS].
+
+11. ANEXO TÉCNICO
+    Se adjunta a este contrato el documento "Guía Completa Bot WhatsApp" que detalla las especificaciones funcionales aceptadas.
+
+12. ACEPTACIÓN
+    Leído el presente contrato, ambas partes lo firman en señal de conformidad.
+
+__________________________                  __________________________
+FIRMA EL CLIENTE                            FIRMA EL PRESTADOR
+Fecha: __________________                   Fecha: __________________

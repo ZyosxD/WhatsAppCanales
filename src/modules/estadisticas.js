@@ -10,6 +10,9 @@ class Estadisticas {
       mensajesEnviados: 0,
       errores: 0,
       reenviosExitosos: 0,
+      alertasUrgentes: 0,
+      alertasImportantes: 0,
+      alertasOportunidad: 0,
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
@@ -59,6 +62,13 @@ class Estadisticas {
       } else {
           this.datos.errores++;
       }
+      this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+      if (tipo === 'urgente') this.datos.alertasUrgentes++;
+      if (tipo === 'importante') this.datos.alertasImportantes++;
+      if (tipo === 'oportunidad') this.datos.alertasOportunidad++;
       this.guardarDatos();
   }
 

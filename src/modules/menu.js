@@ -1,5 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
+import ora from 'ora';
+import Table from 'cli-table3';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
@@ -56,14 +58,14 @@ class Menu {
         await this.pausa();
         break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
+          this.mostrarTablaLeads();
           await this.pausa();
           break;
       case 'control_humano':
           await this.menuControlHumano();
           break;
       case 'ver_stats':
-        log.estado(estadisticas.obtenerEstadisticas());
+        this.mostrarTablaEstadisticas();
         await this.pausa();
         break;
       case 'enviar_reporte':
@@ -82,8 +84,9 @@ class Menu {
   }
 
   async configurarOrigen() {
-      log.info('Cargando canales...');
+      const spinner = ora('Cargando canales...').start();
       const canales = await whatsappClient.obtenerCanales();
+      spinner.stop();
 
       if (canales.length === 0) {
           log.warn('No se encontraron canales (newsletters).');
@@ -108,8 +111,9 @@ class Menu {
   }
 
   async configurarDestino() {
-      log.info('Cargando grupos...');
+      const spinner = ora('Cargando grupos...').start();
       const grupos = await whatsappClient.obtenerGrupos();
+      spinner.stop();
 
       if (grupos.length === 0) {
           log.warn('No se encontraron grupos.');
@@ -179,6 +183,50 @@ class Menu {
 
   async pausa() {
     await inquirer.prompt([{ type: 'input', name: 'enter', message: 'Presione Enter para continuar...' }]);
+  }
+
+  mostrarTablaEstadisticas() {
+      const stats = estadisticas.obtenerEstadisticas();
+      const table = new Table({
+          head: [chalk.cyan('Métrica'), chalk.cyan('Valor')],
+          colWidths: [30, 20]
+      });
+
+      table.push(
+          ['📨 Mensajes Recibidos', stats.mensajesRecibidos],
+          ['📤 Mensajes Enviados', stats.mensajesEnviados],
+          ['❌ Errores', stats.errores],
+          ['🔄 Reenvíos Exitosos', stats.reenviosExitosos],
+          ['🚨 Alertas Urgentes', stats.alertasUrgentes || 0],
+          ['⚠️ Alertas Importantes', stats.alertasImportantes || 0],
+          ['💡 Oportunidades', stats.alertasOportunidad || 0]
+      );
+
+      console.log(table.toString());
+  }
+
+  mostrarTablaLeads() {
+      const leads = formulariosLeads.leads;
+      if (leads.length === 0) {
+          log.info('No hay leads capturados.');
+          return;
+      }
+
+      const table = new Table({
+          head: [chalk.cyan('Nombre'), chalk.cyan('Formulario'), chalk.cyan('Teléfono'), chalk.cyan('Fecha')],
+          colWidths: [20, 20, 15, 25]
+      });
+
+      leads.forEach(l => {
+          table.push([
+              l.contacto.nombre.substring(0, 18),
+              l.formulario,
+              l.contacto.numero,
+              new Date(l.fechaCaptura).toLocaleString()
+          ]);
+      });
+
+      console.log(table.toString());
   }
 }
 

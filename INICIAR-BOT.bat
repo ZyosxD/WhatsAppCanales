@@ -20,8 +20,14 @@ if not exist node_modules (
 
 cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+:: Matrix Effect Simulation
+echo [INITIATING MATRIX SEQUENCE...]
+timeout /t 1 >nul
+FOR /L %%i IN (1,1,50) DO (
+    echo %random%%random%%random%%random%%random%%random%%random%%random% 0 1 0 1 1 0 1 0 0 1 0 1 1 0 1 0 %random%%random%
+)
+cls
+
 echo.
 echo  W H A T S A P P   B O T   E M P R E S A R I A L
 echo.

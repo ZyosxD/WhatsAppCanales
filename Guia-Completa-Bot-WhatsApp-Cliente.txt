@@ -1,0 +1,60 @@
+GUÍA COMPLETA PARA EL CLIENTE - BOT DE WHATSAPP EMPRESARIAL v1.4.3
+==================================================================
+
+1. ¿QUÉ ES EL BOT DE WHATSAPP EMPRESARIAL?
+   Es un asistente virtual automatizado que trabaja 24/7 en tu número de WhatsApp Business.
+   Su objetivo principal es ahorrar tiempo al responder preguntas frecuentes, recopilar datos
+   de clientes potenciales (leads) y notificar al administrador cuando se requiere atención humana.
+
+2. ¿QUÉ PUEDE HACER?
+   - Reenvío Masivo: Distribuye contenido desde un canal/newsletter a múltiples grupos.
+   - Respuestas Automáticas: Menú interactivo para clientes que escriben por primera vez.
+   - Captura de Datos: Formularios conversacionales (Nombre, Teléfono, Caso, etc.).
+   - Alertas Inteligentes: Te avisa si un cliente menciona palabras urgentes.
+   - Control Humano: Se pausa automáticamente cuando detecta un lead o urgencia.
+
+3. FUNCIONALIDADES DETALLADAS
+   - Formularios: Pregunta paso a paso. Ejemplo: "¿Tu nombre?", "¿Tu teléfono?", "¿Tu caso?".
+   - Estadísticas: Reporte diario enviado a tu WhatsApp a las 10 PM.
+   - Mensajes Programados: Envía mensajes en fechas y horas específicas.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+   - Un número de WhatsApp Business dedicado (se recomienda no usar el personal).
+   - Un teléfono con conexión a internet para escanear el código QR inicialmente.
+   - Proveer el contenido (textos de bienvenida, preguntas de formularios).
+
+5. PROCESO DE IMPLEMENTACIÓN (Tiempo estimado: 1-3 semanas)
+   Semana 1: Configuración del servidor y estructura básica.
+   Semana 2: Personalización de mensajes y formularios.
+   Semana 3: Pruebas y despliegue final.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+   El bot se ejecuta en un servidor en la nube. Tú solo necesitas mantener el teléfono
+   con batería y conexión (aunque el bot funciona independientemente en la mayoría de casos
+   gracias al sistema multidispositivo de WhatsApp). Recibirás reportes diarios.
+
+7. LIMITACIONES Y CONSIDERACIONES
+   - No enviar spam masivo a números desconocidos (riesgo de baneo).
+   - El bot responde a mensajes de texto. Los audios no son procesados actualmente.
+   - Si WhatsApp Web se desconecta, se requerirá volver a escanear el QR.
+
+8. AHORRO DE TIEMPO Y ROI
+   Un bot promedio ahorra ~36 horas al mes en tareas repetitivas (responder "precios",
+   "ubicación", "horarios"). Esto permite enfocarse en cierres de venta y casos complejos.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+   Q: ¿Puedo usar WhatsApp mientras el bot funciona?
+   A: Sí, pero si respondes a un chat, el bot podría interrumpir. Usa la función de "Pausa" o espera que el bot capture el lead.
+
+   Q: ¿Es seguro?
+   A: Los datos se almacenan de forma local en el servidor. No compartimos datos con terceros.
+
+   Q: ¿Qué pasa si quiero cambiar un mensaje?
+   A: Contacta a soporte y se actualizará en menos de 24 horas.
+
+10. SOPORTE Y CONTACTO
+    Para cualquier problema técnico, contacta a tu proveedor de servicio.
+    Email: soporte@zyosdigital.com
+    Horario de atención: Lunes a Viernes, 9 AM - 6 PM.
+
+==================================================================
