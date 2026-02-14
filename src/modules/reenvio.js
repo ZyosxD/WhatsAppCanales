@@ -3,8 +3,7 @@ import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -96,10 +95,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            estadisticas.registrarReenvio(false);
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
