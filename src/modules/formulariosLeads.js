@@ -20,8 +20,17 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
+            ]
+        },
+        {
+            id: 'accidente',
+            nombre: '🚑 Formulario de Accidente',
+            campos: [
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
+                 { id: 'telefono', pregunta: '¿Tu número de teléfono?', tipo: 'texto', validacion: 'telefono' },
+                 { id: 'fecha', pregunta: '¿Cuándo ocurrió el accidente?', tipo: 'texto' }
             ]
         }
     ];
@@ -37,8 +46,6 @@ class FormulariosLeads {
               this.leads = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
           }
       } catch (e) { log.error('Error cargando leads', e); }
-
-      // Could also load custom forms from file
   }
 
   guardarDatos() {
@@ -76,8 +83,9 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input
       let respuesta = mensajeBody.trim();
+      let error = null;
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -85,8 +93,38 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  error = '❌ Opción no válida. Selecciona un número de la lista.';
               }
+          } else if (!campoActual.opciones.includes(respuesta)) {
+              // Try to fuzzy match or just reject?
+              // Let's reject if not exact match (ignoring case maybe?)
+              const found = campoActual.opciones.find(o => o.toLowerCase() === respuesta.toLowerCase());
+              if (found) respuesta = found;
+              else error = '❌ Opción no válida. Selecciona un número de la lista.';
           }
+      }
+
+      if (!error && campoActual.validacion) {
+          switch (campoActual.validacion) {
+              case 'nombre':
+                  if (respuesta.length < 3) error = '❌ El nombre debe tener al menos 3 letras.';
+                  break;
+              case 'telefono':
+                  if (!/^[\d\s\-\+\(\)]+$/.test(respuesta) || respuesta.length < 7) {
+                      error = '❌ Por favor ingresa un número de teléfono válido.';
+                  }
+                  break;
+              case 'email':
+                   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+                       error = '❌ Por favor ingresa un correo electrónico válido.';
+                   }
+                   break;
+          }
+      }
+
+      if (error) {
+          return `${error}\n\n${campoActual.pregunta}`;
       }
 
       sesion.respuestas[campoActual.id] = respuesta;

@@ -11,6 +11,7 @@ class Estadisticas {
       errores: 0,
       reenviosExitosos: 0,
       porHora: {},
+      alertas: {},
       sesionInicio: new Date().toISOString()
     };
     this.cargarDatos();
@@ -22,6 +23,8 @@ class Estadisticas {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const saved = JSON.parse(data);
         this.datos = { ...this.datos, ...saved };
+        // Ensure alertas object exists if loading from old file
+        if (!this.datos.alertas) this.datos.alertas = {};
       }
     } catch (error) {
       log.error('Error cargando estadísticas', error);
@@ -59,6 +62,14 @@ class Estadisticas {
       } else {
           this.datos.errores++;
       }
+      this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+      if (!this.datos.alertas[tipo]) {
+          this.datos.alertas[tipo] = 0;
+      }
+      this.datos.alertas[tipo]++;
       this.guardarDatos();
   }
 

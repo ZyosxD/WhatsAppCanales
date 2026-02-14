@@ -58,16 +58,19 @@ class ControlHumano {
       const hasta = new Date();
       hasta.setDate(hasta.getDate() + diasPausa);
 
+      const telefono = from.replace('@c.us', '').replace('@g.us', '');
+
       this.contactosEnPausa[from] = {
           id: from,
           nombre,
+          telefono,
           motivo,
           fechaInicio: new Date().toISOString(),
           hasta: hasta.toISOString(),
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${nombre} (${telefono}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -98,6 +101,18 @@ class ControlHumano {
                           `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
        }
+  }
+
+  setDiasPausa(dias) {
+      this.config.diasPausaDefault = dias;
+      this.guardarDatos();
+      log.success(`Días de pausa por defecto configurado a: ${dias}`);
+  }
+
+  toggleNotificacion(activo) {
+      this.config.notificarInstantaneo = activo;
+      this.guardarDatos();
+      log.success(`Notificaciones instantáneas ${activo ? 'ACTIVADAS' : 'DESACTIVADAS'}`);
   }
 }
 

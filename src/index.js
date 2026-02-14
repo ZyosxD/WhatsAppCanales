@@ -71,11 +71,25 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // Verificar alertas
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
-    if (alerta?.tipo === 'urgente') {
-      await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
+    if (alerta) {
+        estadisticas.registrarAlerta(alerta.tipo);
+
+        if (alerta.tipo === 'urgente') {
+            await controlHumano.notificarMensajeUrgente(mensaje, contacto);
+            return;
+        } else if (alerta.tipo === 'oportunidad') {
+             if (ENV.admin.numero) {
+                 const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+                 const aviso = `💰 *ALERTA DE OPORTUNIDAD*\n\n` +
+                              `👤 ${contacto.pushname || 'Usuario'}\n` +
+                              `📞 ${mensaje.from.replace('@c.us', '')}\n` +
+                              `💬 "${mensaje.body}"\n\n` +
+                              `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
+                 await whatsappClient.enviarMensaje(numeroAdmin, aviso);
+             }
+        }
     }
 
     // Respuestas automáticas
