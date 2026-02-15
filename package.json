@@ -1,6 +1,7 @@
 {
   "name": "whatsapp-bot-reenvio",
   "version": "1.4.3",
+  "description": "Bot de WhatsApp Empresarial para automatización y reenvío.",
   "type": "module",
   "main": "src/index.js",
   "scripts": {
