@@ -76,6 +76,9 @@ async function procesarMensajeEntrante(mensaje) {
     if (alerta?.tipo === 'urgente') {
       await controlHumano.notificarMensajeUrgente(mensaje, contacto);
       return;
+    } else if (alerta?.tipo === 'oportunidad') {
+      await controlHumano.notificarOportunidad(mensaje, contacto);
+      return;
     }
 
     // Respuestas automáticas
