@@ -1,20 +1,56 @@
 HISTORIAL DE CAMBIOS
 ====================
 
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
+v1.4.3 - CONTROL HUMANO Y AUTOMATIZACIÓN AVANZADA
+Fecha: Febrero 2026
 
-v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
+Cambios Principales:
+- [NUEVO] Módulo Control Humano (src/modules/controlHumano.js):
+  - Pausas automáticas de 7 días al capturar un lead.
+  - Pausas de 3 días para mensajes urgentes.
+  - Notificaciones instantáneas al admin con link directo (wa.me).
+  - Gestión de estado de pausa por contacto.
 
-v1.4.1
-- Validación estricta de Timezone.
+- [MEJORA] Formularios de Leads (src/modules/formulariosLeads.js):
+  - Nuevo formulario "Reporte de Accidente".
+  - Validación con Regex para nombres y teléfonos.
+  - Flujo conversacional mejorado con opción de cancelar.
+  - Integración completa con Control Humano.
 
-v1.4.0
-- Sistema de Formularios y Leads.
+- [MEJORA] Mensajes Programados (src/modules/mensajesProgramados.js):
+  - Propiedad `ultimoEnvio` para evitar duplicados en el mismo día.
+  - Lógica de recurrencia diaria robusta.
+
+- [MEJORA] Respuestas Automáticas (src/modules/respuestasAutomaticas.js):
+  - Cooldown inteligente por usuario.
+  - Mejor detección de palabras clave y navegación por menú numérico.
+
+- [MEJORA] Interfaz y Launchers:
+  - Efecto Matrix (lluvia de códigos) en INICIAR-BOT.bat y iniciar-bot.sh.
+  - Verificación automática de entorno Node.js.
+
+- [SISTEMA] Cliente WhatsApp (src/modules/whatsappClient.js):
+  - Soporte para enviar media (imágenes/archivos).
+  - Método para descargar media de mensajes entrantes.
+
+Archivos modificados:
+- src/modules/controlHumano.js
+- src/modules/formulariosLeads.js
+- src/modules/mensajesProgramados.js
+- src/modules/respuestasAutomaticas.js
+- src/modules/whatsappClient.js
+- INICIAR-BOT.bat
+- iniciar-bot.sh
+- package.json
+
+v1.4.2 - ACTUALIZACIÓN VISUAL
+- Launchers con efecto Matrix básico.
+- Mejoras visuales en CLI (colores y tablas).
+
+v1.4.1 - TIMEZONE FIX
+- Validación estricta de configuración de zona horaria.
+
+v1.4.0 - AUTOMATIZACIÓN
+- Sistema base de Formularios y Leads.
 - Alertas de palabras clave.
-- Mensajes programados.
+- Mensajes programados iniciales.

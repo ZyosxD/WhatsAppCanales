@@ -71,32 +71,49 @@ class ControlHumano {
   }
 
   async notificarNuevoLead(lead) {
+      // Pause contact
       await this.pausarContacto(lead.contacto.whatsappId, lead.contacto.nombre, `Lead: ${lead.formulario}`);
 
+      // Notify Admin
       if (this.config.notificarInstantaneo && ENV.admin.numero) {
           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-          const mensaje = `🔔 *NUEVO LEAD - ACCIÓN REQUERIDA*\n\n` +
+
+          let mensaje = `🔔 *NUEVO LEAD - ACCIÓN REQUERIDA*\n\n` +
                           `👤 ${lead.contacto.nombre}\n` +
                           `📞 ${lead.contacto.numero}\n` +
-                          `📋 Formulario: ${lead.formulario}\n` +
-                          `⏸️ Bot pausado ${this.config.diasPausaDefault} días\n` +
-                          (this.config.incluirLinkDirecto ? `👆 https://wa.me/${lead.contacto.numero}` : '');
+                          `📋 Formulario: ${lead.formulario}\n\n` +
+                          `*Datos:*\n`;
+
+          // Add form details
+          for (const key in lead.datos) {
+              mensaje += `- ${key}: ${lead.datos[key]}\n`;
+          }
+
+          mensaje += `\n⏸️ Bot pausado ${this.config.diasPausaDefault} días\n` +
+                     (this.config.incluirLinkDirecto ? `👆 https://wa.me/${lead.contacto.numero}` : '');
 
           await whatsappClient.enviarMensaje(numeroAdmin, mensaje);
+          log.success(`Notificación de lead enviada al admin`);
       }
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+      const nombre = contacto.pushname || 'Desconocido';
+      const numero = mensaje.from.replace('@c.us', '');
+
+      // Pause contact for 3 days for urgent matters
+      await this.pausarContacto(mensaje.from, nombre, 'Mensaje Urgente', 3);
+
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
-                          `👤 ${contacto.pushname || 'Usuario'}\n` +
-                          `📞 ${mensaje.from.replace('@c.us', '')}\n` +
+                          `👤 ${nombre}\n` +
+                          `📞 ${numero}\n` +
                           `💬 "${mensaje.body}"\n\n` +
                           `⏸️ Bot pausado 3 días.\n` +
-                          `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
+                          `👆 https://wa.me/${numero}`;
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
+            log.warn(`Notificación urgente enviada al admin`);
        }
   }
 }

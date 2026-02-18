@@ -40,7 +40,6 @@ class RespuestasAutomaticas {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         this.config = JSON.parse(data);
       } else {
-        // Save default config if not exists
         this.guardarConfiguracion();
       }
     } catch (error) {
@@ -61,12 +60,26 @@ class RespuestasAutomaticas {
 
     const body = mensajeBody.toLowerCase().trim();
 
-    // Check if it is a number option
+    // Check if it is a number option - Always respond to numbers if valid
     if (/^\d+$/.test(body)) {
         const num = parseInt(body);
         if (this.config.menuPrincipal.opciones.some(o => o.numero === num)) {
              return true;
         }
+    }
+
+    // Check detection keywords
+    let detected = false;
+    for (const key in this.config.deteccionAutomatica) {
+        if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
+            detected = true;
+            break;
+        }
+    }
+
+    // Check activation words
+    if (!detected && !this.config.palabrasActivacion.some(p => body.includes(p))) {
+        return false;
     }
 
     // Check cooldown
@@ -78,19 +91,7 @@ class RespuestasAutomaticas {
         }
     }
 
-    // Check activation words
-    if (this.config.palabrasActivacion.some(p => body.includes(p))) {
-        return true;
-    }
-
-    // Check automatic detection
-    for (const key in this.config.deteccionAutomatica) {
-        if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
-            return true;
-        }
-    }
-
-    return false;
+    return true;
   }
 
   procesarMensaje(mensajeBody, from) {
@@ -104,7 +105,7 @@ class RespuestasAutomaticas {
           if (opcion) return opcion.respuesta;
       }
 
-      // Check automatic detection first
+      // Check automatic detection
       for (const key in this.config.deteccionAutomatica) {
           if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
               const contactos = this.config.directorio[key];
@@ -126,11 +127,6 @@ class RespuestasAutomaticas {
       menu += `\nEscribe el número de la opción deseada.`;
 
       return menu;
-  }
-
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
   }
 }
 
