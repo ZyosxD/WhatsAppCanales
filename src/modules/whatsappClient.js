@@ -1,5 +1,5 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
@@ -95,6 +95,18 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    const chat = await this.client.getChatById(id);
+    if (!chat.isGroup) throw new Error('No es un grupo');
+    return {
+        id: chat.id._serialized,
+        nombre: chat.name,
+        participantes: chat.participants?.length || 0,
+        descripcion: chat.description
+    };
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -106,19 +118,48 @@ class WhatsAppClient {
     }
   }
 
-    async reenviarMensaje(msg, id) {
-        if (!this.ready) throw new Error('Cliente no está listo');
-        try {
-            await msg.forward(id);
-            return true;
-        } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
-                return await this.enviarMensaje(id, msg.body);
-            }
-            return false;
-        }
-    }
+  async enviarMedia(id, media, caption = '') {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          // If media is a string, assume it's a file path
+          let messageMedia = media;
+          if (typeof media === 'string') {
+              messageMedia = MessageMedia.fromFilePath(media);
+          }
+
+          await this.client.sendMessage(id, messageMedia, { caption });
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${id}`, error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (msg.hasMedia) {
+          try {
+              const media = await msg.downloadMedia();
+              return media;
+          } catch (error) {
+              log.error('Error descargando media', error);
+          }
+      }
+      return null;
+  }
+
+  async reenviarMensaje(msg, id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await msg.forward(id);
+          return true;
+      } catch (error) {
+          log.error(`Error reenviando mensaje a ${id}`, error);
+          if(msg.body) {
+              return await this.enviarMensaje(id, msg.body);
+          }
+          return false;
+      }
+  }
 
   estaConectado() {
     return this.ready;

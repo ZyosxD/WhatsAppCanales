@@ -41,6 +41,7 @@ class MensajesProgramados {
 
   async verificarMensajes() {
       const ahora = new Date();
+      const fechaHoy = ahora.toISOString().split('T')[0]; // YYYY-MM-DD
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -50,26 +51,28 @@ class MensajesProgramados {
           if (prog.recurrente) {
               // Check time match (HH:mm)
               const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+              const esHora = ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto);
+
+              // Verify if already sent today
+              if (esHora && prog.ultimoEnvio !== fechaHoy) {
                   enviar = true;
               }
           } else {
               // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
+              // Check if time is passed and not sent
               if (ahora >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
 
           if (enviar) {
-              await this.ejecutarEnvio(prog);
+              await this.ejecutarEnvio(prog, fechaHoy);
           }
       }
   }
 
-  async ejecutarEnvio(prog) {
+  async ejecutarEnvio(prog, fechaHoy) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
       for (const destino of prog.destinos) {
@@ -78,7 +81,10 @@ class MensajesProgramados {
           await new Promise(r => setTimeout(r, 1000));
       }
 
-      if (!prog.recurrente) {
+      if (prog.recurrente) {
+          prog.ultimoEnvio = fechaHoy;
+          this.guardarDatos();
+      } else {
           prog.enviado = true;
           prog.activo = false;
           this.guardarDatos();
