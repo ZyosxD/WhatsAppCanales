@@ -13,6 +13,7 @@ class FormulariosLeads {
           nombre: '🛂 Formulario de Migración',
           campos: [
             { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+            { id: 'telefono', pregunta: 'Por favor confirma tu *número de teléfono*:', tipo: 'texto', validacion: 'telefono', requerido: true },
             { id: 'situacion', pregunta: '¿Tu situación migratoria?\n1. Indocumentado\n2. Visa\n3. Otro', tipo: 'opcion', opciones: ['Indocumentado', 'Visa de turista', 'Otro'], requerido: true },
           ],
         },
@@ -20,8 +21,20 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
-                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+                 { id: 'telefono', pregunta: 'Por favor confirma tu *número de teléfono*:', tipo: 'texto', validacion: 'telefono', requerido: true },
+                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto', requerido: true }
+            ]
+        },
+        {
+            id: 'accidente',
+            nombre: '🚑 Reporte de Accidente',
+            campos: [
+                { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+                { id: 'telefono', pregunta: 'Por favor confirma tu *número de teléfono*:', tipo: 'texto', validacion: 'telefono', requerido: true },
+                { id: 'fecha', pregunta: '¿Cuándo ocurrió el accidente? (DD/MM/AAAA)', tipo: 'texto', requerido: true },
+                { id: 'lesiones', pregunta: '¿Hubo lesiones personales?\n1. Sí\n2. No', tipo: 'opcion', opciones: ['Sí', 'No'], requerido: true },
+                { id: 'descripcion', pregunta: 'Describe brevemente lo sucedido:', tipo: 'texto', requerido: true }
             ]
         }
     ];
@@ -76,16 +89,59 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input
       let respuesta = mensajeBody.trim();
 
+      // Validation by type
+      if (campoActual.validacion) {
+          let valido = true;
+          let msgError = 'Formato no válido.';
+
+          if (campoActual.validacion === 'nombre') {
+              if (respuesta.length < 3 || !/^[a-zA-ZñÑáéíóúÁÉÍÓÚ\s\.]+$/.test(respuesta)) {
+                  valido = false;
+                  msgError = 'Por favor ingresa un nombre válido (solo letras).';
+              }
+          } else if (campoActual.validacion === 'telefono') {
+              // Min 7 digits, allow +, -, space, ()
+              if (!/^[\d\+\-\s\(\)]{7,}$/.test(respuesta)) {
+                  valido = false;
+                  msgError = 'Por favor ingresa un teléfono válido (mínimo 7 dígitos).';
+              }
+          } else if (campoActual.validacion === 'email') {
+               if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+                  valido = false;
+                  msgError = 'Por favor ingresa un email válido.';
+              }
+          }
+
+          if (!valido) {
+              return `❌ ${msgError}\n\n${campoActual.pregunta}`;
+          }
+      }
+
+      // Option validation
       if (campoActual.tipo === 'opcion') {
-          // Check if number
+          let opcionValida = false;
+
+          // Check by number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+                  opcionValida = true;
               }
+          } else {
+              // Check by text match
+              const match = campoActual.opciones.find(o => o.toLowerCase() === respuesta.toLowerCase());
+              if (match) {
+                  respuesta = match;
+                  opcionValida = true;
+              }
+          }
+
+          if (!opcionValida) {
+              return `❌ Opción no válida. Por favor responde con el número de la opción.\n\n${campoActual.pregunta}`;
           }
       }
 
