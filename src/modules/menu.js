@@ -1,4 +1,5 @@
 import inquirer from 'inquirer';
+import ora from 'ora';
 import chalk from 'chalk';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
@@ -82,8 +83,17 @@ class Menu {
   }
 
   async configurarOrigen() {
-      log.info('Cargando canales...');
-      const canales = await whatsappClient.obtenerCanales();
+      const spinner = ora('Cargando canales...').start();
+      let canales;
+      try {
+          canales = await whatsappClient.obtenerCanales();
+          spinner.succeed('Canales cargados');
+      } catch (error) {
+          spinner.fail('Error cargando canales');
+          log.error(error);
+          await this.pausa();
+          return;
+      }
 
       if (canales.length === 0) {
           log.warn('No se encontraron canales (newsletters).');
@@ -108,8 +118,17 @@ class Menu {
   }
 
   async configurarDestino() {
-      log.info('Cargando grupos...');
-      const grupos = await whatsappClient.obtenerGrupos();
+      const spinner = ora('Cargando grupos...').start();
+      let grupos;
+      try {
+          grupos = await whatsappClient.obtenerGrupos();
+          spinner.succeed('Grupos cargados');
+      } catch (error) {
+          spinner.fail('Error cargando grupos');
+          log.error(error);
+          await this.pausa();
+          return;
+      }
 
       if (grupos.length === 0) {
           log.warn('No se encontraron grupos.');
