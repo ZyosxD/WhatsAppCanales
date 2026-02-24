@@ -84,6 +84,18 @@ class MensajesProgramados {
           this.guardarDatos();
       }
   }
+
+  agregarProgramacion(datos) {
+      this.programaciones.push(datos);
+      this.guardarDatos();
+      log.success('Mensaje programado guardado.');
+  }
+
+  eliminarProgramacion(id) {
+      this.programaciones = this.programaciones.filter(p => p.id !== id);
+      this.guardarDatos();
+      log.info(`Mensaje programado eliminado: ${id}`);
+  }
 }
 
 export default new MensajesProgramados();
