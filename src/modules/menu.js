@@ -3,6 +3,7 @@ import chalk from 'chalk';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
+import mensajesProgramados from './mensajesProgramados.js';
 import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
@@ -58,6 +59,9 @@ class Menu {
       case 'ver_leads':
           log.estado(formulariosLeads.leads);
           await this.pausa();
+          break;
+      case 'mensajes_prog':
+          await this.menuMensajesProgramados();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -175,6 +179,129 @@ class Menu {
           log.success('Contacto reactivado.');
           await this.pausa();
       }
+  }
+
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Listar programados', value: 'listar' },
+                  { name: '➕ Agregar nuevo', value: 'agregar' },
+                  { name: '🗑️ Eliminar', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'listar') {
+          if (mensajesProgramados.programaciones.length === 0) {
+              log.info('No hay mensajes programados.');
+          } else {
+              log.separador('MENSAJES PROGRAMADOS');
+              mensajesProgramados.programaciones.forEach(p => {
+                  const info = p.recurrente ? `🔄 Diario ${p.horaRecurrente}` : `📅 ${new Date(p.fechaHora).toLocaleString()}`;
+                  console.log(chalk.cyan(`[${p.id}]`) + ` ${info}`);
+                  console.log(chalk.gray(`Destinos: ${p.destinos.length} | Estado: ${p.activo ? 'Activo' : 'Inactivo'}`));
+                  console.log(`"${p.mensaje}"`);
+                  console.log('');
+              });
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          await this.agregarMensajeProgramado();
+      } else if (resp.opcion === 'eliminar') {
+          if (mensajesProgramados.programaciones.length === 0) {
+              log.warn('No hay nada para eliminar.');
+              await this.pausa();
+              return;
+          }
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione mensaje a eliminar:',
+                  choices: mensajesProgramados.programaciones.map(p => ({
+                      name: `[${p.id}] ${p.mensaje.substring(0, 30)}...`,
+                      value: p.id
+                  }))
+              }
+          ]);
+          mensajesProgramados.eliminarProgramacion(sel.id);
+          await this.pausa();
+      }
+  }
+
+  async agregarMensajeProgramado() {
+      const grupos = await whatsappClient.obtenerGrupos();
+      if (grupos.length === 0) {
+          log.warn('No hay grupos disponibles.');
+          await this.pausa();
+          return;
+      }
+
+      const datos = await inquirer.prompt([
+          {
+              type: 'input',
+              name: 'mensaje',
+              message: 'Escribe el mensaje:',
+              validate: input => input.length > 0 ? true : 'El mensaje no puede estar vacío'
+          },
+          {
+              type: 'checkbox',
+              name: 'destinos',
+              message: 'Selecciona grupos destino:',
+              choices: grupos.map(g => ({ name: g.nombre, value: g.id })),
+              validate: input => input.length > 0 ? true : 'Debes seleccionar al menos un grupo'
+          },
+          {
+              type: 'confirm',
+              name: 'recurrente',
+              message: '¿Es un mensaje recurrente (diario)?',
+              default: false
+          }
+      ]);
+
+      let fechaHora = null;
+      let horaRecurrente = null;
+
+      if (datos.recurrente) {
+          const tiempo = await inquirer.prompt([
+              {
+                  type: 'input',
+                  name: 'hora',
+                  message: 'Hora de envío (HH:mm) formato 24h:',
+                  validate: input => /^([01]\d|2[0-3]):([0-5]\d)$/.test(input) ? true : 'Formato inválido. Usa HH:mm (ej: 09:30)'
+              }
+          ]);
+          horaRecurrente = tiempo.hora;
+      } else {
+           const tiempo = await inquirer.prompt([
+              {
+                  type: 'input',
+                  name: 'fecha',
+                  message: 'Fecha y hora (YYYY-MM-DD HH:mm):',
+                  validate: input => !isNaN(Date.parse(input)) ? true : 'Fecha inválida. Usa YYYY-MM-DD HH:mm'
+              }
+          ]);
+          fechaHora = new Date(tiempo.fecha).toISOString();
+      }
+
+      const nuevo = {
+          id: `prog_${Date.now()}`,
+          mensaje: datos.mensaje,
+          destinos: datos.destinos,
+          recurrente: datos.recurrente,
+          fechaHora,
+          horaRecurrente,
+          activo: true,
+          enviado: false
+      };
+
+      mensajesProgramados.agregarProgramacion(nuevo);
+      await this.pausa();
   }
 
   async pausa() {
