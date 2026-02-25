@@ -78,6 +78,16 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
+    // Auto-detect form intention
+    if (mensaje.body.toLowerCase().includes('formulario')) {
+         const forms = formulariosLeads.obtenerFormularios();
+         let txt = "Selecciona un formulario:\n";
+         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
+         await whatsappClient.enviarMensaje(mensaje.from, txt);
+         estadisticas.registrarMensajeEnviado();
+         return;
+    }
+
     // Respuestas automáticas
     if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
       const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
@@ -86,16 +96,6 @@ async function procesarMensajeEntrante(mensaje) {
           estadisticas.registrarMensajeEnviado();
           return;
       }
-    }
-
-    // Auto-detect form intention if not handled by auto-responses
-    if (mensaje.body.toLowerCase().includes('formulario')) {
-         const forms = formulariosLeads.obtenerFormularios();
-         let txt = "Selecciona un formulario:\n";
-         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
-         await whatsappClient.enviarMensaje(mensaje.from, txt);
-         estadisticas.registrarMensajeEnviado();
-         return;
     }
 
     // Check form selection by number logic

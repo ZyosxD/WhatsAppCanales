@@ -6,6 +6,22 @@ CYAN='\033[0;36m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+matrix_effect() {
+    echo -e "${GREEN}"
+    # Simple binary rain effect
+    chars="0 1"
+    for ((i=1; i<=100; i++)); do
+        echo -n "${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} "
+        echo -n "${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} "
+        echo "${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} ${chars:RANDOM%3:1} "
+        sleep 0.01
+    done
+    echo -e "${NC}"
+    clear
+}
+
+matrix_effect
+
 echo -e "${GREEN}"
 echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
 echo "           v1.4.3"

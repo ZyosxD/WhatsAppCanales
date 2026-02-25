@@ -41,6 +41,7 @@ class MensajesProgramados {
 
   async verificarMensajes() {
       const ahora = new Date();
+      const hoy = ahora.toISOString().split('T')[0];
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -51,7 +52,9 @@ class MensajesProgramados {
               // Check time match (HH:mm)
               const [hora, minuto] = prog.horaRecurrente.split(':');
               if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+                  if (prog.ultimoEnvio !== hoy) {
+                      enviar = true;
+                  }
               }
           } else {
               // Specific date/time
@@ -78,11 +81,13 @@ class MensajesProgramados {
           await new Promise(r => setTimeout(r, 1000));
       }
 
-      if (!prog.recurrente) {
+      if (prog.recurrente) {
+          prog.ultimoEnvio = new Date().toISOString().split('T')[0];
+      } else {
           prog.enviado = true;
           prog.activo = false;
-          this.guardarDatos();
       }
+      this.guardarDatos();
   }
 }
 
