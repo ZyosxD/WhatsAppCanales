@@ -71,11 +71,28 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // Verificar alertas y oportunidades
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
-    if (alerta?.tipo === 'urgente') {
-      await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
+    if (alerta) {
+        estadisticas.registrarAlerta(alerta.tipo);
+
+        if (alerta.tipo === 'urgente') {
+            await controlHumano.notificarMensajeUrgente(mensaje, contacto);
+            return;
+        } else if (alerta.tipo === 'oportunidad') {
+            // Notificar si NO estamos en horario silencioso
+            if (!alertasAdmin.enHorarioSilencioso() && ENV.admin.numero) {
+                const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+                await whatsappClient.enviarMensaje(numeroAdmin,
+                    `💡 *OPORTUNIDAD DETECTADA*\n\n` +
+                    `👤 ${contacto.pushname || 'Usuario'}\n` +
+                    `📞 ${mensaje.from.replace('@c.us', '')}\n` +
+                    `💬 "${mensaje.body}"\n` +
+                    `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`
+                );
+            }
+        }
+        // 'importante' solo se registra en estadísticas
     }
 
     // Auto-detect form intention
