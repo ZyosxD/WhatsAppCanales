@@ -6,6 +6,10 @@ const ENV = {
     timezone: process.env.TIMEZONE,
     horaReporte: parseInt(process.env.HORA_REPORTE || '22'),
     minutoReporte: parseInt(process.env.MINUTO_REPORTE || '0'),
+    silencio: {
+      inicio: parseInt(process.env.SILENCIO_INICIO || '22'),
+      fin: parseInt(process.env.SILENCIO_FIN || '8')
+    },
   },
   admin: {
     numero: process.env.ADMIN_NUMERO,

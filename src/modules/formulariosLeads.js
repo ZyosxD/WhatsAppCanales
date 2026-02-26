@@ -20,7 +20,8 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
+                 { id: 'contacto', pregunta: '¿Tu número de teléfono o email?', tipo: 'texto', validacion: 'telefono|email' },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
             ]
         }
@@ -85,7 +86,27 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return `❌ Opción inválida. Por favor ingresa un número entre 1 y ${campoActual.opciones.length}.`;
               }
+          } else if (!campoActual.opciones.map(o => o.toLowerCase()).includes(respuesta.toLowerCase())) {
+              return `❌ Opción no reconocida. Por favor selecciona una de las opciones numéricas.`;
+          }
+      } else if (campoActual.tipo === 'texto' && campoActual.validacion) {
+          const vals = campoActual.validacion.split('|');
+          let valido = false;
+
+          for (const v of vals) {
+              if (v === 'nombre' && respuesta.length >= 3) valido = true;
+              if (v === 'telefono' && /^[\d\+\-\s\(\)]{7,}$/.test(respuesta)) valido = true;
+              if (v === 'email' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) valido = true;
+          }
+
+          if (!valido) {
+              if (vals.includes('nombre')) return "❌ El nombre debe tener al menos 3 caracteres.";
+              if (vals.includes('telefono')) return "❌ Por favor ingresa un número de teléfono válido.";
+              if (vals.includes('email')) return "❌ Por favor ingresa un email válido.";
+              return "❌ Formato inválido.";
           }
       }
 

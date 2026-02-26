@@ -20,8 +20,15 @@ if not exist node_modules (
 
 cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo Iniciando secuencia de carga...
+timeout /t 1 >nul
+
+:: Matrix Effect Loop
+for /L %%i in (1,1,200) do (
+    echo %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1% %random:~-1%
+)
+
+cls
 echo.
 echo  W H A T S A P P   B O T   E M P R E S A R I A L
 echo.

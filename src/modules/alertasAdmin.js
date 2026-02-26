@@ -1,4 +1,5 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -17,8 +18,18 @@ class AlertasAdmin {
   }
 
   // Need to inject controlHumano dependency or use it
-  setControlHumano(ch) {
-      this.controlHumano = ch;
+  enHorarioSilencioso() {
+      if (!ENV.horarios.silencio) return false;
+      const hora = new Date().getHours();
+      const { inicio, fin } = ENV.horarios.silencio;
+
+      if (inicio > fin) {
+          // Crosses midnight (e.g. 22 to 8)
+          return hora >= inicio || hora < fin;
+      } else {
+          // Same day (e.g. 1 to 5)
+          return hora >= inicio && hora < fin;
+      }
   }
 
   async procesarMensaje(mensaje, contacto) {
