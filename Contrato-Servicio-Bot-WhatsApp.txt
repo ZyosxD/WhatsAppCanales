@@ -1,0 +1,69 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS DE DESARROLLO DE SOFTWARE
+
+ENTRE:
+
+[Nombre del Cliente / Empresa] (en adelante, "EL CLIENTE")
+Y
+[Nombre del Desarrollador / Agencia] (en adelante, "EL PROVEEDOR")
+
+FECHA: [Fecha]
+
+1. OBJETO DEL CONTRATO
+El PROVEEDOR se compromete a desarrollar, configurar e implementar un Bot de WhatsApp Empresarial ("PROMPT MAESTRO v1.4.3") con las funcionalidades descritas en el Anexo Técnico.
+
+2. ALCANCE DEL SERVICIO
+El Bot incluye:
+- Distribución de contenido (Canal a Grupos).
+- Respuestas automáticas con menú interactivo.
+- Captura de Leads mediante formularios.
+- Notificaciones al administrador.
+- Sistema de control humano y pausas.
+- Reportes diarios automáticos.
+
+3. COSTOS Y FORMA DE PAGO
+- Costo de Desarrollo e Implementación: $400 USD (Pago único).
+- Costo de Mantenimiento Mensual: $50 USD/mes.
+- El pago de desarrollo se realizará: 50% al inicio y 50% a la entrega.
+
+4. MANTENIMIENTO
+El pago mensual de $50 USD cubre:
+- Monitoreo del servidor (uptime).
+- Corrección de errores (bugs) del código original.
+- Actualizaciones menores de seguridad.
+- Soporte técnico vía WhatsApp/Email (L-V, 9am-5pm).
+No incluye: Nuevas funcionalidades o cambios estructurales mayores.
+
+5. DURACIÓN
+El contrato de mantenimiento tiene una duración mínima de 3 a 6 meses.
+La renovación es automática salvo aviso con 30 días de antelación.
+
+6. TERMINACIÓN ANTICIPADA
+En caso de terminar el contrato antes del periodo mínimo, EL CLIENTE deberá abonar el 50% de las mensualidades restantes.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente base del Bot es propiedad de EL PROVEEDOR. EL CLIENTE recibe una licencia de uso perpetua e intransferible para su negocio.
+EL CLIENTE es dueño de los datos generados (leads, estadísticas).
+
+8. LIMITACIÓN DE RESPONSABILIDAD
+EL PROVEEDOR no se hace responsable por:
+- Bloqueos de números de WhatsApp por mal uso o spam (Política de Meta).
+- Caídas de servidores de terceros (WhatsApp, Hosting).
+- Interrupciones del servicio de internet.
+
+9. REQUISITOS DEL CLIENTE
+EL CLIENTE debe proveer:
+- Un número de teléfono con WhatsApp activo.
+- Acceso al servidor o VPS (si aplica).
+- Información para configurar respuestas y menús.
+
+10. CONFIDENCIALIDAD
+Ambas partes acuerdan mantener la confidencialidad de la información compartida durante el desarrollo.
+
+11. LICENCIA DE CÓDIGO
+Si EL CLIENTE desea adquirir la propiedad total del código fuente para reventa o modificación independiente, el costo será de [Precio a acordar].
+
+12. ACEPTACIÓN
+Ambas partes firman este contrato en señal de conformidad.
+
+__________________________          __________________________
+EL CLIENTE                          EL PROVEEDOR

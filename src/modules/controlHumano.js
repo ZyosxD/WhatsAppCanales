@@ -99,6 +99,24 @@ class ControlHumano {
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
        }
   }
+
+  // New Methods
+
+  setDiasPausa(dias) {
+      this.config.diasPausaDefault = parseInt(dias);
+      this.guardarDatos();
+      log.info(`Días de pausa por defecto configurado a: ${dias}`);
+  }
+
+  setNotificacionInstantanea(bool) {
+      this.config.notificarInstantaneo = bool;
+      this.guardarDatos();
+      log.info(`Notificación instantánea ${bool ? 'ACTIVADA' : 'DESACTIVADA'}`);
+  }
+
+  listarContactosEnPausa() {
+      return Object.values(this.contactosEnPausa);
+  }
 }
 
 export default new ControlHumano();
