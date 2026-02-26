@@ -1,5 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
+import ora from 'ora';
+import Table from 'cli-table3';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
@@ -7,6 +9,9 @@ import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
 import formulariosLeads from './formulariosLeads.js';
+import mensajesProgramados from './mensajesProgramados.js';
+import respuestasAutomaticas from './respuestasAutomaticas.js';
+import alertasAdmin from './alertasAdmin.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
@@ -26,8 +31,10 @@ class Menu {
 
           new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
           { name: '📅 Mensajes programados', value: 'mensajes_prog' },
+          { name: '🔔 Alertas al admin', value: 'alertas_admin' },
           { name: '📝 Leads capturados', value: 'ver_leads' },
           { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
+          { name: `🤖 Respuestas automáticas [${respuestasAutomaticas.config.activo ? 'ON' : 'OFF'}]`, value: 'respuestas_auto' },
 
           new inquirer.Separator('─── INFORMACIÓN ───'),
           { name: '📊 Ver estadísticas', value: 'ver_stats' },
@@ -55,12 +62,25 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+      case 'mensajes_prog':
+        await this.menuMensajesProgramados();
+        break;
+      case 'alertas_admin':
+        // Simple toggle or info
+        log.info('Las alertas al admin están activas por defecto para palabras urgentes.');
+        await this.pausa();
+        break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+          await this.verLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
+          break;
+      case 'respuestas_auto':
+          respuestasAutomaticas.config.activo = !respuestasAutomaticas.config.activo;
+          respuestasAutomaticas.guardarConfiguracion();
+          log.success(`Respuestas automáticas: ${respuestasAutomaticas.config.activo ? 'ACTIVADAS' : 'DESACTIVADAS'}`);
+          await this.pausa();
           break;
       case 'ver_stats':
         log.estado(estadisticas.obtenerEstadisticas());
@@ -82,8 +102,9 @@ class Menu {
   }
 
   async configurarOrigen() {
-      log.info('Cargando canales...');
+      const spinner = ora('Cargando canales...').start();
       const canales = await whatsappClient.obtenerCanales();
+      spinner.stop();
 
       if (canales.length === 0) {
           log.warn('No se encontraron canales (newsletters).');
@@ -108,8 +129,9 @@ class Menu {
   }
 
   async configurarDestino() {
-      log.info('Cargando grupos...');
+      const spinner = ora('Cargando grupos...').start();
       const grupos = await whatsappClient.obtenerGrupos();
+      spinner.stop();
 
       if (grupos.length === 0) {
           log.warn('No se encontraron grupos.');
@@ -136,6 +158,127 @@ class Menu {
       await this.pausa();
   }
 
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Listar programaciones', value: 'listar' },
+                  { name: '➕ Agregar programación', value: 'agregar' },
+                  { name: '🗑️  Eliminar programación', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'listar') {
+          const lista = mensajesProgramados.listarProgramaciones();
+          if (lista.length === 0) {
+              log.info('No hay mensajes programados.');
+          } else {
+              const t = new Table({ head: ['ID', 'Mensaje', 'Destinos', 'Cuándo', 'Recurrente'] });
+              lista.forEach(p => {
+                  t.push([
+                      p.id,
+                      p.mensaje.substring(0, 20) + '...',
+                      p.destinos.length,
+                      p.recurrente ? p.horaRecurrente : p.fechaHora,
+                      p.recurrente ? 'Sí' : 'No'
+                  ]);
+              });
+              console.log(t.toString());
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          await this.agregarMensajeProgramado();
+      } else if (resp.opcion === 'eliminar') {
+          await this.eliminarMensajeProgramado();
+      }
+  }
+
+  async agregarMensajeProgramado() {
+      const spinner = ora('Cargando grupos...').start();
+      const grupos = await whatsappClient.obtenerGrupos();
+      spinner.stop();
+
+      const answers = await inquirer.prompt([
+          { type: 'input', name: 'mensaje', message: 'Mensaje a enviar:' },
+          {
+              type: 'checkbox',
+              name: 'destinos',
+              message: 'Seleccione grupos destino:',
+              choices: grupos.map(g => ({ name: g.nombre, value: g.id }))
+          },
+          { type: 'confirm', name: 'recurrente', message: '¿Es recurrente (diario)?' }
+      ]);
+
+      let fechaHora = null;
+      let horaRecurrente = null;
+
+      if (answers.recurrente) {
+          const time = await inquirer.prompt([
+              { type: 'input', name: 'hora', message: 'Hora (HH:mm, formato 24h):', validate: v => /^([01]\d|2[0-3]):([0-5]\d)$/.test(v) ? true : 'Formato inválido' }
+          ]);
+          horaRecurrente = time.hora;
+      } else {
+           const date = await inquirer.prompt([
+              { type: 'input', name: 'fecha', message: 'Fecha y Hora (YYYY-MM-DD HH:mm):' }
+          ]);
+          fechaHora = new Date(date.fecha).toISOString(); // Simple conversion
+      }
+
+      mensajesProgramados.agregarProgramacion({
+          mensaje: answers.mensaje,
+          destinos: answers.destinos,
+          recurrente: answers.recurrente,
+          horaRecurrente,
+          fechaHora
+      });
+      await this.pausa();
+  }
+
+  async eliminarMensajeProgramado() {
+      const lista = mensajesProgramados.listarProgramaciones();
+      if (lista.length === 0) {
+          log.info('No hay nada que eliminar.');
+          await this.pausa();
+          return;
+      }
+
+      const sel = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'id',
+              message: 'Seleccione para eliminar:',
+              choices: lista.map(p => ({ name: `${p.mensaje.substring(0, 20)}... (${p.id})`, value: p.id }))
+          }
+      ]);
+
+      mensajesProgramados.eliminarProgramacion(sel.id);
+      await this.pausa();
+  }
+
+  async verLeads() {
+      const leads = formulariosLeads.leads;
+      if (leads.length === 0) {
+          log.info('No hay leads capturados.');
+      } else {
+          const t = new Table({ head: ['Nombre', 'Formulario', 'Fecha', 'Teléfono'] });
+          leads.forEach(l => {
+              t.push([
+                  l.contacto.nombre,
+                  l.formulario,
+                  new Date(l.fechaCaptura).toLocaleDateString(),
+                  l.contacto.numero
+              ]);
+          });
+          console.log(t.toString());
+      }
+      await this.pausa();
+  }
+
   async menuControlHumano() {
       const resp = await inquirer.prompt([
           {
@@ -145,16 +288,33 @@ class Menu {
               choices: [
                   { name: '📋 Ver contactos en pausa', value: 'ver' },
                   { name: '▶️ Reactivar contacto', value: 'reactivar' },
+                  { name: '⏸️ Pausar contacto manualmente', value: 'pausar_manual' },
+                  { name: '⏱️ Cambiar días de pausa', value: 'cambiar_dias' },
+                  { name: '🔔 Configurar notificaciones', value: 'config_notif' },
                   { name: '🔙 Volver', value: 'volver' }
               ]
           }
       ]);
 
       if (resp.opcion === 'ver') {
-          log.estado(controlHumano.contactosEnPausa);
+          const paused = controlHumano.listarContactosEnPausa();
+          if (paused.length === 0) {
+               log.info('No hay contactos en pausa.');
+          } else {
+              const t = new Table({ head: ['Nombre', 'Teléfono', 'Hasta', 'Motivo'] });
+              paused.forEach(c => {
+                  t.push([
+                      c.nombre,
+                      c.id.replace('@c.us',''),
+                      new Date(c.hasta).toLocaleDateString(),
+                      c.motivo
+                  ]);
+              });
+              console.log(t.toString());
+          }
           await this.pausa();
       } else if (resp.opcion === 'reactivar') {
-          const paused = Object.values(controlHumano.contactosEnPausa);
+          const paused = controlHumano.listarContactosEnPausa();
            if (paused.length === 0) {
               log.info('No hay contactos en pausa.');
               await this.pausa();
@@ -173,6 +333,26 @@ class Menu {
           delete controlHumano.contactosEnPausa[sel.id];
           controlHumano.guardarDatos();
           log.success('Contacto reactivado.');
+          await this.pausa();
+      } else if (resp.opcion === 'pausar_manual') {
+          const input = await inquirer.prompt([
+              { type: 'input', name: 'numero', message: 'Número (sin +):' },
+              { type: 'input', name: 'nombre', message: 'Nombre:' },
+              { type: 'input', name: 'motivo', message: 'Motivo:' }
+          ]);
+          await controlHumano.pausarContacto(`${input.numero}@c.us`, input.nombre, input.motivo);
+          await this.pausa();
+      } else if (resp.opcion === 'cambiar_dias') {
+          const input = await inquirer.prompt([
+              { type: 'input', name: 'dias', message: 'Días de pausa por defecto:', validate: v => !isNaN(v) ? true : 'Debe ser número' }
+          ]);
+          controlHumano.setDiasPausa(input.dias);
+          await this.pausa();
+      } else if (resp.opcion === 'config_notif') {
+          const input = await inquirer.prompt([
+              { type: 'confirm', name: 'active', message: '¿Activar notificaciones instantáneas?' }
+          ]);
+          controlHumano.setNotificacionInstantanea(input.active);
           await this.pausa();
       }
   }

@@ -1,0 +1,74 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL
+v1.4.3
+
+¡Felicidades por adquirir su nuevo asistente virtual! Esta guía le ayudará a entender y aprovechar al máximo su Bot.
+
+INDICE
+1. ¿Qué es el Bot?
+2. Funcionalidades Principales
+3. ¿Qué necesita para empezar?
+4. Proceso de Implementación
+5. Funcionamiento Diario
+6. Control Humano y Pausas
+7. Limitaciones y Consideraciones
+8. Ahorro de Tiempo
+9. Preguntas Frecuentes
+10. Soporte
+
+---
+
+1. ¿QUÉ ES EL BOT?
+Es un software que automatiza su WhatsApp, permitiendo contestar a clientes, tomar datos y distribuir información las 24 horas del día, los 7 días de la semana, sin descanso.
+
+2. FUNCIONALIDADES PRINCIPALES
+- Distribución: Si usted publica en su Canal de Novedades, el Bot reenvía ese mensaje a todos sus grupos de clientes automáticamente.
+- Auto-Respuesta: Un menú inteligente que responde preguntas frecuentes (Precios, Ubicación, etc.).
+- Captura de Clientes (Leads): Formularios que preguntan nombre, teléfono y necesidad, y le avisan a usted al instante.
+- Reportes: Cada noche recibirá un resumen de la actividad del día.
+
+3. ¿QUÉ NECESITA PARA EMPEZAR?
+- Un número de WhatsApp dedicado (recomendado) o su número actual.
+- Un servidor (VPS) donde vive el Bot (nosotros lo configuramos).
+- Definir sus preguntas y respuestas frecuentes.
+
+4. PROCESO DE IMPLEMENTACIÓN (Aprox. 3 Semanas)
+- Semana 1: Configuración del servidor y conexión de WhatsApp.
+- Semana 2: Personalización de menús y formularios.
+- Semana 3: Pruebas y lanzamiento oficial.
+
+5. FUNCIONAMIENTO DIARIO
+El Bot trabaja solo. Usted solo debe estar atento a las notificaciones de "NUEVO LEAD" o "ALERTA URGENTE".
+Si el Bot detecta una emergencia, le avisará y se pausará para que usted atienda.
+
+6. CONTROL HUMANO Y PAUSAS
+Esta es una característica clave.
+- Si un cliente llena un formulario, el Bot se pausa por 7 días con esa persona para que usted pueda hablar humanamente.
+- Usted puede pausar o reactivar contactos manualmente desde el menú del sistema.
+- El Bot no interrumpe cuando usted está hablando.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- WhatsApp Anti-Spam: No envíe miles de mensajes en segundos. El Bot tiene protección, pero úselo con responsabilidad.
+- Multimedia: El Bot puede enviar fotos y videos, pero evite archivos muy pesados (>16MB).
+- Grupos: El Bot necesita ser Administrador para funcionar mejor en grupos cerrados.
+
+8. AHORRO DE TIEMPO ESTIMADO
+- Atención básica: 2 horas/día → Ahorro: 60 horas/mes.
+- Reenvío a grupos: 30 mins/día → Ahorro: 15 horas/mes.
+- Total estimado: +70 horas libres al mes.
+
+9. PREGUNTAS FRECUENTES
+Q: ¿Puedo usar WhatsApp Web mientras el Bot funciona?
+A: Sí, puede ver todo lo que el Bot hace en tiempo real.
+
+Q: ¿Qué pasa si se va la luz?
+A: El Bot está en un servidor en la nube, sigue funcionando aunque su computadora esté apagada (siempre que el teléfono tenga conexión si usa modo multidispositivo).
+
+Q: ¿Pueden bloquearme el número?
+A: Existe un riesgo mínimo si hace spam. El Bot tiene sistema "Anti-Ban" que actúa como humano para minimizar este riesgo.
+
+10. SOPORTE
+Para cualquier problema técnico, contacte a su proveedor de servicio.
+Horario de atención: Lunes a Viernes, 9:00 AM - 5:00 PM.
+
+---
+Desarrollado por Zyos Matt - www.ZyosDigital.com

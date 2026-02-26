@@ -6,10 +6,15 @@ CYAN='\033[0;36m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect() {
+    echo -e "${GREEN}"
+    for i in {1..50}
+    do
+        echo -e "$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM$RANDOM"
+        sleep 0.05
+    done
+    clear
+}
 
 # Verificar Node
 if ! command -v node &> /dev/null; then
@@ -23,6 +28,13 @@ if [ ! -d "node_modules" ]; then
     echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
     npm install
 fi
+
+matrix_effect
+
+echo -e "${GREEN}"
+echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
+echo "           v1.4.3"
+echo -e "${NC}"
 
 # Iniciar
 echo -e "${GREEN}[START] Iniciando bot...${NC}"

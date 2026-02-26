@@ -20,14 +20,26 @@ if not exist node_modules (
 
 cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo  Iniciando sistema...
+echo.
+
+:: Matrix Effect Loop
+set loop=0
+:matrix
+set /a loop=%loop%+1
+if %loop%==50 goto start_bot
+echo %random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%
+echo %random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%
+goto matrix
+
+:start_bot
+cls
 echo.
 echo  W H A T S A P P   B O T   E M P R E S A R I A L
 echo.
 echo           v1.4.3
 echo.
-echo  [INFO] Iniciando sistema...
+echo  [INFO] Iniciando...
 echo.
 
 call npm start
