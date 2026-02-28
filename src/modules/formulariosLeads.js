@@ -76,10 +76,28 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+
       let respuesta = mensajeBody.trim();
+      const MAX_LENGTH = 500;
+
+      if (respuesta.length > MAX_LENGTH) {
+          return `La respuesta es muy larga. Por favor, máximo ${MAX_LENGTH} caracteres. Intenta de nuevo.`;
+      }
+
+      if (campoActual.validacion) {
+          if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+              return `El nombre debe tener al menos 3 caracteres. Intenta de nuevo.`;
+          }
+          if (campoActual.validacion === 'telefono' && !/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/.test(respuesta)) {
+              return `El teléfono no tiene un formato válido. Intenta de nuevo.`;
+          }
+          if (campoActual.validacion === 'email' && !/^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$/.test(respuesta)) {
+              return `El correo electrónico no tiene un formato válido. Intenta de nuevo.`;
+          }
+      }
 
       if (campoActual.tipo === 'opcion') {
+
           // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;

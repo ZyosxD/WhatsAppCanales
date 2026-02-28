@@ -1,6 +1,9 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import log from '../utils/logger.js';
+import ora from 'ora';
+import mensajesProgramados from './mensajesProgramados.js';
+import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
 import estadisticas from './estadisticas.js';
@@ -55,6 +58,10 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+
+      case 'mensajes_prog':
+          await this.menuMensajesProgramados();
+          break;
       case 'ver_leads':
           log.estado(formulariosLeads.leads);
           await this.pausa();
@@ -134,6 +141,57 @@ class Menu {
       reenvioManager.guardarConfiguracion();
       log.success(`${respuesta.grupos.length} grupos configurados.`);
       await this.pausa();
+  }
+
+
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Listar', value: 'listar' },
+                  { name: '➕ Agregar', value: 'agregar' },
+                  { name: '❌ Eliminar', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'listar') {
+          log.estado(mensajesProgramados.programaciones);
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          const nuevaProg = await inquirer.prompt([
+              { type: 'input', name: 'id', message: 'ID (ej. prog_1):' },
+              { type: 'input', name: 'mensaje', message: 'Mensaje:' },
+              { type: 'input', name: 'destinos', message: 'Destinos separados por coma:' },
+              { type: 'confirm', name: 'recurrente', message: '¿Es recurrente?' }
+          ]);
+          nuevaProg.destinos = nuevaProg.destinos.split(',').map(d => d.trim());
+          if (nuevaProg.recurrente) {
+              const resp2 = await inquirer.prompt([{ type: 'input', name: 'horaRecurrente', message: 'Hora recurrente (HH:MM):' }]);
+              nuevaProg.horaRecurrente = resp2.horaRecurrente;
+          } else {
+              const resp2 = await inquirer.prompt([{ type: 'input', name: 'fechaHora', message: 'Fecha y hora (YYYY-MM-DDTHH:MM:SS):' }]);
+              nuevaProg.fechaHora = resp2.fechaHora;
+          }
+          nuevaProg.activo = true;
+          nuevaProg.enviado = false;
+          const spinner = ora('Agregando...').start();
+          await mensajesProgramados.agregarProgramacion(nuevaProg);
+          spinner.succeed('Programación agregada.');
+          await this.pausa();
+      } else if (resp.opcion === 'eliminar') {
+          const elimProg = await inquirer.prompt([
+              { type: 'list', name: 'id', message: 'Seleccione programación a eliminar:', choices: mensajesProgramados.programaciones.map(p => p.id) }
+          ]);
+          const spinner = ora('Eliminando...').start();
+          await mensajesProgramados.eliminarProgramacion(elimProg.id);
+          spinner.succeed('Programación eliminada.');
+          await this.pausa();
+      }
   }
 
   async menuControlHumano() {

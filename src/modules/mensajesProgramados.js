@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { ENV } from '../utils/env.js';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
@@ -23,12 +24,22 @@ class MensajesProgramados {
     }
   }
 
-  guardarDatos() {
+async guardarDatos() {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
+  }
+
+  async agregarProgramacion(prog) {
+      this.programaciones.push(prog);
+      await this.guardarDatos();
+  }
+
+  async eliminarProgramacion(id) {
+      this.programaciones = this.programaciones.filter(p => p.id !== id);
+      await this.guardarDatos();
   }
 
   iniciarChecker() {
@@ -39,8 +50,19 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
-  async verificarMensajes() {
-      const ahora = new Date();
+async verificarMensajes() {
+      const timezone = ENV.horarios.timezone;
+      const options = { timeZone: timezone, hour12: false, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' };
+      const formatter = new Intl.DateTimeFormat('en-US', options);
+
+      const parts = formatter.formatToParts(new Date());
+      const dict = {};
+      parts.forEach(p => dict[p.type] = p.value);
+
+      const currentDateString = `${dict.year}-${dict.month}-${dict.day}`;
+      const currentHour = parseInt(dict.hour, 10);
+      const currentMinute = parseInt(dict.minute, 10);
+      const currentFullTime = new Date(`${currentDateString}T${dict.hour}:${dict.minute}:00`);
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -48,22 +70,23 @@ class MensajesProgramados {
           let enviar = false;
 
           if (prog.recurrente) {
-              // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+              const [hora, minuto] = prog.horaRecurrente.split(':').map(Number);
+              if (currentHour === hora && currentMinute === minuto) {
+                  if (prog.ultimoEnvio !== currentDateString) {
+                      enviar = true;
+                  }
               }
           } else {
-              // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (currentFullTime >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
 
           if (enviar) {
+              if (prog.recurrente) {
+                  prog.ultimoEnvio = currentDateString;
+              }
               await this.ejecutarEnvio(prog);
           }
       }
