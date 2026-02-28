@@ -1,3 +1,4 @@
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 class AlertasAdmin {
@@ -14,6 +15,37 @@ class AlertasAdmin {
       'quiero contratar', 'me interesa', 'cuanto cuesta',
       'precio', 'cotizacion', 'presupuesto'
     ];
+  }
+
+
+  enHorarioSilencioso() {
+    if (!ENV.horarios.silencioInicio || !ENV.horarios.silencioFin) return false;
+
+    const timezone = ENV.horarios.timezone;
+    const options = { timeZone: timezone, hour12: false, hour: '2-digit', minute: '2-digit' };
+    const formatter = new Intl.DateTimeFormat('en-US', options);
+    const parts = formatter.formatToParts(new Date());
+    const dict = {};
+    parts.forEach(p => dict[p.type] = p.value);
+
+    const horaActual = parseInt(dict.hour, 10);
+    const minutoActual = parseInt(dict.minute, 10);
+    const minutosActuales = horaActual * 60 + minutoActual;
+
+    const parseTime = (timeStr) => {
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + (m || 0);
+    };
+
+    const minInicio = parseTime(ENV.horarios.silencioInicio);
+    const minFin = parseTime(ENV.horarios.silencioFin);
+
+    if (minInicio < minFin) {
+        return minutosActuales >= minInicio && minutosActuales <= minFin;
+    } else {
+        // Cruza la medianoche (ej. 22:00 a 06:00)
+        return minutosActuales >= minInicio || minutosActuales <= minFin;
+    }
   }
 
   // Need to inject controlHumano dependency or use it
@@ -46,6 +78,10 @@ class AlertasAdmin {
       }
 
       if (tipo) {
+          if (this.enHorarioSilencioso()) {
+              log.info(`Alerta detectada [${tipo}] pero ignorada por horario silencioso.`);
+              return null;
+          }
           log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
 
           return { tipo, palabras: palabrasEncontradas };

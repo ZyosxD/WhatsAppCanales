@@ -1,5 +1,5 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
@@ -9,7 +9,7 @@ class WhatsAppClient {
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
+        args: process.env.PUPPETEER_SKIP_SANDBOX === 'true' ? [
           '--no-sandbox',
           '--disable-setuid-sandbox',
           '--disable-dev-shm-usage',
@@ -17,7 +17,7 @@ class WhatsAppClient {
           '--no-first-run',
           '--no-zygote',
           '--disable-gpu',
-        ],
+        ] : [],
       },
     });
     this.ready = false;
@@ -119,6 +119,46 @@ class WhatsAppClient {
             return false;
         }
     }
+
+
+  async enviarMedia(id, media, caption = '') {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      await this.client.sendMessage(id, media, { caption });
+      return true;
+    } catch (error) {
+      log.error(`Error enviando media a ${id}`, error);
+      return false;
+    }
+  }
+
+  async descargarMedia(msg) {
+    if (!msg.hasMedia) return null;
+    try {
+      return await msg.downloadMedia();
+    } catch (error) {
+      log.error('Error descargando media', error);
+      return null;
+    }
+  }
+
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      const chat = await this.client.getChatById(id);
+      if (!chat.isGroup) return null;
+      return {
+        id: chat.id._serialized,
+        nombre: chat.name,
+        descripcion: chat.description,
+        participantes: chat.participants?.length || 0,
+        soloAdmins: chat.announce || false,
+      };
+    } catch (error) {
+      log.error(`Error obteniendo info del grupo ${id}`, error);
+      return null;
+    }
+  }
 
   estaConectado() {
     return this.ready;
