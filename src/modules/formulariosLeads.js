@@ -76,8 +76,28 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input
       let respuesta = mensajeBody.trim();
+
+      if (respuesta.length > 500) {
+          return "⚠️ Respuesta demasiado larga. Por favor, resume tu respuesta en menos de 500 caracteres.";
+      }
+
+      if (campoActual.validacion === 'nombre') {
+          if (respuesta.length < 3) {
+              return "⚠️ El nombre debe tener al menos 3 caracteres. Intenta de nuevo:";
+          }
+      } else if (campoActual.validacion === 'telefono') {
+          const telRegex = /^\+?[\d\s-]{8,15}$/;
+          if (!telRegex.test(respuesta)) {
+              return "⚠️ Formato de teléfono inválido. Por favor, ingresa un número válido:";
+          }
+      } else if (campoActual.validacion === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(respuesta)) {
+              return "⚠️ Formato de correo inválido. Por favor, ingresa un correo válido:";
+          }
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -85,7 +105,11 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return "⚠️ Opción inválida. Selecciona un número válido de la lista:";
               }
+          } else {
+               return "⚠️ Por favor, ingresa el número de la opción deseada:";
           }
       }
 

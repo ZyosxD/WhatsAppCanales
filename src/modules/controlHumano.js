@@ -99,6 +99,20 @@ class ControlHumano {
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
        }
   }
+
+  async notificarOportunidad(mensaje, contacto) {
+      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Oportunidad', 1);
+       if (ENV.admin.numero) {
+           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+            const aviso = `💰 *OPORTUNIDAD DETECTADA*\n\n` +
+                          `👤 ${contacto.pushname || 'Usuario'}\n` +
+                          `📞 ${mensaje.from.replace('@c.us', '')}\n` +
+                          `💬 "${mensaje.body}"\n\n` +
+                          `⏸️ Bot pausado 1 día.\n` +
+                          `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
+            await whatsappClient.enviarMensaje(numeroAdmin, aviso);
+       }
+  }
 }
 
 export default new ControlHumano();

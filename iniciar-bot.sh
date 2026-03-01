@@ -4,12 +4,22 @@
 GREEN='\033[0;32m'
 CYAN='\033[0;36m'
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 NC='\033[0m'
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect() {
+    clear
+    for i in {1..5}; do
+        echo -e "${GREEN}$RANDOM $RANDOM $RANDOM $RANDOM $RANDOM $RANDOM $RANDOM $RANDOM $RANDOM${NC}"
+        sleep 0.1
+    done
+    echo -e "${GREEN}"
+    echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
+    echo "           v1.4.3"
+    echo -e "${NC}"
+}
+
+matrix_effect
 
 # Verificar Node
 if ! command -v node &> /dev/null; then

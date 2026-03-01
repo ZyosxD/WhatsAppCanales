@@ -1,23 +1,28 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+
+    if (process.env.PUPPETEER_SKIP_SANDBOX === 'true') {
+      puppeteerArgs.push('--no-sandbox');
+      puppeteerArgs.push('--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
@@ -106,6 +111,46 @@ class WhatsAppClient {
     }
   }
 
+  async enviarMedia(id, mediaPath, caption = '') {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          const media = MessageMedia.fromFilePath(mediaPath);
+          await this.client.sendMessage(id, media, { caption });
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${id}`, error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          if (msg.hasMedia) {
+              const media = await msg.downloadMedia();
+              return media;
+          }
+          return null;
+      } catch (error) {
+          log.error(`Error descargando media del mensaje`, error);
+          return null;
+      }
+  }
+
+  async obtenerInfoGrupo(id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          const chat = await this.client.getChatById(id);
+          if (chat.isGroup) {
+              return chat;
+          }
+          return null;
+      } catch (error) {
+          log.error(`Error obteniendo info de grupo ${id}`, error);
+          return null;
+      }
+  }
+
     async reenviarMensaje(msg, id) {
         if (!this.ready) throw new Error('Cliente no está listo');
         try {
@@ -122,6 +167,13 @@ class WhatsAppClient {
 
   estaConectado() {
     return this.ready;
+  }
+
+  async cerrar() {
+      if (this.ready) {
+          await this.client.destroy();
+          this.ready = false;
+      }
   }
 }
 

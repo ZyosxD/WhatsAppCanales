@@ -74,18 +74,17 @@ async function procesarMensajeEntrante(mensaje) {
     // Verificar alertas urgentes
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
     if (alerta?.tipo === 'urgente') {
+      estadisticas.registrarAlerta(alerta.tipo);
       await controlHumano.notificarMensajeUrgente(mensaje, contacto);
       return;
-    }
-
-    // Respuestas automáticas
-    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
-      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
-      if (respuesta) {
-          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
-          estadisticas.registrarMensajeEnviado();
-          return;
-      }
+    } else if (alerta?.tipo === 'oportunidad') {
+      estadisticas.registrarAlerta(alerta.tipo);
+      await controlHumano.notificarOportunidad(mensaje, contacto);
+      // Continuous processing since we might want to still respond, or just return based on preference.
+      // Assuming return is desired to let human handle opportunity.
+      return;
+    } else if (alerta?.tipo === 'importante') {
+      estadisticas.registrarAlerta(alerta.tipo);
     }
 
     // Auto-detect form intention if not handled by auto-responses
@@ -108,6 +107,16 @@ async function procesarMensajeEntrante(mensaje) {
              estadisticas.registrarMensajeEnviado();
              return;
         }
+    }
+
+    // Respuestas automáticas
+    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
+      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
+      if (respuesta) {
+          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
+          estadisticas.registrarMensajeEnviado();
+          return;
+      }
     }
   }
 }

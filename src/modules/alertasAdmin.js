@@ -1,3 +1,4 @@
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 class AlertasAdmin {
@@ -21,8 +22,34 @@ class AlertasAdmin {
       this.controlHumano = ch;
   }
 
+  enHorarioSilencioso() {
+      const { silencioInicio, silencioFin, timezone } = ENV.horarios;
+      if (silencioInicio === -1 || silencioFin === -1) return false;
+
+      const opciones = {
+          timeZone: timezone,
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false
+      };
+      const formatter = new Intl.DateTimeFormat('en-CA', opciones);
+      const parts = formatter.formatToParts(new Date());
+      const hourPart = parts.find(p => p.type === 'hour');
+      if (!hourPart) return false;
+
+      const horaActual = parseInt(hourPart.value, 10);
+
+      if (silencioInicio < silencioFin) {
+          return horaActual >= silencioInicio && horaActual < silencioFin;
+      } else {
+          // e.g., 22:00 to 06:00
+          return horaActual >= silencioInicio || horaActual < silencioFin;
+      }
+  }
+
   async procesarMensaje(mensaje, contacto) {
       if (!mensaje.body) return null;
+      if (this.enHorarioSilencioso()) return null;
+
       const body = mensaje.body.toLowerCase();
 
       let tipo = null;
