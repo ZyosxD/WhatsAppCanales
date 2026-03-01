@@ -6,6 +6,8 @@ const ENV = {
     timezone: process.env.TIMEZONE,
     horaReporte: parseInt(process.env.HORA_REPORTE || '22'),
     minutoReporte: parseInt(process.env.MINUTO_REPORTE || '0'),
+    silencioInicio: parseInt(process.env.SILENCIO_INICIO || '-1'),
+    silencioFin: parseInt(process.env.SILENCIO_FIN || '-1'),
   },
   admin: {
     numero: process.env.ADMIN_NUMERO,
@@ -30,14 +32,14 @@ const ZONAS_HORARIAS = [
   'Europe/Madrid',
 ];
 
-function validarConfiguracion() {
+function validarConfiguracion(config = ENV) {
   const errores = [];
 
-  if (!ENV.horarios.timezone) {
+  if (!config.horarios.timezone) {
     errores.push('❌ TIMEZONE no configurada');
   }
 
-  if (!ENV.admin.numero) {
+  if (!config.admin.numero) {
     errores.push('⚠️ ADMIN_NUMERO no configurado');
   }
 

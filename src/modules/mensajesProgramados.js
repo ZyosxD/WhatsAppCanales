@@ -1,6 +1,7 @@
 import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
@@ -23,9 +24,9 @@ class MensajesProgramados {
     }
   }
 
-  guardarDatos() {
+  async guardarDatos() {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
@@ -39,8 +40,26 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  obtenerFechaHoraLocal() {
+      const opciones = {
+          timeZone: ENV.horarios.timezone,
+          year: 'numeric', month: '2-digit', day: '2-digit',
+          hour: '2-digit', minute: '2-digit', second: '2-digit',
+          hour12: false
+      };
+
+      const formatter = new Intl.DateTimeFormat('en-CA', opciones); // YYYY-MM-DD, HH:mm:ss format
+      const parts = formatter.formatToParts(new Date());
+      const dateMap = {};
+      parts.forEach(({ type, value }) => { dateMap[type] = value; });
+
+      const localString = `${dateMap.year}-${dateMap.month}-${dateMap.day}T${dateMap.hour}:${dateMap.minute}:${dateMap.second}`;
+      const localDate = new Date(localString);
+      return { localDate, dateString: `${dateMap.year}-${dateMap.month}-${dateMap.day}` };
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { localDate: ahora, dateString: hoyStr } = this.obtenerFechaHoraLocal();
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -51,25 +70,25 @@ class MensajesProgramados {
               // Check time match (HH:mm)
               const [hora, minuto] = prog.horaRecurrente.split(':');
               if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+                  if (prog.ultimoEnvio !== hoyStr) {
+                      enviar = true;
+                  }
               }
           } else {
               // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
               if (ahora >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
 
           if (enviar) {
-              await this.ejecutarEnvio(prog);
+              await this.ejecutarEnvio(prog, hoyStr);
           }
       }
   }
 
-  async ejecutarEnvio(prog) {
+  async ejecutarEnvio(prog, hoyStr) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
       for (const destino of prog.destinos) {
@@ -81,8 +100,20 @@ class MensajesProgramados {
       if (!prog.recurrente) {
           prog.enviado = true;
           prog.activo = false;
-          this.guardarDatos();
+      } else {
+          prog.ultimoEnvio = hoyStr;
       }
+      await this.guardarDatos();
+  }
+
+  async agregarProgramacion(prog) {
+      this.programaciones.push(prog);
+      await this.guardarDatos();
+  }
+
+  async eliminarProgramacion(id) {
+      this.programaciones = this.programaciones.filter(p => p.id !== id);
+      await this.guardarDatos();
   }
 }
 

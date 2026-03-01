@@ -48,9 +48,9 @@ class RespuestasAutomaticas {
     }
   }
 
-  guardarConfiguracion() {
+  async guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }
@@ -94,15 +94,16 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
-      this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
-      // Check number option
+      // Check number option (bypasses cooldown setting as it's a direct flow)
       if (/^\d+$/.test(body)) {
           const num = parseInt(body);
           const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
           if (opcion) return opcion.respuesta;
       }
+
+      this.cooldowns.set(from, Date.now());
 
       // Check automatic detection first
       for (const key in this.config.deteccionAutomatica) {

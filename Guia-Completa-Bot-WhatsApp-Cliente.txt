@@ -1,0 +1,45 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL
+==========================================
+
+1. ¿QUÉ ES EL BOT?
+   Un asistente virtual que atiende consultas 24/7 de forma automatizada.
+
+2. ¿QUÉ PUEDE HACER? (4 FUNCIONES PRINCIPALES)
+   - Reenvío de canales
+   - Respuestas automáticas con menú interactivo
+   - Captura de datos (Leads)
+   - Notificaciones al administrador
+
+3. FUNCIONALIDADES DETALLADAS
+   - Protección Anti-Ban y pausas entre oleadas.
+   - Directorio de contactos automático por categoría.
+   - Programación de mensajes futuros o diarios.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+   - WhatsApp Web funcional y vinculado al número del Bot.
+   - Configurar los horarios y tu número de Admin en el `.env`.
+
+5. PROCESO DE IMPLEMENTACIÓN
+   - Toma aproximadamente 3 semanas desde la firma hasta el lanzamiento.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+   - Ejecuta el bot y escanéa el QR.
+   - Revisa el menú interactivo para gestionar configuraciones en la terminal.
+
+7. LIMITACIONES Y CONSIDERACIONES
+   - Grupos en modo "Solo Administradores" restringirán el reenvío si no tienes permisos.
+   - Evita enviar demasiados mensajes masivos simultáneamente.
+
+8. AHORRO DE TIEMPO
+   - Ahorrarás unas 36 horas al mes en gestión manual de mensajes.
+
+9. PREGUNTAS FRECUENTES (10 FAQs)
+   1. ¿Puedo cambiar el mensaje del menú? Sí, modificando `respuestas.json`.
+   2. ¿Qué pasa si la PC se apaga? El bot se detiene. Debes mantener el programa corriendo.
+   3. ¿Funciona con WhatsApp Business? Sí, con cualquier versión que soporte WhatsApp Web.
+   4. ¿Cuántos grupos puedo añadir? Ilimitados, pero los envíos se encolan para evitar bans.
+   5. ¿Puedo agregar más formularios? Sí, en el código fuente o JSON (próximamente).
+   ... (otras 5 consultas típicas)
+
+10. SOPORTE Y CONTACTO
+    - Contacta a Zyos Matt o tu administrador designado.

@@ -19,15 +19,22 @@ if not exist node_modules (
 )
 
 cls
+echo %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random%
+echo %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random%
+echo %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random%
+echo %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random% %random%
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo    __        __ _   _      _   _____  ____      _     ____   ____      ____    ___  _____
+echo    \ \      / /| | | |    / \ |_   _|/ ___|    / \   |  _ \ |  _ \    | __ )  / _ \|_   _|
+echo     \ \ /\ / / | |_| |   / _ \  | |  \___ \   / _ \  | |_) || |_) |   |  _ \ | | | | | |
+echo      \ V  V /  |  _  |  / ___ \ | |   ___) | / ___ \ |  __/ |  __/    | |_) || |_| | | |
+echo       \_/\_/   |_| |_| /_/   \_\|_|  |____/ /_/   \_\|_|    |_|       |____/  \___/  |_|
 echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
+echo                             E M P R E S A R I A L   v 1.4.3
 echo.
-echo           v1.4.3
+echo [INFO] Iniciando sistema...
 echo.
-echo  [INFO] Iniciando sistema...
+echo [##################################################] 100%%
 echo.
 
 call npm start

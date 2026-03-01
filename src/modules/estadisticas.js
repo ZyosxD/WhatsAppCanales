@@ -11,6 +11,11 @@ class Estadisticas {
       errores: 0,
       reenviosExitosos: 0,
       porHora: {},
+      alertas: {
+          urgente: 0,
+          importante: 0,
+          oportunidad: 0
+      },
       sesionInicio: new Date().toISOString()
     };
     this.cargarDatos();
@@ -60,6 +65,16 @@ class Estadisticas {
           this.datos.errores++;
       }
       this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+      if (!this.datos.alertas) {
+          this.datos.alertas = { urgente: 0, importante: 0, oportunidad: 0 };
+      }
+      if (this.datos.alertas[tipo] !== undefined) {
+          this.datos.alertas[tipo]++;
+          this.guardarDatos();
+      }
   }
 
   _registrarHora() {
