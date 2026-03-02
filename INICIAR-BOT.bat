@@ -20,8 +20,17 @@ if not exist node_modules (
 
 cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+:matrix_effect
+setlocal enabledelayedexpansion
+for /L %%i in (1,1,20) do (
+    set "line="
+    for /L %%j in (1,1,100) do (
+        set /a "rand=!random!%%2"
+        set "line=!line!!rand!"
+    )
+    echo !line!
+)
+endlocal
 echo.
 echo  W H A T S A P P   B O T   E M P R E S A R I A L
 echo.

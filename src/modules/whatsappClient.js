@@ -1,5 +1,5 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
@@ -95,6 +95,26 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      const chat = await this.client.getChatById(id);
+      if (chat.isGroup) {
+        return {
+          id: chat.id._serialized,
+          nombre: chat.name,
+          descripcion: chat.description || '',
+          participantes: chat.participants?.length || 0,
+          soloAdmins: chat.announce || false,
+        };
+      }
+      return null;
+    } catch (error) {
+      log.error(`Error obteniendo info del grupo ${id}`, error);
+      return null;
+    }
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -119,6 +139,41 @@ class WhatsAppClient {
             return false;
         }
     }
+
+  async enviarMedia(id, mediaData, options = {}) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      // mediaData could be MessageMedia object or path
+      let media;
+      if (mediaData instanceof MessageMedia) {
+        media = mediaData;
+      } else if (typeof mediaData === 'string' && mediaData.startsWith('data:')) {
+        const parts = mediaData.split(',');
+        const mimeType = parts[0].match(/:(.*?);/)[1];
+        media = new MessageMedia(mimeType, parts[1]);
+      } else {
+        media = MessageMedia.fromFilePath(mediaData);
+      }
+      await this.client.sendMessage(id, media, options);
+      return true;
+    } catch (error) {
+      log.error(`Error enviando media a ${id}`, error);
+      return false;
+    }
+  }
+
+  async descargarMedia(msg) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      if (msg.hasMedia) {
+        return await msg.downloadMedia();
+      }
+      return null;
+    } catch (error) {
+      log.error('Error descargando media', error);
+      return null;
+    }
+  }
 
   estaConectado() {
     return this.ready;

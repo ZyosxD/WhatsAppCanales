@@ -79,13 +79,31 @@ class FormulariosLeads {
       // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > 500) {
+        return "⚠️ La respuesta es demasiado larga (máximo 500 caracteres). Por favor, intenta de nuevo:\n\n" + campoActual.pregunta;
+      }
+
       if (campoActual.tipo === 'opcion') {
           // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return "⚠️ Opción inválida. Por favor, selecciona un número válido:\n\n" + campoActual.pregunta;
               }
+          } else if (!campoActual.opciones.map(o => o.toLowerCase()).includes(respuesta.toLowerCase())) {
+              return "⚠️ Opción inválida. Por favor, selecciona una de las opciones:\n\n" + campoActual.pregunta;
+          }
+      } else if (campoActual.validacion) {
+          if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+             return "⚠️ El nombre debe tener al menos 3 caracteres. Por favor, intenta de nuevo:\n\n" + campoActual.pregunta;
+          }
+          if (campoActual.validacion === 'telefono' && !/^\+?[\d\s-]{7,15}$/.test(respuesta)) {
+             return "⚠️ Teléfono inválido. Por favor, intenta de nuevo:\n\n" + campoActual.pregunta;
+          }
+          if (campoActual.validacion === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+             return "⚠️ Correo electrónico inválido. Por favor, intenta de nuevo:\n\n" + campoActual.pregunta;
           }
       }
 

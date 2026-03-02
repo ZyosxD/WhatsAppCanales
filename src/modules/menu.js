@@ -1,5 +1,7 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
+import ora from 'ora';
+import fs from 'fs';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
@@ -7,6 +9,7 @@ import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
 import formulariosLeads from './formulariosLeads.js';
+import mensajesProgramados from './mensajesProgramados.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
@@ -55,10 +58,12 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+      case 'mensajes_prog':
+        await this.menuMensajesProgramados();
+        break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
-          break;
+        await this.menuLeads();
+        break;
       case 'control_humano':
           await this.menuControlHumano();
           break;
@@ -108,8 +113,9 @@ class Menu {
   }
 
   async configurarDestino() {
-      log.info('Cargando grupos...');
+      const spinner = ora('Cargando grupos...').start();
       const grupos = await whatsappClient.obtenerGrupos();
+      spinner.stop();
 
       if (grupos.length === 0) {
           log.warn('No se encontraron grupos.');
@@ -173,6 +179,118 @@ class Menu {
           delete controlHumano.contactosEnPausa[sel.id];
           controlHumano.guardarDatos();
           log.success('Contacto reactivado.');
+          await this.pausa();
+      }
+  }
+
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Listar', value: 'listar' },
+                  { name: '➕ Agregar', value: 'agregar' },
+                  { name: '❌ Eliminar', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'listar') {
+          log.estado(mensajesProgramados.programaciones);
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          const params = await inquirer.prompt([
+              { type: 'input', name: 'mensaje', message: 'Mensaje:' },
+              { type: 'confirm', name: 'recurrente', message: '¿Es recurrente (diario)?', default: true },
+          ]);
+          let horaRecurrente, fechaHora;
+          if (params.recurrente) {
+              const h = await inquirer.prompt([{ type: 'input', name: 'hora', message: 'Hora (HH:MM):' }]);
+              horaRecurrente = h.hora;
+          } else {
+              const d = await inquirer.prompt([{ type: 'input', name: 'fecha', message: 'Fecha/Hora (YYYY-MM-DDTHH:MM):' }]);
+              fechaHora = new Date(d.fecha).toISOString();
+          }
+
+          const spinner = ora('Cargando grupos...').start();
+          const grupos = await whatsappClient.obtenerGrupos();
+          spinner.stop();
+
+          if (grupos.length === 0) {
+            log.warn('No se encontraron grupos para destino.');
+            await this.pausa();
+            return;
+          }
+          const respDest = await inquirer.prompt([
+              {
+                  type: 'checkbox',
+                  name: 'destinos',
+                  message: 'Seleccione destinos:',
+                  choices: grupos.map(g => ({ name: g.nombre, value: g.id }))
+              }
+          ]);
+
+          mensajesProgramados.agregarProgramacion({
+              id: `prog_${Date.now()}`,
+              mensaje: params.mensaje,
+              destinos: respDest.destinos,
+              fechaHora,
+              recurrente: params.recurrente,
+              horaRecurrente,
+              activo: true,
+              enviado: false
+          });
+          log.success('Mensaje programado agregado.');
+          await this.pausa();
+      } else if (resp.opcion === 'eliminar') {
+          const list = mensajesProgramados.programaciones;
+          if (list.length === 0) {
+              log.info('No hay mensajes programados.');
+              await this.pausa();
+              return;
+          }
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione programación a eliminar:',
+                  choices: list.map(p => ({ name: `${p.recurrente ? 'Recurrente' : 'Una vez'} - ${p.mensaje.substring(0, 20)}...`, value: p.id }))
+              }
+          ]);
+          mensajesProgramados.eliminarProgramacion(sel.id);
+          log.success('Programación eliminada.');
+          await this.pausa();
+      }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Leads:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '📤 Exportar leads (JSON)', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          const exportPath = 'data/leads_export.json';
+          try {
+              fs.writeFileSync(exportPath, JSON.stringify(formulariosLeads.leads, null, 2));
+              log.success(`Leads exportados a ${exportPath}`);
+          } catch (e) {
+              log.error('Error exportando leads', e);
+          }
           await this.pausa();
       }
   }
