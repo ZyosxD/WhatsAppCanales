@@ -1,5 +1,6 @@
 import chalk from 'chalk';
 import winston from 'winston';
+import Table from 'cli-table3';
 
 const logger = winston.createLogger({
   level: 'info',
@@ -60,7 +61,19 @@ const log = {
     logger.info(`REENVIO: ${origen} -> ${destino} [${ok ? 'OK' : 'FAIL'}]`);
   },
   estado: (obj) => {
-      console.table(obj);
+    if (!obj || typeof obj !== 'object') {
+      console.log(obj);
+      return;
+    }
+    const table = new Table({
+      head: [chalk.cyan('Propiedad'), chalk.cyan('Valor')],
+      style: { head: [], border: [] }
+    });
+    for (const [key, value] of Object.entries(obj)) {
+      const displayValue = typeof value === 'object' ? JSON.stringify(value) : String(value);
+      table.push([chalk.yellow(key), displayValue]);
+    }
+    console.log(table.toString());
   }
 };
 

@@ -1,3 +1,4 @@
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 class AlertasAdmin {
@@ -19,6 +20,30 @@ class AlertasAdmin {
   // Need to inject controlHumano dependency or use it
   setControlHumano(ch) {
       this.controlHumano = ch;
+  }
+
+  enHorarioSilencioso() {
+    if (ENV.horarios.silencioInicio === undefined || ENV.horarios.silencioFin === undefined) {
+      return false; // Silent mode not configured
+    }
+
+    const timezone = ENV.horarios.timezone;
+    const fmtOptions = { timeZone: timezone, hour: '2-digit', minute: '2-digit', hour12: false };
+    const formatter = new Intl.DateTimeFormat('en-CA', fmtOptions);
+    const partes = formatter.formatToParts(new Date());
+    const p = {};
+    partes.forEach(part => { p[part.type] = part.value; });
+    const currentHour = parseInt(p.hour);
+
+    const inicio = ENV.horarios.silencioInicio;
+    const fin = ENV.horarios.silencioFin;
+
+    if (inicio < fin) {
+      return currentHour >= inicio && currentHour < fin;
+    } else {
+      // e.g. 22 to 8
+      return currentHour >= inicio || currentHour < fin;
+    }
   }
 
   async procesarMensaje(mensaje, contacto) {
@@ -47,6 +72,11 @@ class AlertasAdmin {
 
       if (tipo) {
           log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+
+          if (this.enHorarioSilencioso()) {
+              log.info(`Notificación admin suprimida (horario silencioso) para alerta: ${tipo}`);
+              return null;
+          }
 
           return { tipo, palabras: palabrasEncontradas };
       }

@@ -1,0 +1,36 @@
+=============================================================
+CONTRATO DE PRESTACIÓN DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+=============================================================
+
+1. OBJETIVO
+El presente contrato tiene como objeto establecer los términos y condiciones bajo los cuales se prestará el servicio de desarrollo e implementación de un Bot de WhatsApp Empresarial.
+
+2. SERVICIOS
+- Desarrollo y configuración del Bot.
+- Automatización de respuestas y captura de leads.
+- Funcionalidades de distribución y reenvío de mensajes.
+
+3. PRECIO
+El costo por el desarrollo inicial es de $400 USD.
+El costo de mantenimiento mensual es de $50 USD.
+
+4. DURACIÓN
+El tiempo mínimo de contratación es de 3 a 6 meses.
+
+5. TERMINACIÓN ANTICIPADA
+En caso de cancelación anticipada, el cliente deberá pagar los meses restantes acordados en el contrato.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+El desarrollador no se hace responsable por caídas de servidores de terceros o bloqueos por parte de WhatsApp Inc.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente y la arquitectura desarrollada son propiedad del desarrollador.
+
+8. LICENCIA DE CÓDIGO
+La adquisición del código fuente puede negociarse por un precio aparte.
+
+[Y otras cláusulas legales...]
+
+Firmas:
+_____________________          _____________________
+Firma Cliente                   Firma Desarrollador

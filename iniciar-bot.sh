@@ -3,8 +3,25 @@
 # Colores
 GREEN='\033[0;32m'
 CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
+
+matrix_effect() {
+    echo -e "${GREEN}"
+    for i in {1..10}; do
+        line=""
+        for j in {1..60}; do
+            line="$line$((RANDOM % 2))"
+        done
+        echo "$line"
+        sleep 0.05
+    done
+    echo -e "${NC}"
+}
+
+clear
+matrix_effect
 
 echo -e "${GREEN}"
 echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
