@@ -1,4 +1,5 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -21,8 +22,45 @@ class AlertasAdmin {
       this.controlHumano = ch;
   }
 
+  enHorarioSilencioso() {
+      if (!ENV.horarios.silencioInicio || !ENV.horarios.silencioFin) return false;
+
+      try {
+          const formatter = new Intl.DateTimeFormat('en-US', {
+              hour: '2-digit',
+              minute: '2-digit',
+              hour12: false,
+              timeZone: ENV.horarios.timezone
+          });
+          const timeString = formatter.format(new Date());
+          const [currentHour, currentMinute] = timeString.split(':').map(Number);
+          const currentTime = currentHour * 60 + currentMinute;
+
+          const [startHour, startMinute] = ENV.horarios.silencioInicio.split(':').map(Number);
+          const startTime = startHour * 60 + startMinute;
+
+          const [endHour, endMinute] = ENV.horarios.silencioFin.split(':').map(Number);
+          let endTime = endHour * 60 + endMinute;
+
+          if (endTime < startTime) {
+              // Wrap around midnight
+              if (currentTime >= startTime || currentTime <= endTime) {
+                  return true;
+              }
+          } else {
+              if (currentTime >= startTime && currentTime <= endTime) {
+                  return true;
+              }
+          }
+      } catch (error) {
+          log.error('Error verificando horario silencioso', error);
+      }
+      return false;
+  }
+
   async procesarMensaje(mensaje, contacto) {
       if (!mensaje.body) return null;
+      if (this.enHorarioSilencioso()) return null;
       const body = mensaje.body.toLowerCase();
 
       let tipo = null;
