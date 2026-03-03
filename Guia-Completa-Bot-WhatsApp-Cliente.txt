@@ -1,0 +1,50 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+1. ¿Qué es el Bot de WhatsApp?
+Es un sistema automatizado que atiende a tus clientes las 24 horas del día, los 7 días de la semana.
+
+2. ¿Qué puede hacer el Bot?
+- Responder consultas frecuentes.
+- Capturar leads (datos de clientes potenciales).
+- Reenviar contenido de canales a grupos.
+- Programar mensajes para fechas y horas específicas.
+
+3. Funcionalidades detalladas
+- Respuestas automáticas con menú interactivo.
+- Formularios conversacionales para recopilar datos.
+- Sistema de protección anti-ban.
+- Control humano para pausar el bot y atender manualmente.
+- Reportes diarios automáticos.
+
+4. ¿Qué necesitas para empezar?
+- Un número de WhatsApp.
+- Una cuenta de WhatsApp vinculada.
+- Node.js versión 18 o superior.
+
+5. Proceso de implementación (3 semanas)
+- Semana 1: Configuración inicial y personalización.
+- Semana 2: Pruebas y ajustes.
+- Semana 3: Lanzamiento y capacitación.
+
+6. Cómo funciona día a día
+- El bot recibe mensajes y responde automáticamente.
+- Cuando hay un lead, el bot te notifica instantáneamente.
+- Puedes pausar el bot para atender a un cliente manualmente.
+- Recibes reportes diarios de actividad.
+
+7. Limitaciones y consideraciones
+- El bot no puede leer mensajes de voz ni imágenes.
+- No se recomienda enviar mensajes masivos sin pausa, ya que WhatsApp podría bloquear tu cuenta.
+
+8. Ahorro de tiempo (36 horas/mes)
+- El bot ahorra tiempo al responder consultas frecuentes.
+- Permite a tu equipo enfocarse en tareas más importantes.
+
+9. Preguntas frecuentes (10 FAQs)
+- ¿El bot funciona en iPhone y Android? Sí, funciona en ambas plataformas.
+- ¿Puedo personalizar el menú y los formularios? Sí, se pueden personalizar.
+- ¿El bot puede enviar imágenes y videos? Sí, puede enviar contenido multimedia.
+- ¿El bot puede programar mensajes recurrentes? Sí, puede programar mensajes diarios, semanales, etc.
+
+10. Soporte y contacto
+- Si tienes alguna duda o problema, contacta a nuestro equipo de soporte en www.ZyosDigital.com.

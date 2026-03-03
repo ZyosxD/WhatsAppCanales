@@ -48,9 +48,9 @@ class RespuestasAutomaticas {
     }
   }
 
-  guardarConfiguracion() {
+  async guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }

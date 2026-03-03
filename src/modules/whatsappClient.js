@@ -95,6 +95,25 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      const chat = await this.client.getChatById(id);
+      if (!chat.isGroup) throw new Error('El ID no corresponde a un grupo');
+      return {
+        id: chat.id._serialized,
+        nombre: chat.name,
+        descripcion: chat.description,
+        participantes: chat.participants,
+        creadoEn: chat.createdAt,
+        creadoPor: chat.owner?._serialized || null
+      };
+    } catch (error) {
+      log.error(`Error obteniendo info del grupo ${id}`, error);
+      return null;
+    }
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -106,22 +125,55 @@ class WhatsAppClient {
     }
   }
 
-    async reenviarMensaje(msg, id) {
-        if (!this.ready) throw new Error('Cliente no está listo');
-        try {
-            await msg.forward(id);
-            return true;
-        } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
-                return await this.enviarMensaje(id, msg.body);
-            }
-            return false;
-        }
+  async enviarMedia(id, media, caption = '') {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      await this.client.sendMessage(id, media, { caption });
+      return true;
+    } catch (error) {
+      log.error(`Error enviando media a ${id}`, error);
+      return false;
     }
+  }
+
+  async descargarMedia(msg) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    if (!msg.hasMedia) return null;
+    try {
+      return await msg.downloadMedia();
+    } catch (error) {
+      log.error(`Error descargando media del mensaje ${msg.id._serialized}`, error);
+      return null;
+    }
+  }
+
+  async reenviarMensaje(msg, id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await msg.forward(id);
+          return true;
+      } catch (error) {
+          log.error(`Error reenviando mensaje a ${id}`, error);
+          if(msg.body) {
+              return await this.enviarMensaje(id, msg.body);
+          }
+          return false;
+      }
+  }
 
   estaConectado() {
     return this.ready;
+  }
+
+  async cerrar() {
+      if (!this.ready) return;
+      try {
+          await this.client.destroy();
+          this.ready = false;
+          log.info('Cliente de WhatsApp cerrado');
+      } catch (error) {
+          log.error('Error al cerrar el cliente de WhatsApp', error);
+      }
   }
 }
 
