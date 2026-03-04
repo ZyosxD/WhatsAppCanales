@@ -1,39 +1,26 @@
-# Whatsapp Bot Empresarial v1.4.3
+# WHATSAPP BOT EMPRESARIAL v1.4.3
 
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+Bot de WhatsApp completo para empresas de servicios con reenvío de canales, respuestas automáticas, formularios conversacionales (leads), notificaciones de alerta instantáneas, mensajes programados, reportes diarios y sistema anti-ban.
 
-## Características
-
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
+## Características Principales
+- **Distribución de Contenido:** Reenvío desde un canal a múltiples grupos.
+- **Respuestas Automáticas:** Menú interactivo 24/7.
+- **Captura de Leads:** Formularios y guardado en JSON.
+- **Notificaciones Admin:** Alertas urgentes y oportunidades de venta.
+- **Control Humano:** Pausa automática por 7 días tras capturar un lead o 3 días para emergencias.
+- **Mensajes Programados:** Únicos o recurrentes.
+- **Estadísticas y Reportes:** Resumen diario al administrador por WhatsApp.
+- **Interfaz CLI:** Menú interactivo en terminal.
 
 ## Requisitos
+- Node.js 18.0.0+
+- Cuenta de WhatsApp (Recomendado número secundario)
 
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
+## Instalación y Configuración
+1. Clona el repositorio
+2. Ejecuta `npm install`
+3. Copia `.env.example` a `.env` y configura `TIMEZONE` y `ADMIN_NUMERO`.
+4. Inicia el bot con `npm start` (o usa los launchers proporcionados).
 
-## Instalación
-
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
-
-## Estructura
-
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+## Autores
+Zyos Matt - www.ZyosDigital.com

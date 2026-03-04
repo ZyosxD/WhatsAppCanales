@@ -1,0 +1,62 @@
+# Guía Completa - Bot de WhatsApp Empresarial (Cliente)
+
+## 1. ¿Qué es el Bot?
+El Bot de WhatsApp Empresarial es una herramienta que automatiza las interacciones con tus clientes en WhatsApp.
+
+## 2. ¿Qué puede hacer?
+1. **Atención 24/7:** Menú principal con respuestas automáticas configuradas.
+2. **Reenvío Masivo:** Detecta mensajes de un canal y los reenvía a todos los grupos de forma pausada (Anti-ban).
+3. **Formularios de Leads:** Solicita Nombre, Teléfono, etc. cuando el usuario interactúa.
+4. **Control Humano:** Pausa los chats durante 7 días para atención personal.
+
+## 3. Funcionalidades detalladas
+Además de las 4 principales, el Bot cuenta con: notificaciones urgentes e importantes, cronogramas de mensajes para envío automático, y reportes estadísticos de mensajes enviados y recibidos.
+
+## 4. ¿Qué necesitas para empezar?
+- Un número de WhatsApp exclusivo para el Bot (preferiblemente Business).
+- Una computadora o servidor para mantenerlo activo 24/7, que correrá la infraestructura.
+- Información básica sobre tu empresa, para configurar los menús iniciales.
+
+## 5. Proceso de implementación
+El desarrollo toma aproximadamente 3 semanas.
+1. Semana 1: Configuración de la estructura de grupos y canal origen, y pruebas de reenvío.
+2. Semana 2: Desarrollo del menú interactivo y la lógica de formularios de clientes potenciales.
+3. Semana 3: Pruebas finales de control humano, reporte de estadísticas y cronogramas, además de entrega.
+
+## 6. Cómo funciona día a día
+- Recibirás notificaciones instantáneas por WhatsApp cuando un cliente deje sus datos.
+- Podrás ver un reporte cada noche a la hora programada.
+- Los contactos en pausa pueden reactivarse manualmente o esperarán 7 días a la reconexión.
+
+## 7. Limitaciones y consideraciones
+- WhatsApp puede banear la cuenta si envías spam o si la frecuencia es muy alta. El sistema Anti-Ban mitiga esto, pero el riesgo persiste con uso abusivo.
+- El Bot solo reenvía a grupos en los que pueda escribir (que no sean "Solo Administradores" si tú no lo eres).
+- Si usas el celular del Bot manualmente y respondes muy rápido, podrías interferir con las lógicas conversacionales de formularios.
+
+## 8. Ahorro de tiempo
+El Bot está diseñado para ahorrar hasta 36 horas/mes en gestión de contactos, atención básica a clientes potenciales, y automatización del marketing en grupos, reduciendo notablemente la necesidad de un equipo humano inicial.
+
+## 9. Preguntas frecuentes (10 FAQs)
+1. **¿El Bot bloquea mi número personal?**
+   - Recomendamos utilizar un número nuevo y distinto de tu cuenta personal, para separar las gestiones de la empresa y evitar bloqueos molestos a tu número real.
+2. **¿Puedo enviar audios y videos?**
+   - Sí, el bot soporta el reenvío de archivos multimedia (imágenes, documentos, audios o videos).
+3. **¿Qué sucede si un cliente escribe 'urgente'?**
+   - El Bot pausará la automatización por 3 días y te enviará de inmediato una alerta a tu WhatsApp personal con los detalles.
+4. **¿Por qué el envío tarda tanto en completar?**
+   - Es intencional. El Anti-ban introduce pausas de 8 a 15 segundos entre cada mensaje y descansos largos cada 15 envíos para simular comportamiento humano.
+5. **¿Qué es un 'Lead'?**
+   - Es un cliente potencial que ha proporcionado exitosamente su nombre y número telefónico a través del formulario interactivo, permitiéndote cerrar una venta más adelante.
+6. **¿Puedo añadir más opciones al menú principal?**
+   - Sí, puedes indicarnos qué respuestas automáticas agregar para que las incluyamos en el archivo de configuración.
+7. **¿Puedo pausar manualmente el Bot?**
+   - Sí, mediante el menú de "Control Humano" puedes reactivar o pausar de nuevo cualquier contacto cuando tú lo decidas.
+8. **¿El reporte diario tiene costo adicional?**
+   - No, está integrado y recibirás las estadísticas cada noche automáticamente.
+9. **¿Qué hago si falla el sistema?**
+   - Generalmente esto ocurre si hay una desconexión de WhatsApp Web. En ese caso, debes asegurarte de que tu dispositivo sigue conectado a internet, o notificar a soporte.
+10. **¿Es posible exportar los Leads?**
+   - Sí, a través de los archivos del Bot, podemos configurar un método para enviarte el listado en diferentes formatos.
+
+## 10. Soporte y contacto
+Para solicitar asistencia, reportar bugs, o solicitar nuevas funcionalidades, contacta con tu asesor de proyecto o envía un mensaje al desarrollador (Zyos Matt) en horarios laborales.

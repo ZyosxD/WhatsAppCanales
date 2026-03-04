@@ -1,29 +1,23 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+# COMANDOS SERVIDOR - Bot de WhatsApp Empresarial
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+## Requisitos
+- 2GB RAM mínimo
+- Node.js 18 LTS
+- pm2 (`npm install -g pm2`)
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
+## Instalación
+1. `npm install`
+2. `cp .env.example .env` (Editar con los valores correspondientes)
+3. `npm start` (Para el primer inicio y escaneo QR)
 
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
+## Ejecución con PM2 (24/7)
+Una vez escaneado el QR:
+1. `pm2 start ecosystem.config.cjs`
+2. `pm2 logs whatsapp-bot` (Para ver logs)
+3. `pm2 stop whatsapp-bot` (Para detener)
+4. `pm2 restart whatsapp-bot` (Para reiniciar)
 
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
-
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
-
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
-
-7. Ver logs
-   pm2 logs whatsapp-bot
+## Inicio automático
+Para que PM2 inicie automáticamente con el sistema operativo:
+1. `pm2 startup` (Sigue las instrucciones que aparecen en pantalla)
+2. `pm2 save`
