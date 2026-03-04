@@ -1,26 +1,22 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+# GUIA RAPIDA - Bot de WhatsApp Empresarial
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+## Requisitos Previos
+1. Instalar Node.js v18.0.0 o superior
+2. Copiar `.env.example` a `.env`
+3. Configurar `.env`:
+   - TIMEZONE: Ej. `America/Mexico_City`
+   - ADMIN_NUMERO: Ej. `13851234567` (El número del administrador con código de país)
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+## Uso Básico
+1. Ejecutar `npm install`
+2. Ejecutar `npm start`
+3. Escanear el código QR con tu cuenta de WhatsApp
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+## Reenvío de Canales
+1. Selecciona el canal origen desde el menú CLI
+2. Selecciona los grupos destino
+3. El bot monitoreará automáticamente y reenviará los mensajes.
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
-
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+## Notas
+- Los datos se guardan en la carpeta `data/`. No la elimines.
+- La sesión de WhatsApp se guarda en `.wwebjs_auth/`.

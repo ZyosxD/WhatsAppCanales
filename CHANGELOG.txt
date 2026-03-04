@@ -1,20 +1,38 @@
-HISTORIAL DE CAMBIOS
-====================
+# CHANGELOG - Historial de Versiones
 
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
+## [1.4.3] - 2026-02-12
+### Añadido
+- Control humano para pausar y reactivar contactos
+- Notificaciones instantáneas de leads y mensajes urgentes al admin
 
-v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
+## [1.4.2] - 2026-02-10
+### Añadido
+- Launchers con efecto Matrix (INICIAR-BOT.bat y iniciar-bot.sh)
 
-v1.4.1
-- Validación estricta de Timezone.
+## [1.4.1] - 2026-02-09
+### Cambiado
+- TIMEZONE obligatorio en configuración
 
-v1.4.0
-- Sistema de Formularios y Leads.
-- Alertas de palabras clave.
-- Mensajes programados.
+## [1.4.0] - 2026-02-05
+### Añadido
+- Mensajes programados recurrentes
+- Alertas para el admin
+- Formularios interactivos (Leads)
+
+## [1.3.0] - 2026-02-02
+### Añadido
+- Directorio de contactos por categoría
+
+## [1.2.0] - 2026-01-25
+### Añadido
+- Sistema anti-ban con oleadas y pausas de seguridad
+
+## [1.1.0] - 2026-01-20
+### Añadido
+- Reportes diarios automatizados (node-cron)
+- Archivo .env.example y soporte para .env
+
+## [1.0.0] - 2026-01-15
+### Inicial
+- Reenvío básico de canal a grupos
+- Autenticación con Puppeteer

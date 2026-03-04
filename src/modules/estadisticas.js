@@ -1,11 +1,22 @@
 import fs from 'fs';
-import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/estadisticas.json';
+import path from 'path';
 
 class Estadisticas {
   constructor() {
-    this.datos = {
+    this.filePath = path.join(process.cwd(), 'data', 'estadisticas.json');
+    this.data = this.cargarDatos();
+  }
+
+  cargarDatos() {
+    try {
+      if (fs.existsSync(this.filePath)) {
+        return JSON.parse(fs.readFileSync(this.filePath, 'utf8'));
+      }
+    } catch (error) {
+      console.error('Error cargando estadísticas', error);
+    }
+
+    return {
       mensajesRecibidos: 0,
       mensajesEnviados: 0,
       errores: 0,
@@ -13,63 +24,62 @@ class Estadisticas {
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
-    this.cargarDatos();
-  }
-
-  cargarDatos() {
-    try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
-      }
-    } catch (error) {
-      log.error('Error cargando estadísticas', error);
-    }
   }
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      const dir = path.dirname(this.filePath);
+      if (!fs.existsSync(dir)) {
+        fs.mkdirSync(dir, { recursive: true });
+      }
+      fs.writeFileSync(this.filePath, JSON.stringify(this.data, null, 2));
     } catch (error) {
-      log.error('Error guardando estadísticas', error);
+      console.error('Error guardando estadísticas', error);
     }
   }
 
   registrarMensajeRecibido() {
-    this.datos.mensajesRecibidos++;
+    this.data.mensajesRecibidos++;
     this._registrarHora();
     this.guardarDatos();
   }
 
   registrarMensajeEnviado() {
-    this.datos.mensajesEnviados++;
+    this.data.mensajesEnviados++;
+    this._registrarHora();
     this.guardarDatos();
   }
 
   registrarError() {
-    this.datos.errores++;
+    this.data.errores++;
     this.guardarDatos();
   }
 
-  registrarReenvio(exito) {
-      if (exito) {
-          this.datos.reenviosExitosos++;
-          this.datos.mensajesEnviados++;
-      } else {
-          this.datos.errores++;
-      }
-      this.guardarDatos();
+  registrarReenvio() {
+    this.data.reenviosExitosos++;
+    this.data.mensajesEnviados++;
+    this._registrarHora();
+    this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+    if (!this.data.alertas) this.data.alertas = {};
+    if (!this.data.alertas[tipo]) this.data.alertas[tipo] = 0;
+    this.data.alertas[tipo]++;
+    this.guardarDatos();
   }
 
   _registrarHora() {
-      const hora = new Date().getHours();
-      this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
+    const hora = new Date().getHours().toString();
+    if (!this.data.porHora[hora]) {
+      this.data.porHora[hora] = 0;
+    }
+    this.data.porHora[hora]++;
   }
 
-  obtenerEstadisticas() {
-      return this.datos;
+  obtenerResumen() {
+    return this.data;
   }
 }
 
-export default new Estadisticas();
+export const estadisticas = new Estadisticas();

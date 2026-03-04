@@ -1,0 +1,38 @@
+# Contrato de Servicio Bot WhatsApp Empresarial
+
+## Cláusula 1: Objeto del Contrato
+Este contrato establece los términos para el desarrollo, implementación y mantenimiento del "Bot de WhatsApp Empresarial", el cual automatiza procesos de atención al cliente, distribución de contenido en grupos y captura de clientes potenciales (leads).
+
+## Cláusula 2: Alcance del Desarrollo e Implementación
+El desarrollador se compromete a entregar el software funcional que incluye módulos de reenvío, menú automatizado, captura de leads, notificaciones y control humano. El plazo de implementación estimado es de 3 semanas desde la firma.
+
+## Cláusula 3: Precio y Condiciones de Pago
+- **Desarrollo:** $400 USD.
+- **Mantenimiento Mensual:** $50 USD/mes, facturado a partir de la finalización de la implementación.
+
+## Cláusula 4: Duración del Contrato
+El presente contrato tiene una duración mínima de 6 meses a partir de la fecha de entrega del Bot en estado operativo.
+
+## Cláusula 5: Terminación Anticipada
+En caso de que el cliente decida terminar el servicio antes del plazo mínimo, deberá abonar los meses restantes del período para cubrir los costos de infraestructura asignados.
+
+## Cláusula 6: Limitación de Responsabilidad
+El desarrollador no se hace responsable por caídas del servidor por parte del proveedor de hosting, cortes de servicio por parte de WhatsApp (Meta), ni pérdida de datos originada por mal uso del sistema.
+
+## Cláusula 7: Responsabilidad sobre la Cuenta de WhatsApp
+El cliente es responsable del uso que se le dé al número de WhatsApp asociado. Si Meta (WhatsApp) bloquea o banea el número por incumplir sus términos de servicio o enviar spam excesivo, el desarrollador queda exento de cualquier reclamo o indemnización.
+
+## Cláusula 8: Propiedad Intelectual
+El código fuente sigue siendo propiedad intelectual exclusiva del desarrollador. El cliente obtiene una licencia de uso para su operación exclusiva durante la vigencia del contrato, la cual no puede ser revendida ni transferida.
+
+## Cláusula 9: Licencia de Código
+El cliente podrá solicitar la compra total del código fuente bajo un acuerdo financiero separado. El precio de esta licencia exclusiva o no exclusiva se negociará de forma independiente al presente contrato.
+
+## Cláusula 10: Soporte Técnico
+El pago de mantenimiento incluye soporte técnico por fallas del sistema (bugs) y actualizaciones menores de seguridad y compatibilidad, garantizando el correcto funcionamiento bajo condiciones normales.
+
+## Cláusula 11: Modificaciones al Servicio
+Cualquier solicitud de modificación significativa, nuevos flujos conversacionales extensos o nuevas integraciones no contempladas originalmente requerirán una cotización adicional.
+
+## Cláusula 12: Firmas y Anexos
+Las partes aceptan los términos de este contrato, confirmando su validez y entrada en vigencia tras el abono inicial o la aceptación digital explícita. Se podrá adjuntar un anexo técnico detallando características operativas específicas.
