@@ -56,6 +56,10 @@ async function procesarMensajeEntrante(mensaje) {
 
   // 2. Chats privados
   if (!esGrupo && !esCanal) {
+    if (typeof mensaje.body !== 'string') {
+      return;
+    }
+
     const contacto = await mensaje.getContact();
 
     // Verificar pausa (control humano)
