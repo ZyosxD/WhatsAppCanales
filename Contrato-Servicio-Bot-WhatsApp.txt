@@ -1,0 +1,52 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS PARA DESARROLLO Y MANTENIMIENTO DE BOT DE WHATSAPP
+
+Este contrato (en adelante, el "Contrato") se celebra entre Zyos Matt (www.ZyosDigital.com), en adelante "El Desarrollador", y el Cliente, en adelante "El Cliente", bajo los siguientes términos y condiciones:
+
+1. OBJETO DEL CONTRATO
+El Desarrollador acuerda proporcionar los servicios de creación, configuración y mantenimiento de un Bot de WhatsApp Empresarial v1.4.3 para El Cliente.
+
+2. ALCANCE DE LOS SERVICIOS
+El Bot incluirá:
+- Distribución de contenido y reenvío de canales.
+- Respuestas automáticas con menú interactivo.
+- Captura de leads con formularios conversacionales.
+- Notificaciones instantáneas y alertas al administrador.
+- Control humano y pausas automáticas.
+- Reportes automáticos diarios.
+- Mensajes programados.
+
+3. PRECIOS Y CONDICIONES DE PAGO
+- Costo de Creación y Configuración Inicial: $400 USD (Pago único).
+- Costo de Mantenimiento y Servidor: $50 USD / mes.
+
+4. DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración mínima obligatoria de 3 a 6 meses. Tras este período inicial, el contrato se renovará automáticamente de forma mensual a menos que una de las partes notifique su cancelación con al menos 30 días de antelación.
+
+5. TERMINACIÓN ANTICIPADA
+En caso de que El Cliente decida terminar el contrato antes del plazo mínimo estipulado (3 a 6 meses), deberá abonar los meses restantes del período mínimo como penalidad.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+El Desarrollador no se hace responsable por caídas del servidor, cortes de energía, cambios en la política o bloqueos por parte de WhatsApp o Meta, que puedan interrumpir temporal o permanentemente el funcionamiento del Bot.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente, la arquitectura, el diseño lógico y los algoritmos del Bot son propiedad intelectual exclusiva de El Desarrollador. El Cliente obtiene únicamente una licencia de uso mientras mantenga el pago de la mensualidad.
+
+8. LICENCIA DE CÓDIGO
+En caso de que El Cliente desee adquirir el código fuente y la propiedad total sobre el software desarrollado, el precio de la licencia del código fuente se negociará por separado.
+
+9. CONFIDENCIALIDAD
+Ambas partes acuerdan mantener en estricta confidencialidad toda la información, datos de clientes, estrategias y secretos comerciales compartidos durante la prestación del servicio.
+
+10. SOPORTE TÉCNICO
+El Desarrollador proporcionará soporte técnico relacionado con errores del Bot y mantenimiento del servidor durante el período de vigencia de este contrato. Solicitudes de nuevas funciones o modificaciones sustanciales incurrirán en costos adicionales.
+
+11. USO ACEPTABLE
+El Cliente se compromete a usar el Bot de WhatsApp de manera legal y ética, no enviando spam, contenido ilegal o violando los términos de servicio de WhatsApp.
+
+12. ACEPTACIÓN Y FIRMAS
+Al iniciar los servicios, ambas partes aceptan íntegramente los términos y condiciones de este contrato.
+
+FECHA: _______________
+
+FIRMA DEL DESARROLLADOR: _______________          FIRMA DEL CLIENTE: _______________
+ANEXO TÉCNICO: La guía técnica y el manual de uso se entregan de forma adjunta.

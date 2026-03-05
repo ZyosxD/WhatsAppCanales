@@ -1,0 +1,56 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL v1.4.3 (MANUAL DEL CLIENTE)
+
+Este documento contiene toda la información que necesitas para entender y aprovechar al máximo tu nuevo Bot de WhatsApp.
+
+SECCIÓN 1: ¿Qué es el Bot?
+El Bot de WhatsApp es un asistente virtual inteligente que trabaja 24/7 en tu negocio. Se conecta a tu cuenta de WhatsApp para automatizar la atención a tus clientes, capturar prospectos y enviar información vital sin que tengas que intervenir.
+
+SECCIÓN 2: ¿Qué puede hacer? (4 funciones principales)
+1. Atiende preguntas frecuentes a través de un menú interactivo.
+2. Captura datos clave de clientes (Leads) mediante formularios paso a paso.
+3. Distribuye contenido masivo de tu canal de novedades hacia múltiples grupos.
+4. Te notifica al instante sobre clientes interesados o emergencias.
+
+SECCIÓN 3: Funcionalidades detalladas
+- Respuestas automáticas con menú numérico.
+- Control Humano: El bot se pausa si necesitas intervenir o cuando hay un lead nuevo.
+- Alertas Urgentes e Importantes detectadas por palabras clave.
+- Reporte diario de actividad a tu número de WhatsApp.
+- Mensajes recurrentes programados para recordatorios o promociones.
+
+SECCIÓN 4: ¿Qué necesitas para empezar?
+Solo necesitas:
+- Un número de WhatsApp de empresa en tu teléfono móvil.
+- La zona horaria (Timezone) de tu ubicación (ej. America/Los_Angeles).
+- Un número de administrador donde recibirás notificaciones y reportes diarios.
+
+SECCIÓN 5: Proceso de implementación (3 semanas)
+- Semana 1: Configuración inicial del servidor, conexión y definición de los menús automáticos.
+- Semana 2: Ajuste de formularios para captura de leads, detección de palabras clave y alertas.
+- Semana 3: Pruebas de reenvío a grupos y control humano, seguido del lanzamiento oficial en producción.
+
+SECCIÓN 6: Cómo funciona día a día
+Tú te encargas de atender solo a las personas que el Bot ya ha calificado. Cada vez que haya un prospecto real o una emergencia, el Bot se detendrá 7 días automáticamente en esa conversación y te enviará un WhatsApp con un enlace directo para que asumas el control.
+
+SECCIÓN 7: Limitaciones y consideraciones
+- Anti-Spam de WhatsApp: El Bot enviará mensajes masivos lentamente (cada 8-15 seg) y en oleadas de 5 grupos, para evitar bloqueos.
+- La computadora o teléfono conectado debe tener acceso a internet en todo momento.
+- Las respuestas complejas no estructuradas seguirán requiriendo atención humana (por eso está la pausa).
+
+SECCIÓN 8: Ahorro de tiempo
+Hemos calculado que un Bot básico puede responder a unas 10-15 consultas repetitivas al día, y procesar formularios de forma automática. Esto se traduce en un ahorro de más de 36 horas al mes para ti o tu equipo de atención al cliente.
+
+SECCIÓN 9: Preguntas frecuentes (10 FAQs)
+1. ¿El Bot es para WhatsApp Normal o Business? Ambas funcionan, pero recomendamos Business.
+2. ¿Mi teléfono tiene que estar encendido? No, el sistema corre en la nube 24/7.
+3. ¿Puede enviar notas de voz? Actualmente envía texto, fotos, videos y documentos.
+4. ¿Puedo cambiar los menús luego? Sí, están pensados para modificarse fácilmente en el archivo JSON.
+5. ¿Qué pasa si quiero enviar un mensaje masivo? Tenemos un sistema de programación seguro que evita baneos.
+6. ¿Los clientes pueden hablar con un humano? Sí, el Bot se detiene en pausas automáticas cuando detecta necesidad o capta datos.
+7. ¿Puedo recibir leads en mi email? Por defecto van por WhatsApp, pero todo queda en un registro CSV/JSON.
+8. ¿Puede detectar groserías o quejas? Sí, tiene detección de palabras para alertarte rápidamente.
+9. ¿El reenvío de canales cómo funciona? Tú publicas en un canal y el bot reenvía al resto de tus grupos de venta.
+10. ¿La mensualidad incluye arreglos por cambios en WhatsApp? Sí, la mensualidad cubre parches para actualizaciones futuras de WhatsApp Web.
+
+SECCIÓN 10: Soporte y contacto
+Si necesitas modificar formularios, agregar funcionalidades extras o tienes alguna falla técnica, contáctanos a soporte@zyosdigital.com o al WhatsApp designado.
