@@ -48,9 +48,9 @@ class RespuestasAutomaticas {
     }
   }
 
-  guardarConfiguracion() {
+  async guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }
@@ -94,8 +94,19 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
-      this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
+
+      // Check number option
+      if (/^\d+$/.test(body)) {
+          const num = parseInt(body);
+          if (this.config.menuPrincipal.opciones.some(o => o.numero === num)) {
+              // Bypassing cooldown update for menu selections
+          } else {
+              this.cooldowns.set(from, Date.now());
+          }
+      } else {
+          this.cooldowns.set(from, Date.now());
+      }
 
       // Check number option
       if (/^\d+$/.test(body)) {

@@ -9,9 +9,15 @@ class WhatsAppClient {
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
+        args: process.env.PUPPETEER_SKIP_SANDBOX === 'true' ? [
           '--no-sandbox',
           '--disable-setuid-sandbox',
+          '--disable-dev-shm-usage',
+          '--disable-accelerated-2d-canvas',
+          '--no-first-run',
+          '--no-zygote',
+          '--disable-gpu',
+        ] : [
           '--disable-dev-shm-usage',
           '--disable-accelerated-2d-canvas',
           '--no-first-run',
@@ -103,6 +109,37 @@ class WhatsAppClient {
     } catch (error) {
       log.error(`Error enviando mensaje a ${id}`, error);
       return false;
+    }
+  }
+
+  async enviarMedia(id, media, caption = '') {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      await this.client.sendMessage(id, media, { caption });
+      return true;
+    } catch (error) {
+      log.error(`Error enviando media a ${id}`, error);
+      return false;
+    }
+  }
+
+  async descargarMedia(msg) {
+    if (!msg.hasMedia) return null;
+    try {
+      return await msg.downloadMedia();
+    } catch (error) {
+      log.error('Error descargando media', error);
+      return null;
+    }
+  }
+
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      return await this.client.getChatById(id);
+    } catch (error) {
+      log.error(`Error obteniendo info del grupo ${id}`, error);
+      return null;
     }
   }
 

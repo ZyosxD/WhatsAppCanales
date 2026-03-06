@@ -1,0 +1,78 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS PARA DESARROLLO Y MANTENIMIENTO DE BOT DE WHATSAPP
+
+Este contrato ("Contrato") se celebra el día ____ de ______________ de 202__ entre:
+
+[Nombre o Empresa del Desarrollador/Agencia] ("El Proveedor"), y
+[Nombre del Cliente o Empresa] ("El Cliente").
+
+Ambas partes acuerdan sujetarse a los siguientes términos y condiciones:
+
+1. DESCRIPCIÓN DEL SERVICIO
+El Proveedor se compromete a desarrollar, implementar y mantener un Bot de WhatsApp (en adelante, "el Bot") para uso empresarial del Cliente. El Bot incluye las siguientes funcionalidades principales:
+- Automatización y respuestas a consultas frecuentes.
+- Captación y cualificación de leads mediante formularios.
+- Distribución de contenido a múltiples grupos (reenvío).
+- Sistema de control humano y pausas.
+- Generación de reportes automáticos.
+
+2. PRECIO Y FORMA DE PAGO
+- Costo de Creación/Desarrollo: $400 USD. Este pago se realizará en su totalidad [o detallar esquema, ej. 50% al iniciar y 50% al entregar].
+- Costo de Mantenimiento Mensual: $50 USD. Este pago mensual cubre el alojamiento (servidor) básico, soporte técnico ante caídas, actualizaciones menores de seguridad y garantía de funcionamiento continuo.
+Los pagos deberán realizarse dentro de los primeros 5 días naturales de cada mes.
+
+3. DURACIÓN Y TERMINACIÓN
+- El presente Contrato tiene una duración mínima inicial de [3 o 6] meses a partir de la entrega y puesta en marcha del Bot.
+- Cualquiera de las partes puede dar por terminado el Contrato notificando por escrito con 30 días de anticipación.
+- Terminación anticipada por el Cliente: Si el Cliente decide cancelar el servicio antes del cumplimiento del periodo mínimo, se compromete a pagar al Proveedor el monto correspondiente a los meses restantes del periodo inicial acordado.
+
+4. MANTENIMIENTO Y SOPORTE
+El pago mensual de $50 USD incluye:
+- Monitoreo del servidor y la conexión a la API de WhatsApp.
+- Resolución de errores (bugs) que impidan el funcionamiento normal del Bot.
+No incluye el desarrollo de nuevas características o modificaciones sustanciales a la lógica existente, las cuales serán cotizadas por separado.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El Proveedor no se hace responsable por:
+- Caídas, bloqueos o suspensiones de la línea de WhatsApp provocados por políticas de Meta Platforms, Inc. o uso indebido por parte del Cliente (envío de spam, violaciones a las políticas comerciales, etc.).
+- Interrupciones del servicio derivadas de fallas en proveedores externos (hosting, internet, caídas globales de WhatsApp).
+- Pérdida de ventas, clientes o datos derivados de la interrupción temporal del servicio. El Cliente exime al Proveedor de cualquier reclamo por daños directos o indirectos.
+
+6. PROPIEDAD INTELECTUAL
+- Todo el código fuente, la arquitectura de software, scripts, algoritmos y metodologías desarrolladas para el Bot son propiedad intelectual exclusiva del Proveedor.
+- El Cliente recibe una licencia de uso no exclusiva e intransferible del Bot mientras mantenga activo el pago mensual de mantenimiento.
+- El Cliente no podrá revender, copiar, modificar, distribuir o sublicenciar el código a terceros.
+
+7. LICENCIA DE CÓDIGO
+Si el Cliente desea adquirir la propiedad total del código fuente o una copia para alojarlo en sus propios servidores y gestionarlo independientemente, deberá pagar una tarifa adicional de "Licencia de Código", cuyo valor se negociará en un acuerdo por separado. Al adquirir esta licencia, el Proveedor entregará los archivos fuente, y finalizará toda obligación de soporte y mantenimiento, a menos que se acuerde lo contrario.
+
+8. CONFIDENCIALIDAD Y DATOS
+El Proveedor se compromete a mantener estricta confidencialidad sobre los datos de los clientes (leads), bases de datos y conversaciones generadas por el Bot. El Proveedor no utilizará esta información para ningún fin distinto a la prestación del servicio acordado. El Cliente es el único responsable del manejo legal de los datos personales recopilados, cumpliendo con las leyes de protección de datos vigentes en su jurisdicción.
+
+9. REQUISITOS DEL CLIENTE
+El Cliente deberá proveer:
+- Un número de teléfono móvil habilitado con WhatsApp y conectado a internet permanentemente para la vinculación inicial y re-vinculación si fuere necesario.
+- La información necesaria (textos, flujos, menús, etc.) para la configuración del Bot.
+
+10. MODIFICACIONES AL CONTRATO
+Cualquier modificación a las cláusulas de este Contrato deberá realizarse por escrito y contar con la firma y/o consentimiento electrónico de ambas partes.
+
+11. JURISDICCIÓN Y LEY APLICABLE
+Este Contrato se regirá e interpretará de acuerdo con las leyes del [País/Estado del Proveedor o Cliente]. Cualquier disputa que surja en relación con este Contrato será resuelta de manera amistosa y, en caso de no lograrlo, será sometida a la jurisdicción de los tribunales de la ciudad de [Ciudad, País].
+
+12. ACEPTACIÓN
+Ambas partes declaran conocer y aceptar todos los términos y condiciones de este Contrato y lo firman de conformidad en dos (2) ejemplares de igual valor legal en la fecha arriba indicada.
+
+-----------------------------------
+EL PROVEEDOR
+Nombre/Empresa:
+Firma:
+
+
+-----------------------------------
+EL CLIENTE
+Nombre/Empresa:
+Firma:
+
+---
+ANEXO TÉCNICO (Opcional)
+Se puede adjuntar el documento "Guia-Completa-Bot-WhatsApp-Cliente.txt" como referencia operativa.

@@ -10,6 +10,9 @@ class Estadisticas {
       mensajesEnviados: 0,
       errores: 0,
       reenviosExitosos: 0,
+      alertasUrgentes: 0,
+      alertasOportunidad: 0,
+      alertasImportantes: 0,
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
@@ -22,6 +25,10 @@ class Estadisticas {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const saved = JSON.parse(data);
         this.datos = { ...this.datos, ...saved };
+        // Ensure new fields exist if loading older file
+        this.datos.alertasUrgentes = this.datos.alertasUrgentes || 0;
+        this.datos.alertasOportunidad = this.datos.alertasOportunidad || 0;
+        this.datos.alertasImportantes = this.datos.alertasImportantes || 0;
       }
     } catch (error) {
       log.error('Error cargando estadísticas', error);
@@ -60,6 +67,13 @@ class Estadisticas {
           this.datos.errores++;
       }
       this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+    if (tipo === 'urgente') this.datos.alertasUrgentes++;
+    else if (tipo === 'oportunidad') this.datos.alertasOportunidad++;
+    else if (tipo === 'importante') this.datos.alertasImportantes++;
+    this.guardarDatos();
   }
 
   _registrarHora() {
