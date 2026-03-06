@@ -72,6 +72,7 @@ class ControlHumano {
 
   async notificarNuevoLead(lead) {
       await this.pausarContacto(lead.contacto.whatsappId, lead.contacto.nombre, `Lead: ${lead.formulario}`);
+      import('./estadisticas.js').then(m => m.default.registrarAlerta('oportunidad'));
 
       if (this.config.notificarInstantaneo && ENV.admin.numero) {
           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;

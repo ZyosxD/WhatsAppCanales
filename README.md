@@ -10,6 +10,7 @@ Bot de WhatsApp completo para automatización, reenvío de canales, captación d
 - **Anti-Ban**: Sistema de protección con oleadas y pausas.
 - **Control Humano**: Pausas automáticas y notificaciones al admin.
 - **Reportes**: Estadísticas diarias automáticas.
+- **Mensajes programados**: Envía mensajes en fecha/hora específica.
 
 ## Requisitos
 

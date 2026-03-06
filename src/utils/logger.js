@@ -60,7 +60,43 @@ const log = {
     logger.info(`REENVIO: ${origen} -> ${destino} [${ok ? 'OK' : 'FAIL'}]`);
   },
   estado: (obj) => {
+    try {
+      // Need to dynamically import cli-table3 because of ESM
+      import('cli-table3').then((module) => {
+        const Table = module.default;
+        if (Array.isArray(obj)) {
+          if (obj.length === 0) {
+            console.log(chalk.gray('  [Sin datos]'));
+            return;
+          }
+          const keys = Object.keys(obj[0]);
+          const table = new Table({ head: keys.map(k => chalk.cyan(k)) });
+          obj.forEach(item => {
+            table.push(keys.map(k => {
+              const val = item[k];
+              return typeof val === 'object' ? JSON.stringify(val) : String(val);
+            }));
+          });
+          console.log(table.toString());
+        } else if (typeof obj === 'object' && obj !== null) {
+          const keys = Object.keys(obj);
+          if (keys.length === 0) {
+             console.log(chalk.gray('  [Sin datos]'));
+             return;
+          }
+          const table = new Table({ head: [chalk.cyan('Propiedad'), chalk.cyan('Valor')] });
+          keys.forEach(k => {
+            const val = obj[k];
+            table.push([k, typeof val === 'object' ? JSON.stringify(val) : String(val)]);
+          });
+          console.log(table.toString());
+        } else {
+           console.log(obj);
+        }
+      });
+    } catch (e) {
       console.table(obj);
+    }
   }
 };
 

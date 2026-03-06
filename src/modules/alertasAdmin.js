@@ -23,6 +23,30 @@ class AlertasAdmin {
 
   async procesarMensaje(mensaje, contacto) {
       if (!mensaje.body) return null;
+
+      const enHorarioSilencioso = async () => {
+        const { timezone, silencioInicio, silencioFin } = (await import('../utils/env.js')).ENV.horarios;
+        if (silencioInicio === null || silencioFin === null) return false;
+
+        const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: timezone,
+          hour: 'numeric',
+          minute: 'numeric',
+          hour12: false
+        });
+
+        const parts = formatter.formatToParts(new Date());
+        const hour = parseInt(parts.find(p => p.type === 'hour')?.value || '0');
+
+        if (silencioInicio < silencioFin) {
+          return hour >= silencioInicio && hour < silencioFin;
+        } else {
+          return hour >= silencioInicio || hour < silencioFin;
+        }
+      };
+
+      if (await enHorarioSilencioso()) return null;
+
       const body = mensaje.body.toLowerCase();
 
       let tipo = null;

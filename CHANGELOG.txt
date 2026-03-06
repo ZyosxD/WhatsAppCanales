@@ -1,20 +1,51 @@
-HISTORIAL DE CAMBIOS
-====================
+# CHANGELOG - HISTORIAL DE VERSIONES
 
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
+## [1.4.3] - 2026-02
+### Añadido
+- Control Humano mejorado con notificaciones instantáneas al administrador.
+- Pausas automáticas de 7 días al capturar un nuevo lead, evitando interrupciones en el seguimiento.
+- Alertas urgentes también incluyen pausa automática de 3 días y enlace directo (wa.me) en el mensaje.
+- Implementación de modo silencioso para evitar enviar notificaciones al administrador durante horas configurables (`SILENCIO_INICIO`, `SILENCIO_FIN`).
 
-v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
+### Modificado
+- Integración de SQLite (planificado a futuro, por ahora mantenimiento con JSON).
+- `ecosystem.config.cjs` agregado para el uso con PM2 en entornos de producción.
+- Documentación comercial (Contrato de Servicio, Guía Completa Cliente) añadida para el despliegue del bot como SaaS.
 
-v1.4.1
-- Validación estricta de Timezone.
+## [1.4.2] - 2025-10
+### Añadido
+- Launchers de ejecución `INICIAR-BOT.bat` para Windows y `iniciar-bot.sh` para Linux/Mac, con efecto Matrix y validaciones.
 
-v1.4.0
-- Sistema de Formularios y Leads.
-- Alertas de palabras clave.
-- Mensajes programados.
+## [1.4.1] - 2025-08
+### Modificado
+- Zona horaria (`TIMEZONE`) se convierte en un requisito obligatorio en el archivo `.env`.
+- Cálculos horarios dependientes de la zona horaria del sistema corregidos.
+
+## [1.4.0] - 2025-06
+### Añadido
+- Mensajes programados: posibilidad de definir mensajes únicos y recurrentes basados en la zona horaria configurada.
+- Sistema de Formularios Conversacionales para Captación de Leads (`formulariosLeads.js`).
+- Alertas al Admin mediante la detección de palabras predefinidas (urgente, importante, oportunidad).
+- Menú interactivo ampliado para gestionar leads, automatización y envío de reportes manuales.
+
+## [1.3.0] - 2025-04
+### Añadido
+- Detección automática de categorías (migración, abogados, accidentes) en las Respuestas Automáticas.
+- Directorio de contactos por especialidad integrados al menú interactivo.
+
+## [1.2.0] - 2025-03
+### Añadido
+- Sistema Anti-Ban (`antiBan.js`): Control del reenvío masivo en grupos.
+- Implementación de "oleadas" de envío, y pausas variables (de seguridad y entre oleadas).
+
+## [1.1.0] - 2025-02
+### Añadido
+- Módulo de Estadísticas y Reportes Diarios Automatizados.
+- Uso del archivo `.env` para la configuración de las variables de entorno.
+
+## [1.0.0] - 2025-01
+### Añadido
+- Versión inicial.
+- Conexión cliente WhatsApp (Puppeteer).
+- Sistema básico de respuestas con menús estáticos.
+- Sistema básico de reenvío unidireccional (Canal a Grupos).

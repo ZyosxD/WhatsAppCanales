@@ -1,0 +1,66 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA EL CLIENTE
+
+¡Bienvenido! Esta guía te explicará cómo funciona tu nuevo Bot de WhatsApp y cómo puedes aprovechar al máximo sus funciones para hacer crecer tu negocio.
+
+1. ¿QUÉ ES EL BOT DE WHATSAPP EMPRESARIAL?
+Es un asistente virtual que automatiza tus conversaciones de WhatsApp las 24 horas del día. Funciona como un "empleado" incansable que responde preguntas, recopila datos de clientes interesados (leads) y te avisa cuando alguien necesita atención urgente o está listo para comprar.
+
+2. ¿QUÉ PUEDE HACER? (4 FUNCIONES PRINCIPALES)
+El Bot está diseñado para cuatro tareas clave:
+- Atender automáticamente: Responde a palabras como "hola", "menú" o "información" con un menú de opciones.
+- Capturar Leads (Clientes Potenciales): Hace preguntas paso a paso para recopilar el nombre, teléfono y necesidades del cliente.
+- Reenviar Contenido (Opcional): Si tienes un Canal de WhatsApp, el Bot puede reenviar tus publicaciones a todos tus grupos automáticamente.
+- Proteger tu Tiempo: Solo te notifica cuando es necesario (ej. nuevo lead, urgencias).
+
+3. FUNCIONALIDADES DETALLADAS
+- Respuestas Automáticas: Si alguien escribe "precio", el Bot puede enviar automáticamente tu lista de precios.
+- Menú Interactivo: Un menú numerado (1. Info, 2. Precios, 3. Ubicación) para que el cliente navegue fácil.
+- Formularios Conversacionales: Como si fuera una persona, el Bot pregunta: "¿Cuál es tu nombre?", espera la respuesta, luego pregunta: "¿En qué te podemos ayudar?", y así sucesivamente.
+- Directorio de Contactos: (Ej. si eres un bufete de abogados, si escriben "migración", les da el contacto del abogado de migración).
+- Reportes Diarios: Todos los días a la hora que elijas, recibirás un mensaje de resumen: cuántos mensajes llegaron, cuántos se enviaron y cuántos leads capturaste.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un teléfono con la app de WhatsApp (normal o Business) instalada y conectada a internet.
+- Un número que será el "Bot" (puede ser tu número principal o uno nuevo exclusivo para esto).
+- Tu número personal (o del administrador) para recibir las alertas y reportes.
+
+5. PROCESO DE IMPLEMENTACIÓN (3 SEMANAS)
+- Semana 1: Configuración. Nos cuentas qué quieres que responda el Bot, qué preguntas quieres hacer a los clientes y configuramos el sistema.
+- Semana 2: Pruebas. Probamos el Bot juntos para asegurarnos de que todo funcione perfectamente y hacemos ajustes.
+- Semana 3: Lanzamiento. El Bot se activa para tus clientes.
+
+6. CÓMO FUNCIONA EL DÍA A DÍA (CONTROL HUMANO)
+- Cuando el Bot captura los datos de un cliente (un Lead), hace dos cosas:
+  1. Te envía un mensaje a ti (el Admin) diciendo: "🔔 NUEVO LEAD - Nombre: Juan Pérez, Teléfono: 555-1234, Interés: Comprar Casa. Haz clic aquí para hablarle: wa.me/5551234".
+  2. Pone a ese cliente en "Pausa" por 7 días.
+- ¿Por qué lo pausa? Para que cuando TÚ le hables al cliente, el Bot no interrumpa la conversación. Durante esos 7 días, el Bot ignorará los mensajes de ese cliente para que tú puedas cerrar la venta tranquilamente.
+
+7. LIMITACIONES Y CONSIDERACIONES IMPORTANTES
+- El Bot necesita que el teléfono con la app de WhatsApp tenga conexión a internet y batería. (Si usamos nuestro servidor, la conexión es 24/7).
+- WhatsApp no permite hacer spam. El Bot enviará mensajes a una velocidad segura para evitar que bloqueen tu número (ej. reenvíos con pausas). No envíes mensajes masivos no solicitados.
+- El Bot no entiende audios ni imágenes (solo texto y opciones numéricas).
+- A veces, WhatsApp cierra la sesión (como pasa en WhatsApp Web). Si esto ocurre, te pediremos escanear un código QR de nuevo.
+
+8. AHORRO DE TIEMPO Y DINERO
+Imagina que recibes 20 mensajes al día pidiendo "información".
+- Sin el Bot: Te toma 5 minutos responder, hacer preguntas y dar precios a cada uno = 100 minutos al día = Más de 36 horas al mes.
+- Con el Bot: El Bot hace el filtro. De los 20, 5 llenan el formulario porque de verdad están interesados. Solo hablas con esos 5 listos para comprar. Ahorras 36 horas al mes que puedes usar para vender o descansar.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+P: ¿Qué pasa si alguien escribe algo que el Bot no entiende?
+R: El Bot ignorará el mensaje si no está configurado, o volverá a mostrar el menú principal si dicen "hola" o "menú".
+
+P: ¿Puedo apagar el Bot si quiero hablar yo?
+R: Sí. El Bot tiene un menú especial para el Administrador donde puedes pausarlo, ver estadísticas o cambiar configuraciones.
+
+P: ¿El Bot puede enviar fotos o PDFs?
+R: Sí, puede enviar archivos o imágenes como respuesta a ciertas opciones.
+
+P: ¿Qué pasa si mi celular se apaga?
+R: El Bot está conectado a WhatsApp Web en nuestros servidores. Si tu celular se apaga mucho tiempo o pierde internet, el Bot se detendrá hasta que tu celular vuelva a conectarse.
+
+10. SOPORTE Y CONTACTO
+Si tienes algún problema, notas que el Bot se desconectó o quieres cambiar algún texto del menú, contáctanos a:
+- Soporte: [Tu Correo o Número de Soporte]
+- Horario: Lunes a Viernes de 9 AM a 5 PM.
+¡Disfruta tu nuevo asistente y que aumenten tus ventas!

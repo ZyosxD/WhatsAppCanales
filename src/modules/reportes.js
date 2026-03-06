@@ -24,11 +24,18 @@ class Reportes {
       log.info('Generando reporte diario...');
       const stats = estadisticas.obtenerEstadisticas();
 
-      let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
+      const now = new Date();
+      const diffMs = now.getTime() - new Date(stats.sesionInicio).getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffHrs = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+      let reporte = `📊 *REPORTE DIARIO - ${now.toLocaleDateString()}*\n\n`;
+      reporte += `⏱️ Uptime: ${diffDays}d ${diffHrs}h\n\n`;
       reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
       reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
       reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n`;
+      reporte += `🚨 Alertas urgentes: ${stats.alertasUrgentes}\n\n`;
 
       reporte += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {

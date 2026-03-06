@@ -1,26 +1,26 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+# GUÍA RÁPIDA DE INSTALACIÓN Y USO
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+1. Requisitos:
+- Instala Node.js versión 18 o superior.
+- Ten un dispositivo con WhatsApp activado listo para escanear el código QR.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+2. Configuración:
+- Copia el archivo `.env.example` y renómbralo a `.env`.
+- Abre el archivo `.env` en un editor de texto y completa los valores.
+  - `TIMEZONE` es obligatorio (ej. America/Denver).
+  - `ADMIN_NUMERO` debe ser el número que recibirá reportes (ej. 13851234567).
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+3. Ejecución:
+- En Windows: Haz doble clic en el archivo `INICIAR-BOT.bat`.
+- En Mac/Linux: Abre una terminal, ve a la carpeta del bot y ejecuta `./iniciar-bot.sh`. (Si da error de permisos, ejecuta primero `chmod +x iniciar-bot.sh`).
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+4. Escaneo del QR:
+- La primera vez que lo inicies, la consola mostrará un código QR.
+- Abre WhatsApp en tu celular, ve a Dispositivos Vinculados y escanea el código.
+- Una vez vinculado, el bot estará listo para funcionar.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+5. Menú Interactivo:
+- El bot incluye un menú en la terminal que te permite gestionar reenvíos, ver leads y otras opciones sin detener el proceso.
+
+6. Modo Silencioso (Opcional):
+- Si deseas que el bot no envíe alertas al administrador en ciertos horarios (por ejemplo, en la madrugada), configura `SILENCIO_INICIO` y `SILENCIO_FIN` en tu archivo `.env`. (Ej: SILENCIO_INICIO=23, SILENCIO_FIN=7 para silenciar de 11 PM a 7 AM).

@@ -56,6 +56,8 @@ async function procesarMensajeEntrante(mensaje) {
 
   // 2. Chats privados
   if (!esGrupo && !esCanal) {
+    if (typeof mensaje.body !== 'string') return;
+
     const contacto = await mensaje.getContact();
 
     // Verificar pausa (control humano)
@@ -71,24 +73,20 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // Verificar alertas
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
-    if (alerta?.tipo === 'urgente') {
-      await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
-    }
-
-    // Respuestas automáticas
-    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
-      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
-      if (respuesta) {
-          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
-          estadisticas.registrarMensajeEnviado();
-          return;
-      }
+    if (alerta) {
+        estadisticas.registrarAlerta(alerta.tipo);
+        if (alerta.tipo === 'urgente') {
+            await controlHumano.notificarMensajeUrgente(mensaje, contacto);
+            return;
+        } else if (alerta.tipo === 'oportunidad') {
+            await controlHumano.pausarContacto(mensaje.from, contacto.pushname || 'Usuario', 'Oportunidad', 1);
+        }
     }
 
     // Auto-detect form intention if not handled by auto-responses
+    // We prioritize this to avoid auto responses blocking form start
     if (mensaje.body.toLowerCase().includes('formulario')) {
          const forms = formulariosLeads.obtenerFormularios();
          let txt = "Selecciona un formulario:\n";
@@ -109,6 +107,17 @@ async function procesarMensajeEntrante(mensaje) {
              return;
         }
     }
+
+    // Respuestas automáticas
+    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
+      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
+      if (respuesta) {
+          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
+          estadisticas.registrarMensajeEnviado();
+          return;
+      }
+    }
+
   }
 }
 

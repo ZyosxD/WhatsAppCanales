@@ -96,10 +96,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            import('./estadisticas.js').then(m => m.default.registrarReenvio(true));
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            import('./estadisticas.js').then(m => m.default.registrarReenvio(false));
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
