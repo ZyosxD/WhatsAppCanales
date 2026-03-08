@@ -56,6 +56,10 @@ async function procesarMensajeEntrante(mensaje) {
 
   // 2. Chats privados
   if (!esGrupo && !esCanal) {
+    if (typeof mensaje.body !== 'string') {
+      return;
+    }
+
     const contacto = await mensaje.getContact();
 
     // Verificar pausa (control humano)
@@ -78,16 +82,6 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Respuestas automáticas
-    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
-      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
-      if (respuesta) {
-          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
-          estadisticas.registrarMensajeEnviado();
-          return;
-      }
-    }
-
     // Auto-detect form intention if not handled by auto-responses
     if (mensaje.body.toLowerCase().includes('formulario')) {
          const forms = formulariosLeads.obtenerFormularios();
@@ -96,6 +90,16 @@ async function procesarMensajeEntrante(mensaje) {
          await whatsappClient.enviarMensaje(mensaje.from, txt);
          estadisticas.registrarMensajeEnviado();
          return;
+    }
+
+    // Respuestas automáticas
+    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
+      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
+      if (respuesta) {
+          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
+          estadisticas.registrarMensajeEnviado();
+          return;
+      }
     }
 
     // Check form selection by number logic
