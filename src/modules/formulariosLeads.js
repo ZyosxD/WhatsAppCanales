@@ -79,6 +79,26 @@ class FormulariosLeads {
       // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > 500) {
+          return `⚠️ Tu respuesta es demasiado larga (máximo 500 caracteres).\n\n${campoActual.pregunta}`;
+      }
+
+      if (campoActual.validacion === 'nombre' || campoActual.id === 'nombre') {
+          if (respuesta.length < 3) {
+              return `⚠️ Por favor ingresa un nombre válido (mínimo 3 caracteres).\n\n${campoActual.pregunta}`;
+          }
+      } else if (campoActual.validacion === 'telefono' || campoActual.id === 'telefono') {
+          const regexTelefono = /^\+?[0-9]{7,15}$/;
+          if (!regexTelefono.test(respuesta)) {
+              return `⚠️ Por favor ingresa un número de teléfono válido.\n\n${campoActual.pregunta}`;
+          }
+      } else if (campoActual.validacion === 'email' || campoActual.id === 'email') {
+          const regexEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!regexEmail.test(respuesta)) {
+              return `⚠️ Por favor ingresa un correo electrónico válido.\n\n${campoActual.pregunta}`;
+          }
+      }
+
       if (campoActual.tipo === 'opcion') {
           // Check if number
           if (/^\d+$/.test(respuesta)) {
