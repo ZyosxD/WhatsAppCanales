@@ -79,6 +79,22 @@ class FormulariosLeads {
       // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > 500) {
+          return "Tu respuesta es demasiado larga. Por favor, intenta de nuevo (máximo 500 caracteres).";
+      }
+
+      if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+          return "Por favor, ingresa un nombre válido (mínimo 3 caracteres).";
+      }
+
+      if (campoActual.validacion === 'telefono' && !/^[0-9+() -]{7,15}$/.test(respuesta)) {
+          return "Por favor, ingresa un número de teléfono válido.";
+      }
+
+      if (campoActual.validacion === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+          return "Por favor, ingresa un correo electrónico válido.";
+      }
+
       if (campoActual.tipo === 'opcion') {
           // Check if number
           if (/^\d+$/.test(respuesta)) {

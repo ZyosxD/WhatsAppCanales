@@ -2,6 +2,7 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
@@ -23,12 +24,24 @@ class MensajesProgramados {
     }
   }
 
-  guardarDatos() {
+  async guardarDatos() {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
+  }
+
+  async agregarProgramacion(prog) {
+    this.programaciones.push(prog);
+    await this.guardarDatos();
+    log.success(`Mensaje programado añadido: ${prog.id}`);
+  }
+
+  async eliminarProgramacion(id) {
+    this.programaciones = this.programaciones.filter(p => p.id !== id);
+    await this.guardarDatos();
+    log.success(`Mensaje programado eliminado: ${id}`);
   }
 
   iniciarChecker() {
@@ -40,7 +53,31 @@ class MensajesProgramados {
   }
 
   async verificarMensajes() {
-      const ahora = new Date();
+      const timezone = ENV.horarios.timezone || 'America/New_York';
+
+      const formatterTime = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        hour: 'numeric',
+        minute: 'numeric',
+        hour12: false,
+      });
+
+      const formatterDate = new Intl.DateTimeFormat('en-US', {
+        timeZone: timezone,
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      });
+
+      const ahoraDateObj = new Date();
+      const ahoraTimeStr = formatterTime.format(ahoraDateObj);
+      const [ahoraH, ahoraM] = ahoraTimeStr.split(':').map(Number);
+
+      const parts = formatterDate.formatToParts(ahoraDateObj);
+      const y = parts.find(p => p.type === 'year').value;
+      const m = parts.find(p => p.type === 'month').value;
+      const d = parts.find(p => p.type === 'day').value;
+      const currentDateString = `${y}-${m}-${d}`;
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -49,21 +86,24 @@ class MensajesProgramados {
 
           if (prog.recurrente) {
               // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+              const [hora, minuto] = prog.horaRecurrente.split(':').map(Number);
+              if (ahoraH === hora && ahoraM === minuto) {
+                  if (prog.ultimoEnvio !== currentDateString) {
+                    enviar = true;
+                  }
               }
           } else {
               // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (ahoraDateObj >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
 
           if (enviar) {
+              if (prog.recurrente) {
+                  prog.ultimoEnvio = currentDateString;
+              }
               await this.ejecutarEnvio(prog);
           }
       }
@@ -72,17 +112,19 @@ class MensajesProgramados {
   async ejecutarEnvio(prog) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
+      const chunk_size = 3;
+      for (let i = 0; i < prog.destinos.length; i += chunk_size) {
+          const chunk = prog.destinos.slice(i, i + chunk_size);
+          await Promise.all(chunk.map(destino => whatsappClient.enviarMensaje(destino, prog.mensaje)));
           await new Promise(r => setTimeout(r, 1000));
       }
 
       if (!prog.recurrente) {
           prog.enviado = true;
           prog.activo = false;
-          this.guardarDatos();
       }
+
+      await this.guardarDatos();
   }
 }
 
