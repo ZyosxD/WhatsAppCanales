@@ -1,0 +1,33 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+==================================================
+
+Entre las partes, el DESARROLLADOR (Zyos Matt) y el CLIENTE, se acuerda lo siguiente:
+
+1. SERVICIOS PRESTADOS: El Desarrollador proveerá la creación y mantenimiento de un Bot de WhatsApp Empresarial, que incluye distribución de contenido, respuestas automáticas, captura de leads, notificaciones instantáneas, control humano, reportes automáticos y programación de mensajes.
+
+2. PRECIO Y FORMA DE PAGO:
+   - Costo de Desarrollo: $400 USD (Pago único al inicio del proyecto).
+   - Costo de Mantenimiento: $50 USD / mes (Facturado mensualmente a partir del primer mes de uso).
+
+3. DURACIÓN MÍNIMA: El cliente se compromete a un periodo de servicio mínimo de 3 a 6 meses.
+
+4. TERMINACIÓN ANTICIPADA: En caso de que el Cliente decida terminar el contrato antes de la finalización del plazo mínimo, se deberán abonar los meses restantes del periodo acordado.
+
+5. LIMITACIÓN DE RESPONSABILIDAD: El Desarrollador no será responsable por la pérdida de datos, bloqueos de la cuenta de WhatsApp por parte de Meta, ni interrupciones del servicio derivadas de fallos en los servidores, problemas de conectividad o actualizaciones en la plataforma de WhatsApp.
+
+6. PROPIEDAD INTELECTUAL: El código fuente desarrollado para este bot es propiedad exclusiva del Desarrollador. El Cliente obtiene únicamente el derecho de uso durante la vigencia del contrato.
+
+7. LICENCIA DE CÓDIGO: En caso de que el Cliente desee adquirir la propiedad del código fuente y tener derechos totales sobre él, se establecerá un precio aparte, el cual deberá ser negociado y abonado adicionalmente.
+
+8. MANTENIMIENTO: El costo de mantenimiento incluye el monitoreo del bot, actualizaciones menores, y soporte técnico para su correcto funcionamiento.
+
+9. REQUISITOS DEL CLIENTE: El Cliente es responsable de proveer un número de teléfono válido con acceso a WhatsApp para la integración del bot, así como garantizar su correcto uso sin infringir las políticas de WhatsApp.
+
+10. CONFIDENCIALIDAD: Ambas partes acuerdan mantener la confidencialidad de la información proporcionada mutuamente, así como los datos recopilados por el bot en su interacción con los usuarios.
+
+11. ACTUALIZACIONES: Cualquier función adicional no estipulada en este contrato será considerada como desarrollo extra y tendrá un costo adicional a convenir.
+
+12. ACEPTACIÓN: La implementación y uso del Bot de WhatsApp implica la aceptación plena de todos los términos y condiciones de este contrato por parte del Cliente.
+
+Firmas y Anexo Técnico
+(A completar por ambas partes)

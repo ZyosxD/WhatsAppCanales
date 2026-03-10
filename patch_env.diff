@@ -1,0 +1,52 @@
+<<<<<<< SEARCH
+  bot: {
+    nodeEnv: process.env.NODE_ENV || 'development',
+    prefijo: process.env.PREFIJO_COMANDO || '!',
+  }
+};
+=======
+  bot: {
+    nodeEnv: process.env.NODE_ENV || 'development',
+    prefijo: process.env.PREFIJO_COMANDO || '!',
+  },
+  silencio: {
+    inicio: process.env.SILENCIO_INICIO || null,
+    fin: process.env.SILENCIO_FIN || null,
+  }
+};
+>>>>>>> REPLACE
+<<<<<<< SEARCH
+function validarConfiguracion() {
+  const errores = [];
+
+  if (!ENV.horarios.timezone) {
+    errores.push('❌ TIMEZONE no configurada');
+  }
+
+  if (!ENV.admin.numero) {
+    errores.push('⚠️ ADMIN_NUMERO no configurado');
+  }
+
+  return {
+    valido: !errores.some(e => e.startsWith('❌')),
+    errores,
+  };
+}
+=======
+function validarConfiguracion(config = ENV) {
+  const errores = [];
+
+  if (!config.horarios.timezone) {
+    errores.push('❌ TIMEZONE no configurada');
+  }
+
+  if (!config.admin.numero) {
+    errores.push('⚠️ ADMIN_NUMERO no configurado');
+  }
+
+  return {
+    valido: !errores.some(e => e.startsWith('❌')),
+    errores,
+  };
+}
+>>>>>>> REPLACE
