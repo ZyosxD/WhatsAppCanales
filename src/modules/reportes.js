@@ -30,6 +30,17 @@ class Reportes {
       reporte += `❌ Errores: ${stats.errores}\n`;
       reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
 
+      const alertas = stats.alertas || {};
+      reporte += `🚨 Alertas urgentes: ${alertas.urgente || 0}\n`;
+      reporte += `🚨 Alertas oportunidad: ${alertas.oportunidad || 0}\n`;
+      reporte += `🚨 Alertas importantes: ${alertas.importante || 0}\n\n`;
+
+      const sessionStart = new Date(stats.sesionInicio);
+      const diffMs = new Date() - sessionStart;
+      const uptimeDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const uptimeHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      reporte += `⏳ Tiempo de actividad: ${uptimeDays}d ${uptimeHours}h\n\n`;
+
       reporte += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {
           const count = stats.porHora[hora];

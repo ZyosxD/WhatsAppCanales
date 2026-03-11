@@ -1,0 +1,59 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+Esta guía te ayudará a entender cómo nuestro Bot de WhatsApp transformará tu negocio y te ahorrará hasta 36 horas mensuales en atención al cliente.
+
+1. ¿QUÉ ES EL BOT?
+Es un asistente virtual automatizado que trabaja 24/7 en tu línea de WhatsApp, diseñado específicamente para empresas de servicios (internet, migración, abogados, etc.).
+
+2. ¿QUÉ PUEDE HACER?
+Sus 4 funciones principales son:
+- Respuestas automáticas (Menú interactivo).
+- Distribución de contenido (Reenvío de canales a grupos).
+- Captura de clientes potenciales (Leads).
+- Notificaciones instantáneas al administrador.
+
+3. FUNCIONALIDADES DETALLADAS
+- **Menú Interactivo:** Responde dudas frecuentes y dirige a los usuarios.
+- **Formularios Conversacionales:** Solicita nombre, teléfono y datos clave paso a paso.
+- **Control Humano:** Pausa automáticamente al bot cuando un cliente necesita atención real (por 7 días) y te notifica.
+- **Alertas y Reportes:** Te avisa de palabras urgentes y envía un resumen diario con estadísticas de mensajes y leads.
+- **Mensajes Programados:** Envía promociones o recordatorios a tus grupos en fechas/horas específicas.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de WhatsApp exclusivo para tu negocio o el actual.
+- Una cuenta de WhatsApp Business.
+- Un dispositivo donde estará conectada la cuenta principal.
+- Definir tus menús, preguntas para leads y canales/grupos de reenvío.
+
+5. PROCESO DE IMPLEMENTACIÓN
+El proceso toma aproximadamente 3 semanas:
+- Semana 1: Reunión inicial, definición de requerimientos y configuración del servidor.
+- Semana 2: Desarrollo y personalización de flujos y respuestas.
+- Semana 3: Pruebas, ajustes finales y entrega.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+Tú y tu equipo se enfocarán solo en los mensajes que el bot marca como "Nuevos Leads" o "Urgentes". El bot atenderá al 80% de las consultas básicas, permitiéndote cerrar ventas.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- El bot requiere conexión constante a internet.
+- WhatsApp tiene políticas estrictas contra el SPAM; el bot incluye un sistema Anti-Ban para proteger tu número, pero debes usarlo responsablemente.
+- El bot no entiende lenguaje natural complejo (IA); funciona mediante menús y palabras clave.
+
+8. AHORRO DE TIEMPO
+El bot puede ahorrarte hasta 36 horas al mes, asumiendo que atiendes a 10 personas al día con consultas repetitivas de 5-10 minutos cada una.
+
+9. PREGUNTAS FRECUENTES
+Q: ¿Puedo usar mi número actual?
+A: Sí, pero el bot responderá a todos los mensajes nuevos.
+
+Q: ¿Puedo tomar el control del chat?
+A: Sí, el "Control Humano" pausa al bot cuando detecta que tú debes intervenir o cuando capturas un lead.
+
+Q: ¿El bot me avisa si hay una emergencia?
+A: Sí, detecta palabras urgentes y te envía una alerta inmediata.
+
+10. SOPORTE Y CONTACTO
+Si necesitas ayuda técnica, reportar un fallo o modificar un menú, contáctanos:
+[Tu Correo Electrónico]
+[Tu Número de Soporte]
+[Tu Página Web]
