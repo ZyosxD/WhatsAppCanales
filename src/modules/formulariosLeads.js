@@ -2,6 +2,7 @@ import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import controlHumano from './controlHumano.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/leads.json';
 
@@ -43,7 +44,7 @@ class FormulariosLeads {
 
   guardarDatos() {
       try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          atomicWriteFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
       } catch (e) { log.error('Error guardando leads', e); }
   }
 
@@ -76,8 +77,26 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      const MAX_LENGTH = 500;
       let respuesta = mensajeBody.trim();
+      if (respuesta.length > MAX_LENGTH) {
+          return `Tu respuesta es muy larga. Por favor, usa menos de ${MAX_LENGTH} caracteres. Intenta de nuevo.`;
+      }
+
+      // Validations
+      if (campoActual.validacion === 'nombre') {
+          if (!/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]{3,100}$/.test(respuesta)) {
+              return "El nombre ingresado no es válido. Por favor ingresa un nombre válido.";
+          }
+      } else if (campoActual.validacion === 'telefono') {
+          if (!/^\+?[\d\s-]{7,20}$/.test(respuesta)) {
+              return "El teléfono ingresado no es válido. Por favor ingresa un número de teléfono válido.";
+          }
+      } else if (campoActual.validacion === 'email') {
+           if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+               return "El correo electrónico no es válido. Por favor ingresa un correo válido.";
+           }
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number

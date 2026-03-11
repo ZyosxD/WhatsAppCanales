@@ -1,4 +1,6 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
+import estadisticas from './estadisticas.js';
 
 class AlertasAdmin {
   constructor() {
@@ -19,6 +21,24 @@ class AlertasAdmin {
   // Need to inject controlHumano dependency or use it
   setControlHumano(ch) {
       this.controlHumano = ch;
+  }
+
+  enHorarioSilencioso() {
+      const { timezone, silencioInicio, silencioFin } = ENV.horarios;
+      if (silencioInicio === -1 || silencioFin === -1) return false;
+
+      const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: timezone,
+          hour: 'numeric',
+          hourCycle: 'h23'
+      });
+      const horaActual = parseInt(formatter.format(new Date()));
+
+      if (silencioInicio < silencioFin) {
+          return horaActual >= silencioInicio && horaActual < silencioFin;
+      } else {
+          return horaActual >= silencioInicio || horaActual < silencioFin;
+      }
   }
 
   async procesarMensaje(mensaje, contacto) {
@@ -46,8 +66,14 @@ class AlertasAdmin {
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+          estadisticas.registrarAlerta(tipo);
 
+          if (this.enHorarioSilencioso()) {
+              log.info(`Alerta detectada [${tipo}] pero silenciada por horario.`);
+              return null;
+          }
+
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
           return { tipo, palabras: palabrasEncontradas };
       }
 

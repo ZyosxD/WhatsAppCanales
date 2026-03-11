@@ -1,24 +1,28 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerOptions = {
+      headless: true,
+      args: [
+        '--disable-dev-shm-usage',
+        '--disable-accelerated-2d-canvas',
+        '--no-first-run',
+        '--no-zygote',
+        '--disable-gpu',
+      ],
+    };
+
+    if (process.env.PUPPETEER_SKIP_SANDBOX === 'true') {
+        puppeteerOptions.args.push('--no-sandbox', '--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
-      puppeteer: {
-        headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
-      },
+      puppeteer: puppeteerOptions,
     });
     this.ready = false;
   }
@@ -95,6 +99,13 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    const chat = await this.client.getChatById(id);
+    if (!chat.isGroup) throw new Error('El ID no corresponde a un grupo');
+    return chat;
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -119,6 +130,28 @@ class WhatsAppClient {
             return false;
         }
     }
+
+  async enviarMedia(id, mediaPath, caption = '') {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          const media = MessageMedia.fromFilePath(mediaPath);
+          await this.client.sendMessage(id, media, { caption });
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${id}`, error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (!msg.hasMedia) return null;
+      try {
+          return await msg.downloadMedia();
+      } catch (error) {
+          log.error('Error descargando media', error);
+          return null;
+      }
+  }
 
   estaConectado() {
     return this.ready;

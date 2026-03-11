@@ -1,0 +1,57 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS PARA DESARROLLO Y MANTENIMIENTO DE BOT DE WHATSAPP EMPRESARIAL
+
+Entre [Nombre del Cliente/Empresa], en adelante "EL CLIENTE", y [Tu Nombre/Nombre de tu Empresa], en adelante "EL DESARROLLADOR", se acuerda el siguiente contrato:
+
+1. OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a proveer una licencia de uso, configuración, instalación y mantenimiento de un Bot de WhatsApp Empresarial, cuyas características técnicas se detallan en el Anexo Técnico.
+
+2. PRECIO Y FORMA DE PAGO
+El costo total del desarrollo y configuración inicial es de $400 USD.
+Adicionalmente, EL CLIENTE pagará una tarifa de mantenimiento mensual de $50 USD.
+Los pagos se realizarán dentro de los primeros 5 días hábiles de cada mes.
+
+3. DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración mínima obligatoria de entre 3 a 6 meses, contados a partir de la fecha de firma.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida dar por terminado el contrato antes del plazo mínimo estipulado, deberá pagar los meses restantes del periodo obligatorio como penalización.
+
+5. OBLIGACIONES DEL DESARROLLADOR
+- Entregar el Bot configurado y funcional.
+- Proveer soporte técnico y mantenimiento correctivo durante la vigencia del contrato.
+- Garantizar el correcto funcionamiento de las características acordadas.
+
+6. OBLIGACIONES DEL CLIENTE
+- Proveer la línea telefónica y el dispositivo para el funcionamiento del Bot (si aplica).
+- Pagar oportunamente las cuotas acordadas.
+- Utilizar el sistema dentro del marco legal vigente y las políticas de WhatsApp.
+
+7. LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no será responsable por:
+- Caídas, interrupciones o fallas en los servidores, internet o servicios de terceros.
+- Bloqueos o suspensiones de cuenta por parte de WhatsApp o Meta, derivados del mal uso del Bot por parte del CLIENTE.
+- Pérdida de datos imputable a negligencia del CLIENTE.
+
+8. PROPIEDAD INTELECTUAL Y LICENCIA
+EL CLIENTE reconoce que el código fuente, diseño, estructura y propiedad intelectual del Bot son propiedad exclusiva del DESARROLLADOR. Este contrato otorga únicamente una licencia de uso.
+
+9. ADQUISICIÓN DEL CÓDIGO FUENTE
+En caso de que EL CLIENTE desee adquirir el código fuente y todos los derechos asociados, este tendrá un costo independiente y deberá negociarse por separado.
+
+10. CONFIDENCIALIDAD
+Ambas partes se comprometen a mantener estricta confidencialidad sobre la información técnica, comercial o de clientes compartida durante la ejecución del contrato.
+
+11. MODIFICACIONES AL CONTRATO
+Cualquier modificación a este contrato deberá realizarse por escrito y estar firmada por ambas partes.
+
+12. JURISDICCIÓN Y LEY APLICABLE
+Para cualquier controversia que se derive de la interpretación o cumplimiento de este contrato, las partes se someten a la jurisdicción de las leyes y tribunales competentes en [Tu Ciudad/País].
+
+ANEXO TÉCNICO
+(Se detallan funcionalidades: Reenvío de canales, respuestas automáticas, captura de leads, notificaciones instantáneas, control humano, reportes automáticos y mensajes programados).
+
+Firmas:
+
+___________________________               ___________________________
+EL CLIENTE                                EL DESARROLLADOR
+Fecha: ____________________               Fecha: ____________________

@@ -2,11 +2,11 @@ import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/control-humano.json';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
@@ -18,8 +18,8 @@ class ControlHumano {
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -31,7 +31,7 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      atomicWriteFileSync(this.dataFile, JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
       }, null, 2));
@@ -44,8 +44,8 @@ class ControlHumano {
       const pausa = this.contactosEnPausa[from];
       if (!pausa) return false;
 
-      const hasta = new Date(pausa.hasta);
-      if (new Date() > hasta) {
+      const expiraEn = pausa.expiraEn || new Date(pausa.hasta).getTime();
+      if (Date.now() > expiraEn) {
           delete this.contactosEnPausa[from];
           this.guardarDatos();
           return false;
@@ -55,15 +55,16 @@ class ControlHumano {
 
   async pausarContacto(from, nombre, motivo, dias = null) {
       const diasPausa = dias || this.config.diasPausaDefault;
-      const hasta = new Date();
-      hasta.setDate(hasta.getDate() + diasPausa);
+      const msPausa = diasPausa * 24 * 60 * 60 * 1000;
+      const expiraEn = Date.now() + msPausa;
 
       this.contactosEnPausa[from] = {
           id: from,
           nombre,
           motivo,
           fechaInicio: new Date().toISOString(),
-          hasta: hasta.toISOString(),
+          hasta: new Date(expiraEn).toISOString(),
+          expiraEn,
           diasPausa
       };
       this.guardarDatos();

@@ -3,6 +3,7 @@ import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 // TODO: Importar estadisticas cuando el módulo esté creado
 // import estadisticas from './estadisticas.js';
 
@@ -34,7 +35,7 @@ class ReenvioManager {
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      atomicWriteFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de reenvío', error);
     }
