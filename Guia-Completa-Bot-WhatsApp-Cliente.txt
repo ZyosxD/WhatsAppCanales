@@ -1,0 +1,54 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+Bienvenido a la guía completa de su nuevo Bot de WhatsApp. Aquí encontrará toda la información necesaria para aprovechar al máximo esta herramienta de automatización.
+
+1. ¿Qué es el Bot?
+Es un asistente virtual integrado en WhatsApp que atiende a sus clientes las 24 horas, recopila datos y le avisa cuando un cliente requiere atención humana.
+
+2. ¿Qué puede hacer? (4 funciones principales)
+- Distribución de contenido: Reenvía publicaciones a múltiples grupos.
+- Respuestas automáticas: Menú interactivo para consultas 24/7.
+- Captura de leads: Formularios conversacionales para recopilar datos de clientes.
+- Control humano: Pausa el bot y le notifica cuando se requiere atención personalizada.
+
+3. Funcionalidades detalladas
+- Notificaciones instantáneas al administrador.
+- Mensajes programados diarios.
+- Detección de palabras clave urgentes o importantes.
+- Reportes diarios de estadísticas de actividad.
+
+4. ¿Qué necesitas para empezar?
+- Un número de WhatsApp (preferiblemente Business) dedicado al Bot.
+- Información de su empresa (menús, respuestas frecuentes, preguntas de formulario).
+- Un administrador responsable de revisar notificaciones y leads.
+
+5. Proceso de implementación (3 semanas)
+- Semana 1: Recopilación de información y diseño de flujos conversacionales.
+- Semana 2: Desarrollo y configuración del Bot y respuestas automáticas.
+- Semana 3: Pruebas, capacitación y lanzamiento oficial.
+
+6. Cómo funciona día a día
+- El Bot atiende a todos los usuarios que escriben.
+- Al detectar un lead (cliente potencial), captura sus datos, lo pausa para que el Bot no intervenga por 7 días y envía una alerta instantánea a su administrador con un link directo para contactarlo.
+
+7. Limitaciones y consideraciones
+- El Bot requiere conexión a internet constante del servidor.
+- WhatsApp tiene políticas anti-spam; el sistema está diseñado con pausas y envíos controlados para evitar bloqueos, por lo que envíos masivos pueden tardar algunos minutos.
+
+8. Ahorro de tiempo (36 horas/mes)
+- Al delegar preguntas frecuentes y captura de leads al Bot, usted y su equipo ahorran aproximadamente 36 horas mensuales, enfocándose solo en los cierres de ventas.
+
+9. Preguntas frecuentes (10 FAQs)
+1. ¿El Bot funciona con mi número actual? (Recomendamos un número nuevo o Business).
+2. ¿Se puede apagar el Bot? (Sí, a nivel general o pausando un contacto específico).
+3. ¿Qué pasa si el cliente pide hablar con un humano? (El Bot puede detectar esto y alertarle).
+4. ¿Puedo cambiar las preguntas del formulario? (Sí, contactando a soporte).
+5. ¿Qué pasa si me bloquean el número? (El Bot tiene un sistema anti-ban preventivo).
+6. ¿Los clientes saben que hablan con un Bot? (Sí, se presenta como su asistente virtual).
+7. ¿Puedo mandar mensajes masivos a todos mis contactos? (No recomendado, solo envíos programados o a grupos donde tiene permiso).
+8. ¿Dónde se guardan los leads? (Se exportan localmente en su sistema o se le envían por chat).
+9. ¿Recibo soporte si algo falla? (Sí, soporte técnico en horario hábil).
+10. ¿Puedo añadir más opciones al menú principal? (Sí, durante el desarrollo o como actualización).
+
+10. Soporte y contacto
+Para cualquier duda o problema técnico, por favor contáctenos a través de los canales proporcionados en su contrato.
