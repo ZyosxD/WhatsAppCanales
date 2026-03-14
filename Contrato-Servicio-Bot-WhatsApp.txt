@@ -1,0 +1,19 @@
+Contrato de Servicio de Bot de WhatsApp
+
+Este contrato describe los términos y condiciones del servicio de Bot de WhatsApp ofrecido por Zyos Digital.
+
+1. Servicio: Creación y mantenimiento de Bot de WhatsApp.
+2. Costos: $400 USD tarifa de creación inicial, más $50 USD mensuales por mantenimiento.
+3. Duración: Contrato mínimo de 3 a 6 meses.
+4. Terminación: En caso de terminación anticipada, el cliente deberá pagar los meses restantes.
+5. Responsabilidad: El desarrollador no se hace responsable por caídas del servidor de terceros o baneos de WhatsApp.
+6. Propiedad Intelectual: El código fuente es propiedad de Zyos Digital.
+7. Licencia: La licencia del código tiene un costo adicional a convenir.
+8. Soporte: Incluye corrección de errores durante el periodo de mantenimiento.
+9. Modificaciones: Cambios estructurales grandes se cotizarán por separado.
+10. Pagos: Deben realizarse dentro de los primeros 5 días de cada mes.
+11. Confidencialidad: Ambas partes acuerdan mantener confidencial la información sensible.
+12. Aceptación: El uso del servicio implica la aceptación de estos términos.
+
+Firmas: ____________________     ____________________
+       Zyos Digital             Cliente

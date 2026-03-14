@@ -1,3 +1,4 @@
+import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import estadisticas from './estadisticas.js';
@@ -25,10 +26,17 @@ class Reportes {
       const stats = estadisticas.obtenerEstadisticas();
 
       let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
+      let leadsCount = 0;
+      try {
+          if (fs.existsSync('data/leads.json')) {
+              leadsCount = JSON.parse(fs.readFileSync('data/leads.json', 'utf8')).length;
+          }
+      } catch(e) {}
+
       reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
       reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
-      reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      reporte += `👥 Leads capturados: ${leadsCount}\n`;
+      reporte += `🚨 Alertas urgentes: ${stats.alertas ? stats.alertas.urgente : 0}\n\n`;
 
       reporte += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {
@@ -37,7 +45,13 @@ class Reportes {
           reporte += `  ${hora}:00 ${bar} ${count}\n`;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      const sessionStart = new Date(stats.sesionInicio);
+      const diffMs = Date.now() - sessionStart.getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const uptimeStr = `${diffDays}d ${diffHours}h`;
+
+      reporte += `\n✅ Estado: Activo (Uptime: ${uptimeStr})\n🤖 WhatsApp Bot v1.4.3`;
 
       if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;

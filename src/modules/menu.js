@@ -7,6 +7,7 @@ import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
 import formulariosLeads from './formulariosLeads.js';
+import mensajesProgramados from './mensajesProgramados.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
@@ -55,9 +56,11 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+      case 'mensajes_prog':
+          await this.menuMensajesProgramados();
+          break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+          await this.menuLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -136,6 +139,102 @@ class Menu {
       await this.pausa();
   }
 
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Listar', value: 'listar' },
+                  { name: '➕ Agregar', value: 'agregar' },
+                  { name: '❌ Eliminar', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'listar') {
+          log.estado(mensajesProgramados.programaciones);
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          const input = await inquirer.prompt([
+              { type: 'input', name: 'id', message: 'ID del mensaje (ej: prog_1):' },
+              { type: 'input', name: 'mensaje', message: 'Mensaje a enviar:' },
+              { type: 'confirm', name: 'recurrente', message: '¿Es recurrente (diario)?' }
+          ]);
+
+          let scheduleInfo = {};
+          if (input.recurrente) {
+              scheduleInfo = await inquirer.prompt([
+                  { type: 'input', name: 'horaRecurrente', message: 'Hora (HH:mm, ej: 09:00):' }
+              ]);
+          } else {
+              scheduleInfo = await inquirer.prompt([
+                  { type: 'input', name: 'fechaHora', message: 'Fecha y Hora (YYYY-MM-DDTHH:mm:ss.000Z):' }
+              ]);
+          }
+
+          const newProg = {
+              id: input.id,
+              mensaje: input.mensaje,
+              destinos: reenvioManager.config.gruposDestino.map(g => g.id),
+              recurrente: input.recurrente,
+              horaRecurrente: scheduleInfo.horaRecurrente,
+              fechaHora: scheduleInfo.fechaHora,
+              activo: true
+          };
+
+          mensajesProgramados.agregarProgramacion(newProg);
+          log.success('Mensaje programado agregado.');
+          await this.pausa();
+      } else if (resp.opcion === 'eliminar') {
+          if (mensajesProgramados.programaciones.length === 0) {
+              log.info('No hay mensajes programados.');
+              await this.pausa();
+              return;
+          }
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione mensaje a eliminar:',
+                  choices: mensajesProgramados.programaciones.map(p => ({ name: p.id, value: p.id }))
+              }
+          ]);
+          mensajesProgramados.eliminarProgramacion(sel.id);
+          log.success('Mensaje programado eliminado.');
+          await this.pausa();
+      }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Leads Capturados:',
+              choices: [
+                  { name: '📋 Ver leads', value: 'ver' },
+                  { name: '📤 Exportar leads', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          import('fs').then(fs => {
+             const csv = ['id,formulario,contacto,fecha'].concat(formulariosLeads.leads.map(l => `${l.id},${l.formulario},${l.contacto.numero},${l.fechaCaptura}`)).join('\n');
+             fs.writeFileSync('leads_export.csv', csv);
+             log.success('Leads exportados a leads_export.csv');
+          });
+          await this.pausa();
+      }
+  }
+
   async menuControlHumano() {
       const resp = await inquirer.prompt([
           {
@@ -145,6 +244,9 @@ class Menu {
               choices: [
                   { name: '📋 Ver contactos en pausa', value: 'ver' },
                   { name: '▶️ Reactivar contacto', value: 'reactivar' },
+                  { name: '⏸️ Pausar contacto manualmente', value: 'pausar' },
+                  { name: `⏱️ Cambiar días de pausa (${controlHumano.config.diasPausaDefault})`, value: 'cambiar_dias' },
+                  { name: `🔔 Activar/Desactivar notificación (${controlHumano.config.notificarInstantaneo ? 'Activado' : 'Desactivado'})`, value: 'toggle_notif' },
                   { name: '🔙 Volver', value: 'volver' }
               ]
           }
@@ -170,9 +272,22 @@ class Menu {
               }
           ]);
 
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          controlHumano.reactivarContacto(sel.id);
           log.success('Contacto reactivado.');
+          await this.pausa();
+      } else if (resp.opcion === 'pausar') {
+          log.info('Funcionalidad en desarrollo para la CLI.');
+          await this.pausa();
+      } else if (resp.opcion === 'cambiar_dias') {
+          const input = await inquirer.prompt([
+              { type: 'number', name: 'dias', message: 'Nuevos días de pausa:', default: controlHumano.config.diasPausaDefault }
+          ]);
+          controlHumano.setDiasPausa(input.dias);
+          log.success(`Días de pausa actualizados a ${input.dias}`);
+          await this.pausa();
+      } else if (resp.opcion === 'toggle_notif') {
+          controlHumano.setNotificacionInstantanea(!controlHumano.config.notificarInstantaneo);
+          log.success(`Notificaciones ${controlHumano.config.notificarInstantaneo ? 'activadas' : 'desactivadas'}`);
           await this.pausa();
       }
   }
