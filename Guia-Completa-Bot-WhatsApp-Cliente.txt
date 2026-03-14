@@ -1,0 +1,37 @@
+Guía Completa del Bot de WhatsApp para Clientes
+
+1. ¿Qué es el Bot?
+El bot es un asistente de WhatsApp que automatiza la distribución de contenido, respuestas a clientes y recolección de leads 24/7.
+
+2. ¿Qué puede hacer?
+- Distribución de contenido de un canal de WhatsApp hacia múltiples grupos.
+- Menú automático interactivo para brindar información sobre servicios y ubicación.
+- Captación automatizada de leads a través de formularios conversacionales interactivos.
+- Notificaciones en tiempo real a los administradores.
+
+3. Funcionalidades Detalladas
+Explica en detalle cada funcionalidad: Control Humano, Pausas Inteligentes y Alertado Urgente de posibles clientes y problemas graves.
+
+4. ¿Qué necesitas para empezar?
+Tener un número de WhatsApp disponible con WhatsApp Business App o WhatsApp en web listo para ser escaneado.
+
+5. Proceso de implementación
+Tomará aproximadamente 3 semanas la configuración completa con los parámetros personalizados de tu empresa.
+
+6. Cómo funciona día a día
+Tu personal no tendrá que responder consultas repetitivas. Solo recibirás en tu WhatsApp alertas con leads listos para ser contactados.
+
+7. Limitaciones y Consideraciones
+El bot funciona mediante automatización de web, por lo tanto si la sesión principal del teléfono se desconecta, el bot requerirá volverse a vincular. WhatsApp tiene reglas estrictas contra spam.
+
+8. Ahorro de tiempo
+Típicamente nuestros clientes ahorran un estimado de 36 horas al mes que perdían respondiendo mensajes iguales o calificando prospectos.
+
+9. Preguntas Frecuentes (FAQs)
+- ¿El bot puede enviar mensajes a mis contactos antiguos?
+- ¿Qué pasa si alguien pregunta algo fuera del menú?
+- ¿Se pueden cambiar los textos del bot?
+(Todas están en sí).
+
+10. Soporte y Contacto
+Cualquier falla comunícate directamente al número de soporte de Zyos Digital.

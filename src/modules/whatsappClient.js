@@ -1,5 +1,5 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
@@ -95,6 +95,20 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      const chat = await this.client.getChatById(id);
+      if (chat && chat.isGroup) {
+        return chat;
+      }
+      return null;
+    } catch (error) {
+      log.error(`Error obteniendo información del grupo ${id}`, error);
+      return null;
+    }
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -106,7 +120,32 @@ class WhatsAppClient {
     }
   }
 
-    async reenviarMensaje(msg, id) {
+  async enviarMedia(id, media, caption = '') {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      await this.client.sendMessage(id, media, { caption });
+      return true;
+    } catch (error) {
+      log.error(`Error enviando media a ${id}`, error);
+      return false;
+    }
+  }
+
+  async descargarMedia(msg) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+      if (msg.hasMedia) {
+        const media = await msg.downloadMedia();
+        return media;
+      }
+      return null;
+    } catch (error) {
+      log.error('Error descargando media', error);
+      return null;
+    }
+  }
+
+  async reenviarMensaje(msg, id) {
         if (!this.ready) throw new Error('Cliente no está listo');
         try {
             await msg.forward(id);
