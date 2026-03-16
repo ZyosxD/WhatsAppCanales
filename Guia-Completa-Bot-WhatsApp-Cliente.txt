@@ -1,0 +1,128 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+¡Bienvenido(a)! Esta guía le ayudará a entender cómo funciona su nuevo asistente de WhatsApp 24/7 y cómo aprovechar al máximo todas sus funciones para automatizar su negocio y captar más clientes potenciales.
+
+==================================================
+1. ¿QUÉ ES EL BOT DE WHATSAPP EMPRESARIAL?
+==================================================
+Es un asistente virtual automatizado que se conecta a su número de WhatsApp. Trabaja las 24 horas del día, los 7 días de la semana, para responder consultas frecuentes de sus clientes, capturar sus datos, enviar información y notificarle cuando haya oportunidades de negocio urgentes o listas para cerrar.
+
+==================================================
+2. ¿QUÉ PUEDE HACER POR SU NEGOCIO?
+==================================================
+El Bot está diseñado para automatizar las tareas repetitivas y asegurar que ningún cliente se quede sin respuesta:
+- Distribución de Contenido: Reenvía sus publicaciones desde un canal a múltiples grupos.
+- Respuestas Automáticas: Atiende consultas con un menú interactivo.
+- Captura de Leads: Hace preguntas clave a los interesados y guarda su información de contacto.
+- Notificaciones Instantáneas: Le avisa a su teléfono personal cuando hay un nuevo lead o una urgencia.
+- Control Humano: Se pausa automáticamente cuando un cliente requiere atención personalizada por parte suya.
+- Reportes Diarios: Le envía un resumen cada noche con las estadísticas del día.
+- Mensajes Programados: Envía mensajes o recordatorios en fechas y horas específicas.
+
+==================================================
+3. FUNCIONALIDADES DETALLADAS
+==================================================
+
+Reenvío de Canales:
+Ideal si usted publica en un canal (newsletter) y quiere que ese mismo mensaje llegue a todos sus grupos de clientes sin tener que copiar y pegar manualmente.
+
+Menú Automático:
+Cuando alguien le escribe "hola", "menú" o "información", el Bot muestra opciones numeradas (Ej: 1. Precios, 2. Ubicación). El cliente solo tiene que enviar el número para recibir la respuesta.
+
+Formularios Conversacionales (Captura de Leads):
+Si un cliente muestra interés ("quiero contratar"), el Bot le hace preguntas una por una (Ej: "¿Cuál es tu nombre?", "¿Qué servicio buscas?") de forma amigable, como en un chat normal.
+
+Alertas y Notificaciones al Admin:
+El Bot detecta palabras clave. Si un cliente escribe "urgente", "ayuda", o "precio", el Bot le envía a usted un mensaje privado avisándole que debe intervenir.
+
+Control Humano (Pausa del Bot):
+Cuando un cliente completa un formulario de captura de datos (Lead), el Bot se "pausa" automáticamente para ese cliente durante 7 días. Esto significa que dejará de responderle automáticamente para que usted pueda tomar el control del chat y hablar con él personalmente sin que el Bot interrumpa.
+
+==================================================
+4. ¿QUÉ NECESITA PARA EMPEZAR?
+==================================================
+Para poner en marcha su Bot, solo necesitamos:
+1. Un número de WhatsApp exclusivo para el Bot (recomendamos WhatsApp Business).
+2. Un teléfono inteligente (solo para escanear el código QR al inicio y mantener la cuenta activa).
+3. Un número de administrador (su teléfono personal, donde recibirá las alertas).
+4. La información de su negocio (precios, horarios, ubicación, servicios) para configurar el menú.
+
+==================================================
+5. PROCESO DE IMPLEMENTACIÓN (3 SEMANAS)
+==================================================
+Semana 1: Recopilación de Información y Diseño del Flujo.
+- Le enviaremos un cuestionario para conocer sus servicios, preguntas frecuentes y qué datos quiere pedirles a sus clientes.
+- Diseñaremos el árbol de respuestas (el menú interactivo).
+
+Semana 2: Configuración Técnica y Pruebas Internas.
+- Configuraremos el Bot en nuestro servidor seguro.
+- Programaremos las respuestas automáticas, formularios y palabras clave de alerta.
+- Realizaremos pruebas para asegurar que todo funcione correctamente.
+
+Semana 3: Lanzamiento, Conexión y Capacitación.
+- Le pediremos que escanee el código QR con el número que usará para el Bot.
+- Haremos pruebas reales con usted.
+- El Bot quedará activo 24/7.
+
+==================================================
+6. CÓMO FUNCIONA DÍA A DÍA
+==================================================
+El Bot trabaja en segundo plano en nuestro servidor. Usted no necesita tener la computadora prendida ni la aplicación abierta.
+
+Su rutina diaria será sencilla:
+1. Revise su WhatsApp personal: El Bot le enviará mensajes cada vez que haya un nuevo prospecto (Lead) o una alerta urgente.
+2. Atienda los Leads: Cuando reciba una alerta de un nuevo prospecto, haga clic en el enlace directo que el Bot le envía (wa.me/...) para hablar con esa persona. El Bot ya estará pausado para ese chat, así que usted podrá conversar con total libertad.
+3. Lea el Reporte Diario: Cada noche (ej. a las 10 PM), el Bot le enviará un resumen de cuántos mensajes contestó y cuántos prospectos capturó.
+
+==================================================
+7. LIMITACIONES Y CONSIDERACIONES
+==================================================
+- El Bot responde a palabras clave específicas y opciones numéricas. No es Inteligencia Artificial generativa (no "charla" libremente), lo que asegura que siempre dé la respuesta correcta y aprobada por usted.
+- El Bot necesita una conexión estable a internet (que nosotros proveemos en el servidor) y que el teléfono principal mantenga sesión de WhatsApp activa.
+- Para evitar bloqueos (baneos) por parte de WhatsApp, el Bot incluye un sistema de envío con pausas aleatorias al reenviar mensajes masivos.
+
+==================================================
+8. AHORRO DE TIEMPO ESTIMADO
+==================================================
+En promedio, este Bot le ahorrará a usted y a su equipo aproximadamente 36 horas al mes en atención al cliente, respondiendo las mismas preguntas una y otra vez y calificando prospectos, permitiéndole enfocarse solo en cerrar ventas.
+
+==================================================
+9. PREGUNTAS FRECUENTES (FAQs)
+==================================================
+
+1. ¿El Bot puede enviar audios o imágenes?
+Sí. El menú puede estar configurado para enviar documentos (PDFs, menús, catálogos), imágenes o audios pregrabados.
+
+2. ¿Qué pasa si el Bot no entiende al cliente?
+Si el cliente no selecciona una opción válida o escribe algo fuera del menú, el Bot le sugerirá amablemente que escriba "menú" para ver las opciones disponibles.
+
+3. ¿Puedo intervenir en una conversación mientras el Bot está hablando?
+¡Sí! El Bot tiene un sistema de "Control Humano". Si un prospecto completa un formulario o escribe una palabra urgente, el Bot se pausa solo. También podemos configurar un comando para que usted lo pause manualmente en cualquier momento.
+
+4. ¿Tengo que mantener mi teléfono encendido y con internet?
+Sí, el número de WhatsApp asociado al Bot necesita estar activo. Sin embargo, no necesita tener la app abierta ni estar mirando la pantalla, el servidor hace el trabajo.
+
+5. ¿El Bot funciona con grupos?
+Sí. Puede configurarse para responder en grupos o reenviar información a ellos.
+
+6. ¿Puedo cambiar los textos del menú después?
+Claro. Puede solicitarnos actualizaciones de los textos de respuestas automáticas (sujeto a las condiciones del contrato de mantenimiento).
+
+7. ¿Qué pasa si WhatsApp me bloquea el número?
+El Bot incluye sistemas "anti-ban" (anti-bloqueo) que hacen pausas para simular que es un humano escribiendo. Sin embargo, el riesgo cero no existe si se envían demasiados mensajes masivos a personas que no quieren recibirlos. Recomendamos usar el Bot para responder a clientes que le escriben primero (inbound marketing).
+
+8. ¿Dónde veo a todos los clientes que dejaron sus datos?
+El Bot puede guardar toda la información. Usted recibirá los datos inmediatamente en su WhatsApp personal, y el administrador del sistema puede exportar una lista completa.
+
+9. ¿Puedo programar mensajes para el futuro?
+Sí. Puede solicitarnos que configuremos mensajes para que se envíen todos los días a las 9 AM, o en fechas específicas a clientes o grupos particulares.
+
+10. ¿Recibiré soporte si algo falla?
+Sí. Su pago de mantenimiento mensual cubre el monitoreo del servidor para asegurar que el Bot esté en línea el mayor tiempo posible y corregir cualquier error técnico de funcionamiento.
+
+==================================================
+10. SOPORTE Y CONTACTO
+==================================================
+Si tiene dudas, necesita realizar cambios en el menú o requiere asistencia técnica, por favor contáctenos.
+
+¡Gracias por confiar en nuestra solución de automatización!

@@ -1,5 +1,6 @@
 import fs from 'fs';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/estadisticas.json';
 
@@ -30,7 +31,7 @@ class Estadisticas {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      atomicWriteFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
     } catch (error) {
       log.error('Error guardando estadísticas', error);
     }

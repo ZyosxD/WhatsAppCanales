@@ -2,6 +2,7 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
@@ -25,7 +26,7 @@ class MensajesProgramados {
 
   guardarDatos() {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        atomicWriteFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }

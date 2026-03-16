@@ -1,0 +1,56 @@
+CONTRATO DE SERVICIO DE DESARROLLO Y MANTENIMIENTO DE BOT DE WHATSAPP
+
+Este Contrato de Servicio ("Contrato") se celebra entre el Desarrollador (el "Proveedor") y el Cliente.
+
+1. SERVICIOS A PRESTAR
+El Proveedor se compromete a desarrollar, implementar y mantener un Bot de WhatsApp Empresarial para el Cliente, con las funcionalidades de:
+- Distribución de contenido y reenvío automático.
+- Respuestas automáticas (Menú 24/7).
+- Captura de leads mediante formularios conversacionales.
+- Notificaciones instantáneas al administrador.
+- Control humano y pausas automáticas.
+- Reportes automáticos y métricas.
+- Mensajes programados y recurrentes.
+
+2. PRECIO Y FORMA DE PAGO
+- Costo de Creación/Desarrollo: $400 USD (Pago inicial).
+- Mantenimiento Mensual: $50 USD/mes (A partir del primer mes de operación).
+
+3. DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración mínima obligatoria de 3 a 6 meses.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de que el Cliente desee terminar el servicio antes del período mínimo acordado, deberá abonar la totalidad de las cuotas de mantenimiento mensual restantes hasta cumplir dicho período.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El Proveedor no se hace responsable por caídas del servidor de terceros, interrupciones del servicio de WhatsApp, bloqueos de número ("baneos") por parte de Meta, ni por pérdidas de datos ocasionadas por fallas ajenas a su control.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente del Bot, la arquitectura del software y sus funcionalidades preexistentes son propiedad exclusiva del Proveedor. El Cliente obtiene el derecho de uso del servicio mientras el contrato se mantenga vigente.
+
+7. LICENCIA DE CÓDIGO
+En caso de que el Cliente desee adquirir la propiedad total o una copia del código fuente para su uso independiente, esto requerirá una licencia de código cuyo precio se negociará por separado.
+
+8. SOPORTE TÉCNICO
+El pago de la mensualidad incluye el monitoreo del bot, resolución de errores técnicos y actualizaciones menores de seguridad, no así el desarrollo de nuevas características o módulos no estipulados en el Anexo Técnico.
+
+9. CONFIDENCIALIDAD
+El Proveedor se compromete a mantener la estricta confidencialidad sobre los datos, leads y conversaciones recopiladas por el Bot en nombre del Cliente.
+
+10. CONDICIONES DE USO
+El Cliente es responsable de asegurar que el contenido enviado a través del Bot cumpla con las políticas comerciales de WhatsApp y la legislación vigente, evitando el envío de spam o contenido prohibido.
+
+11. MODIFICACIONES AL CONTRATO
+Cualquier modificación a las funcionalidades, precios o términos de este Contrato deberá hacerse por escrito y ser aceptada por ambas partes.
+
+12. ACEPTACIÓN Y FIRMAS
+El pago de la tarifa de creación y la puesta en marcha del Bot constituyen la aceptación de los términos estipulados en el presente Contrato.
+
+ANEXO TÉCNICO
+(Incluir especificaciones técnicas y listado detallado de respuestas automáticas y formularios personalizados acordados con el Cliente).
+
+FIRMA DEL PROVEEDOR: ___________________________
+FECHA: ___________________________
+
+FIRMA DEL CLIENTE: ___________________________
+FECHA: ___________________________
