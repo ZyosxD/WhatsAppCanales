@@ -60,7 +60,20 @@ const log = {
     logger.info(`REENVIO: ${origen} -> ${destino} [${ok ? 'OK' : 'FAIL'}]`);
   },
   estado: (obj) => {
-      console.table(obj);
+      import('cli-table3').then(({ default: Table }) => {
+          const table = new Table({
+              head: ['Propiedad', 'Valor'],
+              colWidths: [30, 50]
+          });
+          for (const [key, value] of Object.entries(obj)) {
+              if (typeof value === 'object') {
+                  table.push([key, JSON.stringify(value)]);
+              } else {
+                  table.push([key, String(value)]);
+              }
+          }
+          console.log(table.toString());
+      });
   }
 };
 
