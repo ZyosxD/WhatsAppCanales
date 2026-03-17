@@ -1,4 +1,5 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -48,10 +49,39 @@ class AlertasAdmin {
       if (tipo) {
           log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
 
+          if (tipo !== 'urgente' && this.enHorarioSilencioso()) {
+              log.info(`Alerta [${tipo}] suprimida por horario silencioso.`);
+              return null;
+          }
+
           return { tipo, palabras: palabrasEncontradas };
       }
 
       return null;
+  }
+
+  enHorarioSilencioso() {
+      if (ENV.horarios.silencioInicio === undefined || ENV.horarios.silencioFin === undefined) {
+          return false;
+      }
+
+      const formatter = new Intl.DateTimeFormat('en-US', {
+          timeZone: ENV.horarios.timezone,
+          hour: 'numeric',
+          hour12: false
+      });
+      let currentHourStr = formatter.format(new Date());
+      let currentHour = parseInt(currentHourStr, 10);
+      if (currentHour === 24) currentHour = 0;
+
+      const inicio = ENV.horarios.silencioInicio;
+      const fin = ENV.horarios.silencioFin;
+
+      if (inicio < fin) {
+          return currentHour >= inicio && currentHour < fin;
+      } else { // Crosses midnight
+          return currentHour >= inicio || currentHour < fin;
+      }
   }
 }
 

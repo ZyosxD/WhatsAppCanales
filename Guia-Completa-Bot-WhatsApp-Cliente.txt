@@ -1,0 +1,37 @@
+GUIA COMPLETA BOT WHATSAPP EMPRESARIAL - CLIENTE
+
+1. ¿Qué es el Bot?
+El Bot de WhatsApp Empresarial es una herramienta automatizada diseñada para mejorar la atención al cliente, capturar leads y distribuir contenido de manera eficiente.
+
+2. ¿Qué puede hacer?
+- Distribución de contenido: Reenvía publicaciones de un canal a múltiples grupos.
+- Respuestas automáticas: Menú interactivo para atender consultas 24/7.
+- Captura de leads: Formularios conversacionales para recopilar datos de clientes potenciales.
+- Notificaciones instantáneas: Alertas al administrador cuando hay clientes interesados.
+- Control humano: Pausa el bot para permitir la intervención de un humano en el chat.
+- Reportes automáticos: Envía un resumen diario de la actividad al administrador.
+- Mensajes programados: Permite enviar mensajes en fechas y horas específicas.
+
+3. Funcionalidades detalladas
+El Bot incluye un sistema anti-ban con demoras y pausas para evitar bloqueos por parte de WhatsApp. También cuenta con un módulo de respuestas automáticas que utiliza un directorio de contactos categorizado.
+
+4. ¿Qué necesitas para empezar?
+Para utilizar el Bot, se requiere una cuenta de WhatsApp vinculada y Node.js instalado en un servidor o equipo.
+
+5. Proceso de implementación
+El desarrollo y configuración del Bot se realiza en un plazo de 3 semanas.
+
+6. Cómo funciona día a día
+El Bot opera de manera continua, respondiendo a las consultas de los usuarios y capturando información relevante. El administrador puede interactuar con el menú para configurar parámetros y visualizar estadísticas.
+
+7. Limitaciones y consideraciones
+WhatsApp puede imponer restricciones a los envíos masivos, por lo que el sistema anti-ban está diseñado para minimizar este riesgo. El cliente es responsable de cumplir con las políticas de WhatsApp.
+
+8. Ahorro de tiempo
+El Bot automatiza tareas repetitivas, ahorrando un estimado de 36 horas al mes en atención al cliente y gestión de leads.
+
+9. Preguntas frecuentes
+Encuentre respuestas a dudas comunes sobre el funcionamiento y configuración del Bot.
+
+10. Soporte y contacto
+Para asistencia técnica, comuníquese con Zyos Digital (www.ZyosDigital.com) a través de los canales proporcionados.
