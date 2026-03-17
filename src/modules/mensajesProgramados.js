@@ -2,6 +2,8 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
+import { ENV } from '../utils/env.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
@@ -25,7 +27,7 @@ class MensajesProgramados {
 
   guardarDatos() {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        atomicWriteFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
@@ -72,17 +74,41 @@ class MensajesProgramados {
   async ejecutarEnvio(prog) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
-          await new Promise(r => setTimeout(r, 1000));
+      const chunkSize = 3;
+      for (let i = 0; i < prog.destinos.length; i += chunkSize) {
+          const chunk = prog.destinos.slice(i, i + chunkSize);
+          await Promise.all(chunk.map(destino => whatsappClient.enviarMensaje(destino, prog.mensaje)));
+          if (i + chunkSize < prog.destinos.length) {
+              await new Promise(r => setTimeout(r, 1000));
+          }
       }
 
-      if (!prog.recurrente) {
+      const formatterDate = new Intl.DateTimeFormat('en-CA', {
+          timeZone: ENV.horarios.timezone,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+      });
+      const todayDateStr = formatterDate.format(new Date());
+
+      if (prog.recurrente) {
+          prog.ultimoEnvio = todayDateStr;
+          this.guardarDatos();
+      } else {
           prog.enviado = true;
           prog.activo = false;
           this.guardarDatos();
       }
+  }
+
+  agregarProgramacion(prog) {
+      this.programaciones.push(prog);
+      this.guardarDatos();
+  }
+
+  eliminarProgramacion(id) {
+      this.programaciones = this.programaciones.filter(p => p.id !== id);
+      this.guardarDatos();
   }
 }
 
