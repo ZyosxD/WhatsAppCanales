@@ -1,0 +1,48 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+
+1. OBJETO
+El Proveedor acuerda desarrollar e implementar un Bot de WhatsApp Empresarial para el Cliente, según las especificaciones técnicas acordadas.
+
+2. SERVICIOS INCLUIDOS
+- Creación e implementación del Bot de WhatsApp.
+- Configuración de respuestas automáticas y flujos conversacionales.
+- Integración para captura de leads (formularios).
+- Configuración de alertas y reportes automáticos.
+- Mantenimiento y soporte técnico mensual.
+
+3. TARIFAS Y CONDICIONES DE PAGO
+- Costo de creación e implementación: $400 USD (pago único inicial).
+- Tarifa de mantenimiento y soporte: $50 USD mensuales.
+- Los pagos deberán realizarse dentro de los primeros 5 días hábiles de cada mes.
+
+4. DURACIÓN DEL CONTRATO
+- El presente contrato tiene una duración mínima de 3 meses.
+- Se renovará automáticamente por períodos iguales a menos que una de las partes notifique su deseo de terminación con 30 días de anticipación.
+
+5. TERMINACIÓN ANTICIPADA
+- En caso de terminación anticipada por parte del Cliente antes de cumplirse el plazo mínimo, el Cliente deberá abonar los meses restantes correspondientes a la tarifa de mantenimiento.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+- El Proveedor no se hace responsable por caídas del servidor, interrupciones en el servicio de WhatsApp o bloqueos de la cuenta de WhatsApp por parte de Meta.
+
+7. PROPIEDAD INTELECTUAL
+- El código fuente del Bot es propiedad exclusiva del Proveedor. El Cliente obtiene una licencia de uso mientras el contrato esté vigente.
+
+8. LICENCIA DE CÓDIGO FUENTE
+- El Cliente podrá adquirir el código fuente de forma permanente mediante el pago de una tarifa adicional, a convenir entre las partes.
+
+9. CONFIDENCIALIDAD
+- Ambas partes se comprometen a mantener la confidencialidad de la información compartida durante la ejecución de este contrato.
+
+10. SOPORTE TÉCNICO
+- El soporte técnico está incluido en la tarifa mensual y cubre corrección de errores y consultas operativas. Modificaciones mayores se cotizarán por separado.
+
+11. MODIFICACIONES
+- Cualquier modificación a este contrato deberá realizarse por escrito y firmada por ambas partes.
+
+12. ACEPTACIÓN
+- La firma de este documento implica la aceptación total de los términos y condiciones aquí descritos.
+
+Firma del Cliente: ___________________________
+Firma del Proveedor: ___________________________
+Fecha: ___________________________
