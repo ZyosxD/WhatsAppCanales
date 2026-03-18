@@ -1,0 +1,52 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA EL CLIENTE
+
+1. ¿QUÉ ES EL BOT?
+El Bot de WhatsApp Empresarial es una herramienta automatizada diseñada para gestionar las consultas de tus clientes las 24 horas del día. Funciona como un asistente virtual en tu cuenta de WhatsApp, respondiendo a preguntas frecuentes, capturando información de clientes potenciales (leads) y guiando a los usuarios hacia la resolución de sus dudas.
+
+2. ¿QUÉ PUEDE HACER? (4 FUNCIONES PRINCIPALES)
+1.  **Respuestas Automáticas (24/7):** Contesta inmediatamente a mensajes con información predefinida.
+2.  **Captura de Leads:** Realiza preguntas guiadas para obtener nombre, teléfono y necesidades del cliente.
+3.  **Distribución de Contenido:** Reenvía mensajes y promociones desde un canal a múltiples grupos.
+4.  **Notificaciones al Admin:** Te alerta instantáneamente cuando un cliente necesita atención urgente o completa un formulario.
+
+3. FUNCIONALIDADES DETALLADAS
+-   **Menú Interactivo:** Los clientes pueden navegar por opciones usando números (ej. "1 para Precios, 2 para Ubicación").
+-   **Detección de Palabras Clave:** Reconoce términos como "urgente" o "precio" para actuar en consecuencia.
+-   **Control Humano (Pausa):** Cuando intervienes para chatear con un cliente, el bot se pausa automáticamente para no interferir.
+-   **Reportes Diarios:** Recibes un resumen de cuántos mensajes se enviaron y cuántos leads se capturaron al final del día.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+-   Un número de teléfono dedicado para el Bot (recomendamos usar WhatsApp Business).
+-   La información básica de tu empresa: ubicación, precios, servicios, y respuestas a preguntas frecuentes.
+-   Un dispositivo móvil (smartphone) para escanear el código QR que conectará el Bot.
+
+5. PROCESO DE IMPLEMENTACIÓN (3 SEMANAS)
+-   **Semana 1: Configuración Inicial.** Nos proporcionas la información de tu empresa. Configuramos los menús y respuestas automáticas básicas.
+-   **Semana 2: Formularios y Flujos.** Diseñamos los formularios para capturar leads y configuramos las alertas para que recibas notificaciones en tu teléfono personal.
+-   **Semana 3: Pruebas y Lanzamiento.** Conectamos el Bot a tu número y realizamos pruebas para asegurar que todo funcione correctamente. ¡Y listo para usar!
+
+6. CÓMO FUNCIONA DÍA A DÍA
+1.  Un cliente envía un mensaje a tu número de WhatsApp.
+2.  El Bot responde instantáneamente con un saludo y un menú de opciones.
+3.  Si el cliente elige "Información", el Bot responde con los detalles.
+4.  Si el cliente quiere ser contactado, el Bot le pide sus datos (formulario).
+5.  Una vez que el cliente da sus datos, recibes un mensaje en tu teléfono personal avisándote que tienes un nuevo lead. El bot se pausa.
+6.  Tú puedes contactar al cliente cuando tengas tiempo.
+
+7. LIMITACIONES Y CONSIDERACIONES
+-   El Bot no puede mantener conversaciones complejas y abiertas como un humano; sigue flujos predefinidos.
+-   Es fundamental mantener el número de WhatsApp conectado a internet para que el Bot funcione.
+-   WhatsApp tiene políticas estrictas contra el "spam" (envío masivo de mensajes no solicitados). El bot incluye sistemas para prevenir bloqueos, pero debes usarlo responsablemente.
+
+8. AHORRO DE TIEMPO (ESTIMACIÓN)
+Al automatizar las respuestas a preguntas repetitivas (horarios, ubicación, precios) y capturar los datos de contacto iniciales, el Bot puede ahorrarte un promedio de **36 horas al mes**, permitiéndote enfocarte en cerrar ventas o atender casos complejos.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+-   *¿Puedo cambiar las respuestas del bot?* Sí, podemos actualizarlas según tus necesidades (incluido en el mantenimiento mensual).
+-   *¿Qué pasa si un cliente hace una pregunta que el bot no entiende?* El bot puede ofrecer contactar a un humano o volver al menú principal.
+-   *¿Me pueden bloquear la cuenta de WhatsApp?* Si envías mensajes masivos no solicitados a personas que no te conocen, sí. El bot está diseñado para minimizar este riesgo al interactuar con quienes te contactan primero.
+-   *¿Puedo usar mi número actual?* Sí, aunque muchos clientes prefieren un número nuevo dedicado exclusivamente al bot.
+-   *¿Cómo veo los datos de los leads?* Te llegarán directamente a tu WhatsApp personal. También podemos exportarlos a un archivo.
+
+10. SOPORTE Y CONTACTO
+Si tienes dudas o necesitas realizar cambios en el Bot, comunícate con nosotros a [Tu Correo/Teléfono de Soporte].
