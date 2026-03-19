@@ -1,0 +1,29 @@
+CONTRATO DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+
+1. OBJETO DEL CONTRATO
+El Desarrollador (ZyosDigital) se compromete a proveer, configurar y mantener un Bot de WhatsApp Empresarial para El Cliente.
+
+2. PRECIOS Y PAGOS
+- Tarifa de creación e implementación: $400 USD (Pago único).
+- Mantenimiento mensual: $50 USD.
+- El pago de mantenimiento debe realizarse los primeros 5 días de cada mes.
+
+3. DURACIÓN
+El presente contrato tiene una duración mínima obligatoria de 3 a 6 meses.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de que El Cliente decida dar por terminado el servicio antes del tiempo mínimo acordado, deberá abonar el costo de los meses restantes.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El Desarrollador no se hace responsable por caídas del servidor de WhatsApp, bloqueos de números por incumplimiento de las políticas de Meta, o interrupciones atribuibles a fallas de conexión.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente del bot es propiedad exclusiva del Desarrollador. El pago realizado otorga el derecho de uso del servicio.
+
+7. LICENCIA DE CÓDIGO FUENTE
+En caso de que El Cliente desee adquirir el código fuente, este tendrá un precio aparte a negociar.
+
+8. SOPORTE Y MANTENIMIENTO
+El mantenimiento incluye actualizaciones menores y resolución de errores del sistema. No incluye el desarrollo de nuevas características o flujos complejos no especificados originalmente.
+
+[... Resto de cláusulas y anexos legales ...]

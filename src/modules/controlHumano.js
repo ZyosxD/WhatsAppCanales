@@ -2,11 +2,11 @@ import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/control-humano.json';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
@@ -18,8 +18,8 @@ class ControlHumano {
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -31,7 +31,7 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      atomicWriteFileSync(this.dataFile, JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
       }, null, 2));
@@ -44,8 +44,7 @@ class ControlHumano {
       const pausa = this.contactosEnPausa[from];
       if (!pausa) return false;
 
-      const hasta = new Date(pausa.hasta);
-      if (new Date() > hasta) {
+      if (Date.now() > pausa.expiraEn) {
           delete this.contactosEnPausa[from];
           this.guardarDatos();
           return false;
@@ -54,20 +53,52 @@ class ControlHumano {
   }
 
   async pausarContacto(from, nombre, motivo, dias = null) {
-      const diasPausa = dias || this.config.diasPausaDefault;
-      const hasta = new Date();
-      hasta.setDate(hasta.getDate() + diasPausa);
+      const diasPausa = dias !== null ? dias : this.config.diasPausaDefault;
+      const expiraEn = Date.now() + (diasPausa * 24 * 60 * 60 * 1000);
 
       this.contactosEnPausa[from] = {
           id: from,
           nombre,
           motivo,
           fechaInicio: new Date().toISOString(),
-          hasta: hasta.toISOString(),
+          expiraEn,
           diasPausa
       };
       this.guardarDatos();
       log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+  }
+
+  async reactivarContacto(from) {
+      if (this.contactosEnPausa[from]) {
+          delete this.contactosEnPausa[from];
+          this.guardarDatos();
+          return true;
+      }
+      return false;
+  }
+
+  async extenderPausa(from, diasExtra) {
+      if (this.contactosEnPausa[from]) {
+          this.contactosEnPausa[from].expiraEn += (diasExtra * 24 * 60 * 60 * 1000);
+          this.contactosEnPausa[from].diasPausa += diasExtra;
+          this.guardarDatos();
+          return true;
+      }
+      return false;
+  }
+
+  listarContactosEnPausa() {
+      return Object.values(this.contactosEnPausa);
+  }
+
+  setDiasPausa(dias) {
+      this.config.diasPausaDefault = dias;
+      this.guardarDatos();
+  }
+
+  setNotificacionInstantanea(bool) {
+      this.config.notificarInstantaneo = bool;
+      this.guardarDatos();
   }
 
   async notificarNuevoLead(lead) {

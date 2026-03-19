@@ -1,5 +1,6 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
+import fs from 'fs';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
@@ -26,7 +27,7 @@ class Menu {
 
           new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
           { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
+          { name: '📝 Formularios / Leads', value: 'menu_leads' },
           { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
 
           new inquirer.Separator('─── INFORMACIÓN ───'),
@@ -55,9 +56,8 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
-      case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+      case 'menu_leads':
+          await this.menuLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -136,6 +136,45 @@ class Menu {
       await this.pausa();
   }
 
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Menú Leads:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '📤 Exportar leads a CSV', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          if (formulariosLeads.leads.length === 0) {
+              log.info('No hay leads para exportar.');
+              await this.pausa();
+              return;
+          }
+          try {
+              let csv = 'ID,Formulario,Fecha,Nombre,Telefono,Datos\n';
+              for (const lead of formulariosLeads.leads) {
+                  const datosStr = Object.entries(lead.datos).map(([k, v]) => `${k}:${v}`).join('; ');
+                  csv += `"${lead.id}","${lead.formulario}","${lead.fechaCaptura}","${lead.contacto.nombre}","${lead.contacto.numero}","${datosStr}"\n`;
+              }
+              const { atomicWriteFileSync } = await import('../utils/fileUtils.js');
+              atomicWriteFileSync('leads_export.csv', csv);
+              log.success('Leads exportados a leads_export.csv');
+          } catch (error) {
+              log.error('Error exportando leads', error);
+          }
+          await this.pausa();
+      }
+  }
+
   async menuControlHumano() {
       const resp = await inquirer.prompt([
           {
@@ -145,6 +184,9 @@ class Menu {
               choices: [
                   { name: '📋 Ver contactos en pausa', value: 'ver' },
                   { name: '▶️ Reactivar contacto', value: 'reactivar' },
+                  { name: '⏸️ Pausar contacto manualmente', value: 'pausar' },
+                  { name: `⏱️ Cambiar días de pausa (${controlHumano.config.diasPausaDefault})`, value: 'cambiar_dias' },
+                  { name: `🔔 Notificación instantánea (${controlHumano.config.notificarInstantaneo ? 'Activa' : 'Inactiva'})`, value: 'toggle_notif' },
                   { name: '🔙 Volver', value: 'volver' }
               ]
           }
@@ -170,9 +212,35 @@ class Menu {
               }
           ]);
 
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          await controlHumano.reactivarContacto(sel.id);
           log.success('Contacto reactivado.');
+          await this.pausa();
+      } else if (resp.opcion === 'cambiar_dias') {
+          const ans = await inquirer.prompt([{
+              type: 'number',
+              name: 'dias',
+              message: 'Nuevos días de pausa por defecto:'
+          }]);
+          if (ans.dias > 0) {
+              controlHumano.setDiasPausa(ans.dias);
+              log.success(`Días de pausa actualizados a ${ans.dias}.`);
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'toggle_notif') {
+          controlHumano.setNotificacionInstantanea(!controlHumano.config.notificarInstantaneo);
+          log.success(`Notificación instantánea ${controlHumano.config.notificarInstantaneo ? 'activada' : 'desactivada'}.`);
+          await this.pausa();
+      } else if (resp.opcion === 'pausar') {
+          const ans = await inquirer.prompt([
+              { type: 'input', name: 'numero', message: 'Número con código de país (ej. 52155...):' },
+              { type: 'input', name: 'motivo', message: 'Motivo de la pausa:' },
+              { type: 'number', name: 'dias', message: 'Días de pausa (0 para usar default):' }
+          ]);
+          if (ans.numero) {
+              const from = ans.numero.includes('@') ? ans.numero : `${ans.numero}@c.us`;
+              await controlHumano.pausarContacto(from, 'Manual', ans.motivo || 'Pausa manual', ans.dias || null);
+              log.success(`Contacto ${ans.numero} pausado.`);
+          }
           await this.pausa();
       }
   }
