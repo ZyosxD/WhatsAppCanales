@@ -18,10 +18,14 @@ if not exist node_modules (
     call npm install
 )
 
+:matrix
+set /a lines=0
+:matrix_loop
+echo %random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%%random%
+set /a lines+=1
+if %lines% lss 30 goto matrix_loop
+
 cls
-echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
 echo.
 echo  W H A T S A P P   B O T   E M P R E S A R I A L
 echo.

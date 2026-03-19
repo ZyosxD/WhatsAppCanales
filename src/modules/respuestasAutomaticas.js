@@ -1,6 +1,7 @@
 import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/respuestas.json';
 
@@ -50,7 +51,7 @@ class RespuestasAutomaticas {
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      atomicWriteFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }
@@ -69,12 +70,14 @@ class RespuestasAutomaticas {
         }
     }
 
-    // Check cooldown
-    const lastTime = this.cooldowns.get(from);
-    if (lastTime) {
-        const diff = Date.now() - lastTime;
-        if (diff < this.config.cooldownMinutos * 60 * 1000) {
-            return false;
+    // Check cooldown ONLY if it's not a numeric selection
+    if (!/^\d+$/.test(body)) {
+        const lastTime = this.cooldowns.get(from);
+        if (lastTime) {
+            const diff = Date.now() - lastTime;
+            if (diff < this.config.cooldownMinutos * 60 * 1000) {
+                return false;
+            }
         }
     }
 

@@ -4,7 +4,21 @@
 GREEN='\033[0;32m'
 CYAN='\033[0;36m'
 RED='\033[0;31m'
+YELLOW='\033[0;33m'
 NC='\033[0m'
+
+matrix_effect() {
+    echo -e "${GREEN}"
+    for i in {1..20}; do
+        head -c 100 /dev/urandom | tr -dc '0-1'
+        echo ""
+        sleep 0.05
+    done
+    echo -e "${NC}"
+}
+
+matrix_effect
+clear
 
 echo -e "${GREEN}"
 echo "  W H A T S A P P   B O T   E M P R E S A R I A L"

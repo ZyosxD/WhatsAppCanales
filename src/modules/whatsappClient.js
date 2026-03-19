@@ -1,23 +1,28 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+
+    if (process.env.PUPPETEER_SKIP_SANDBOX === 'true') {
+      puppeteerArgs.push('--no-sandbox');
+      puppeteerArgs.push('--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
@@ -113,12 +118,67 @@ class WhatsAppClient {
             return true;
         } catch (error) {
             log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
+          if (msg.hasMedia) {
+              try {
+                  const media = await msg.downloadMedia();
+                  if (media) {
+                      return await this.enviarMedia(id, media, msg.body);
+                  }
+              } catch(e) {
+                 log.error(`Error reenviando media de ${id}`, e);
+              }
+          }
+          if (msg.body) {
                 return await this.enviarMensaje(id, msg.body);
             }
             return false;
         }
     }
+
+  async enviarMedia(id, media, caption = '') {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await this.client.sendMessage(id, media, { caption });
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${id}`, error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          if (msg.hasMedia) {
+              return await msg.downloadMedia();
+          }
+          return null;
+      } catch (error) {
+          log.error(`Error descargando media`, error);
+          return null;
+      }
+  }
+
+  async obtenerInfoGrupo(id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          const chat = await this.client.getChatById(id);
+          if (!chat.isGroup) throw new Error('No es un grupo');
+
+          return {
+              id: chat.id._serialized,
+              nombre: chat.name,
+              descripcion: chat.description,
+              participantes: chat.participants?.length || 0,
+              creadoEn: chat.createdAt,
+              dueño: chat.owner,
+              soloAdmins: chat.announce || false,
+          };
+      } catch (error) {
+          log.error(`Error obteniendo info de grupo ${id}`, error);
+          return null;
+      }
+  }
 
   estaConectado() {
     return this.ready;
