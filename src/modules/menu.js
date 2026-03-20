@@ -7,6 +7,8 @@ import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
 import formulariosLeads from './formulariosLeads.js';
+import fs from 'fs';
+import mensajesProgramados from './mensajesProgramados.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
@@ -55,9 +57,11 @@ class Menu {
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+      case 'mensajes_prog':
+          await this.menuMensajesProgramados();
+          break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+          await this.menuLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -136,6 +140,84 @@ class Menu {
       await this.pausa();
   }
 
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Ver programaciones activas', value: 'ver' },
+                  { name: '❌ Eliminar programación', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(mensajesProgramados.programaciones);
+          await this.pausa();
+      } else if (resp.opcion === 'eliminar') {
+          if (mensajesProgramados.programaciones.length === 0) {
+              log.info('No hay mensajes programados.');
+              await this.pausa();
+              return;
+          }
+
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione el mensaje a eliminar:',
+                  choices: mensajesProgramados.programaciones.map(p => ({
+                      name: `${p.recurrente ? '[RECURRENTE]' : '[ÚNICO]'} ${p.mensaje.substring(0, 30)}...`,
+                      value: p.id
+                  }))
+              }
+          ]);
+
+          mensajesProgramados.eliminarProgramacion(sel.id);
+          log.success('Mensaje programado eliminado.');
+          await this.pausa();
+      }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Leads Capturados:',
+              choices: [
+                  { name: '📋 Ver leads', value: 'ver' },
+                  { name: '📤 Exportar leads a CSV', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          if (formulariosLeads.leads.length === 0) {
+              log.warn('No hay leads para exportar.');
+              await this.pausa();
+              return;
+          }
+
+          let csv = 'ID,Formulario,Fecha,Nombre,Telefono,Datos\n';
+          formulariosLeads.leads.forEach(lead => {
+              const datosJSON = JSON.stringify(lead.datos).replace(/"/g, '""');
+              csv += `${lead.id},${lead.formulario},${lead.fechaCaptura},${lead.contacto.nombre},${lead.contacto.numero},"${datosJSON}"\n`;
+          });
+
+          fs.writeFileSync('leads_export.csv', csv);
+          log.success('Leads exportados a leads_export.csv');
+          await this.pausa();
+      }
+  }
+
   async menuControlHumano() {
       const resp = await inquirer.prompt([
           {
@@ -145,6 +227,9 @@ class Menu {
               choices: [
                   { name: '📋 Ver contactos en pausa', value: 'ver' },
                   { name: '▶️ Reactivar contacto', value: 'reactivar' },
+                  { name: '⏸️ Pausar contacto manualmente', value: 'pausar' },
+                  { name: `⏱️ Cambiar días de pausa (${controlHumano.config.diasPausaDefault})`, value: 'cambiar_dias' },
+                  { name: `🔔 ${controlHumano.config.notificarInstantaneo ? 'Desactivar' : 'Activar'} notificación`, value: 'toggle_notificacion' },
                   { name: '🔙 Volver', value: 'volver' }
               ]
           }
@@ -170,9 +255,33 @@ class Menu {
               }
           ]);
 
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          controlHumano.reactivarContacto(sel.id);
           log.success('Contacto reactivado.');
+          await this.pausa();
+      } else if (resp.opcion === 'pausar') {
+          const ans = await inquirer.prompt([
+              { type: 'input', name: 'numero', message: 'Número de WhatsApp (con código de país, sin +):' },
+              { type: 'input', name: 'motivo', message: 'Motivo de pausa:' },
+              { type: 'number', name: 'dias', message: `Días de pausa (default ${controlHumano.config.diasPausaDefault}):`, default: controlHumano.config.diasPausaDefault }
+          ]);
+
+          if (ans.numero) {
+              const id = ans.numero.includes('@c.us') ? ans.numero : `${ans.numero}@c.us`;
+              await controlHumano.pausarContacto(id, 'Pausado Manual', ans.motivo || 'Manual', ans.dias);
+              log.success(`Contacto ${id} pausado.`);
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'cambiar_dias') {
+          const ans = await inquirer.prompt([{ type: 'number', name: 'dias', message: 'Nuevos días de pausa default:', default: 7 }]);
+          if (ans.dias > 0) {
+              controlHumano.setDiasPausa(ans.dias);
+              log.success(`Días de pausa actualizados a ${ans.dias}`);
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'toggle_notificacion') {
+          const newVal = !controlHumano.config.notificarInstantaneo;
+          controlHumano.setNotificacionInstantanea(newVal);
+          log.success(`Notificaciones instantáneas ${newVal ? 'ACTIVADAS' : 'DESACTIVADAS'}`);
           await this.pausa();
       }
   }

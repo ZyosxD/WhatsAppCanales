@@ -1,0 +1,17 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA CLIENTES
+
+1. ¿Qué es el Bot?
+El Bot es un asistente virtual 24/7 que automatiza respuestas, reenvía mensajes y captura clientes potenciales en WhatsApp.
+
+2. Funciones Principales:
+- Menú Interactivo de consultas.
+- Formularios conversacionales.
+- Notificaciones de Leads directas al administrador.
+- Reporte Diario de actividad.
+
+3. Limitaciones:
+- El número de WhatsApp no debe ser modificado ni desvinculado durante el servicio.
+- El sistema protege tu número, pero envíos masivos excesivos pueden ocasionar bloqueos por parte de Meta.
+
+4. Soporte:
+Contacta al desarrollador (www.ZyosDigital.com) para dudas.

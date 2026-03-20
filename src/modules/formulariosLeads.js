@@ -2,6 +2,7 @@ import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import controlHumano from './controlHumano.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/leads.json';
 
@@ -43,7 +44,7 @@ class FormulariosLeads {
 
   guardarDatos() {
       try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          atomicWriteFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
       } catch (e) { log.error('Error guardando leads', e); }
   }
 
@@ -76,8 +77,11 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input
       let respuesta = mensajeBody.trim();
+      if (respuesta.length > 500) {
+          respuesta = respuesta.substring(0, 500);
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -85,7 +89,25 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return `Por favor, selecciona una opción válida (1-${campoActual.opciones.length}):\n${campoActual.pregunta}`;
               }
+          } else if (!campoActual.opciones.includes(respuesta)) {
+              return `Por favor, selecciona una opción válida (1-${campoActual.opciones.length}):\n${campoActual.pregunta}`;
+          }
+      } else if (campoActual.validacion === 'nombre') {
+          if (respuesta.length < 3) {
+              return `El nombre debe tener al menos 3 caracteres. Por favor, ingresa tu nombre de nuevo:`;
+          }
+      } else if (campoActual.validacion === 'telefono') {
+          const phoneRegex = /^[0-9+\s-]{7,15}$/;
+          if (!phoneRegex.test(respuesta)) {
+              return `Por favor, ingresa un número de teléfono válido:`;
+          }
+      } else if (campoActual.validacion === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(respuesta)) {
+              return `Por favor, ingresa un correo electrónico válido:`;
           }
       }
 

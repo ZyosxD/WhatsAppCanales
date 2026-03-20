@@ -1,23 +1,27 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+
+    if (process.env.PUPPETEER_SKIP_SANDBOX === 'true') {
+      puppeteerArgs.push('--no-sandbox', '--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
@@ -62,6 +66,13 @@ class WhatsAppClient {
   async obtenerCanales() {
     const chats = await this.cargarChats();
     return chats.filter(chat => chat.isGroup && chat.id._serialized.includes('@newsletter'));
+  }
+
+  async obtenerInfoGrupo(id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      const chat = await this.client.getChatById(id);
+      if (!chat.isGroup) throw new Error('El chat no es un grupo');
+      return chat;
   }
 
   async obtenerGrupos() {
@@ -117,6 +128,27 @@ class WhatsAppClient {
                 return await this.enviarMensaje(id, msg.body);
             }
             return false;
+        }
+    }
+
+    async enviarMedia(id, media, caption = '') {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+        await this.client.sendMessage(id, media, { caption });
+        return true;
+      } catch (error) {
+        log.error(`Error enviando media a ${id}`, error);
+        return false;
+      }
+    }
+
+    async descargarMedia(msg) {
+        if (!msg.hasMedia) return null;
+        try {
+            return await msg.downloadMedia();
+        } catch (error) {
+            log.error('Error descargando media', error);
+            return null;
         }
     }
 
