@@ -1,0 +1,14 @@
+CONTRATO DE SERVICIO PARA BOT DE WHATSAPP
+
+Este contrato establece los términos para el desarrollo y mantenimiento del Bot de WhatsApp.
+
+1. Servicio: Creación y configuración de Bot.
+2. Precio: $400 USD inicial + $50 USD/mes de mantenimiento.
+3. Duración: 3 a 6 meses de compromiso mínimo.
+4. Terminación: En caso de terminación anticipada, el cliente deberá pagar los meses restantes.
+5. Limitación de Responsabilidad: El desarrollador no se hace responsable por caídas del servidor de WhatsApp o bloqueos de números.
+6. Propiedad Intelectual: El código fuente es propiedad exclusiva del desarrollador.
+7. Licencia: La licencia para uso de código se negocia por separado.
+
+Firmas:
+[Firma del Cliente]  [Firma del Desarrollador]
