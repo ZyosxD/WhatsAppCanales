@@ -1,0 +1,39 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+
+1. OBJETO DEL CONTRATO
+El Desarrollador (Zyos Matt) se compromete a proveer el servicio de Bot de WhatsApp Empresarial al Cliente.
+
+2. PRECIOS
+- Tarifa de creación y configuración inicial: $400 USD
+- Mantenimiento y soporte mensual: $50 USD/mes
+
+3. DURACIÓN
+El presente contrato tiene una duración mínima de 3 a 6 meses desde su firma.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de terminación anticipada por parte del Cliente antes del periodo mínimo, el Cliente deberá pagar los meses restantes del contrato.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El Desarrollador no se hace responsable por pérdidas de datos, caídas del servidor o bloqueos de la cuenta de WhatsApp por parte de Meta.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente y la arquitectura del Bot son propiedad exclusiva del Desarrollador (Zyos Matt). El Cliente recibe únicamente el derecho de uso como servicio.
+
+7. LICENCIA DE CÓDIGO
+Si el Cliente desea adquirir el código fuente o una licencia perpetua, el precio será acordado aparte y no está incluido en este contrato.
+
+8. FUNCIONALIDADES
+El Bot incluye: Distribución de contenido, Respuestas automáticas, Captura de leads, Alertas y Control Humano.
+
+9. MANTENIMIENTO
+La cuota de mantenimiento mensual incluye actualizaciones menores y correcciones de errores, así como el hosting del servicio.
+
+10. CONFIDENCIALIDAD
+Ambas partes se comprometen a mantener la confidencialidad de los datos de los leads y la información intercambiada.
+
+11. SOPORTE TÉCNICO
+El soporte técnico estará disponible durante días hábiles. Tiempos de respuesta no superarán las 48 horas.
+
+12. FIRMAS Y ANEXO TÉCNICO
+(Espacio para firmas del Desarrollador y el Cliente)
+Anexo Técnico: El sistema se implementa en Node.js, requiere cuenta vinculada de WhatsApp y corre en servidor remoto provisto.

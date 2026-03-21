@@ -1,0 +1,48 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL v1.4.3
+
+1. ¿QUÉ ES EL BOT?
+Es un asistente virtual automatizado que trabaja 24/7 en su WhatsApp Empresarial.
+
+2. ¿QUÉ PUEDE HACER?
+Tiene 4 funciones principales: Reenvío de canales, Respuestas automáticas con menú, Captura de clientes potenciales (Leads), y Control Humano (pausa inteligente para intervención humana).
+
+3. FUNCIONALIDADES DETALLADAS
+- Distribución de contenido en grupos.
+- Menú con opciones numeradas para clientes.
+- Formularios interactivos (nombre, teléfono, interés).
+- Notificación inmediata al teléfono del administrador ante palabras clave u obtención de un lead.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Una cuenta de WhatsApp Business y su dispositivo móvil activo.
+- Detalles y preguntas clave de su negocio para configurar el menú y formularios.
+
+5. PROCESO DE IMPLEMENTACIÓN
+Se estima un tiempo de 3 semanas:
+- Semana 1: Configuración de información y flujos.
+- Semana 2: Desarrollo y personalización de las respuestas automáticas.
+- Semana 3: Pruebas, capacitación del administrador y lanzamiento.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+El bot responde consultas comunes automáticamente, recopila información de contacto y emite una alerta directa cuando se requiere intervención humana en temas urgentes o oportunidades de venta.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- Existen límites de envío para evitar bloqueos por parte de WhatsApp.
+- El bot pausará automáticamente la interacción por 7 días (u otro plazo configurado) al capturar un lead para evitar respuestas robóticas a un cliente atendido.
+
+8. AHORRO DE TIEMPO
+El bot atiende preguntas repetitivas y captura datos sin demoras, ahorrando en promedio unas 36 horas al mes en labores de atención primaria.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+1. ¿El bot puede enviar archivos y fotos? Sí.
+2. ¿Se bloquea mi cuenta? Usamos sistemas anti-ban para prevenirlo.
+3. ¿Puede hablar en grupos? Sí.
+4. ¿Puedo intervenir en cualquier momento? Sí, mediante Control Humano.
+5. ¿Dónde se guardan mis leads? En un registro exportable.
+6. ¿Qué pasa si el cliente dice "urgente"? Se pausa y notifica.
+7. ¿Puedo cambiar el menú después? Sí.
+8. ¿Es seguro? Sus datos quedan almacenados localmente de forma segura.
+9. ¿Hay reporte? Sí, hay un reporte diario a la hora que indique.
+10. ¿Requiere de mi teléfono encendido? Depende de la sesión de WhatsApp, pero recomendamos conexión estable.
+
+10. SOPORTE Y CONTACTO
+Para cualquier duda técnica o ayuda, comuníquese con Zyos Matt al equipo de soporte.
