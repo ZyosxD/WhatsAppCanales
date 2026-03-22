@@ -11,6 +11,10 @@ const ENV = {
     numero: process.env.ADMIN_NUMERO,
     nombre: process.env.ADMIN_NOMBRE || 'Admin',
   },
+  silencio: {
+    inicio: process.env.SILENCIO_INICIO,
+    fin: process.env.SILENCIO_FIN,
+  },
   bot: {
     nodeEnv: process.env.NODE_ENV || 'development',
     prefijo: process.env.PREFIJO_COMANDO || '!',
@@ -30,14 +34,14 @@ const ZONAS_HORARIAS = [
   'Europe/Madrid',
 ];
 
-function validarConfiguracion() {
+function validarConfiguracion(config = ENV) {
   const errores = [];
 
-  if (!ENV.horarios.timezone) {
+  if (!config.horarios.timezone) {
     errores.push('❌ TIMEZONE no configurada');
   }
 
-  if (!ENV.admin.numero) {
+  if (!config.admin.numero) {
     errores.push('⚠️ ADMIN_NUMERO no configurado');
   }
 

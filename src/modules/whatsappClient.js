@@ -5,19 +5,24 @@ import log from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+
+    if (process.env.PUPPETEER_SKIP_SANDBOX === 'true') {
+      puppeteerArgs.push('--no-sandbox');
+      puppeteerArgs.push('--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
