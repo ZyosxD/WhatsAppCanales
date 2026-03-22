@@ -2,6 +2,7 @@ import fs from 'fs';
 import whatsappClient from './whatsappClient.js';
 import controlHumano from './controlHumano.js';
 import log from '../utils/logger.js';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 
 const DATA_FILE = 'data/leads.json';
 
@@ -43,7 +44,7 @@ class FormulariosLeads {
 
   guardarDatos() {
       try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          atomicWriteFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
       } catch (e) { log.error('Error guardando leads', e); }
   }
 
@@ -76,15 +77,33 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > 500) {
+          return "Por favor, mantén tu respuesta por debajo de los 500 caracteres.";
+      }
+
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              }
+          }
+      } else if (campoActual.validacion) {
+          if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+              return "El nombre debe tener al menos 3 caracteres. Por favor, intenta de nuevo.";
+          }
+          if (campoActual.validacion === 'telefono') {
+              const phoneRegex = /^\+?[\d\s-]{7,15}$/;
+              if (!phoneRegex.test(respuesta)) {
+                  return "Por favor, ingresa un número de teléfono válido.";
+              }
+          }
+          if (campoActual.validacion === 'email') {
+              const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+              if (!emailRegex.test(respuesta)) {
+                  return "Por favor, ingresa un correo electrónico válido.";
               }
           }
       }

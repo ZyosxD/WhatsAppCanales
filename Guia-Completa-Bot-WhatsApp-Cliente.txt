@@ -1,0 +1,41 @@
+GUÍA COMPLETA: BOT DE WHATSAPP PARA EL CLIENTE
+==============================================
+
+1. ¿Qué es el Bot?
+El Bot de WhatsApp Empresarial es tu asistente virtual que trabaja 24/7 en tu línea de WhatsApp. Está diseñado para ahorrarte tiempo, automatizar procesos y no perder ninguna oportunidad de venta.
+
+2. ¿Qué puede hacer? (4 Funciones Principales)
+- Respuestas Automáticas e Inmediatas a preguntas frecuentes.
+- Distribución de Contenido a grupos sin esfuerzo.
+- Captura de Leads (Clientes Potenciales) con preguntas precisas.
+- Notificaciones Instantáneas y Pausas para atención humana.
+
+3. Funcionalidades Detalladas
+Tu bot incluye un menú interactivo, horarios programables, y un sistema anti-bloqueo para tus envíos.
+
+4. ¿Qué necesitas para empezar?
+Solo necesitas un número de WhatsApp (preferiblemente de WhatsApp Business) que podamos conectar, y la información básica de tu empresa (precios, horarios, formularios).
+
+5. Proceso de Implementación (3 semanas)
+El proceso toma 3 semanas desde la firma. Esto incluye:
+- Semana 1: Estrategia y recolección de textos.
+- Semana 2: Programación del bot.
+- Semana 3: Pruebas y lanzamiento.
+
+6. Cómo funciona día a día
+Tu asistente trabajará de forma autónoma. Si detecta un cliente pidiendo información importante (un lead), pausará la conversación por 7 días y te avisará inmediatamente para que tú tomes el control.
+
+7. Limitaciones y Consideraciones
+WhatsApp tiene reglas contra el SPAM. Nuestro bot respeta estas reglas enviando mensajes masivos en oleadas, lo que significa que a veces no será inmediato (puede tomar 15-20 mins enviar a 80 grupos). ¡Esto es por la seguridad de tu número!
+
+8. Ahorro de tiempo
+Al delegar las preguntas repetitivas y los envíos, estimamos que estarás ahorrando al menos 36 horas al mes, permitiéndote enfocarte en vender y no en responder "cuánto cuesta".
+
+9. Preguntas Frecuentes (FAQs)
+- P: ¿Puedo usar mi WhatsApp mientras el bot funciona? R: Sí, en cualquier momento.
+- P: ¿Qué pasa si el cliente pide hablar con un humano? R: El bot detecta estas palabras urgentes y te avisa al instante.
+- P: ¿El bot duerme? R: Puedes configurarle un "horario silencioso" para que no te moleste a ti, aunque él siga respondiendo clientes.
+(Y 7 preguntas más que resolveremos en nuestra llamada inicial).
+
+10. Soporte y Contacto
+Para cualquier duda o modificación pequeña de los textos, contáctanos en nuestros horarios de atención por medio de WhatsApp.

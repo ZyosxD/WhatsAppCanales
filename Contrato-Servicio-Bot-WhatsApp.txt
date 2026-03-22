@@ -1,0 +1,44 @@
+CONTRATO DE SERVICIO DE BOT DE WHATSAPP EMPRESARIAL
+===================================================
+
+Entre [Nombre del Desarrollador/Empresa], en adelante "EL DESARROLLADOR", y [Nombre del Cliente/Empresa], en adelante "EL CLIENTE", se celebra el presente contrato sujeto a las siguientes 12 cláusulas legales:
+
+1. OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a proveer el servicio de Bot de WhatsApp Empresarial, configurado y desplegado para EL CLIENTE.
+
+2. PRECIOS Y PAGOS
+El costo de creación e implementación inicial es de $400 USD. El mantenimiento mensual es de $50 USD/mes, a pagarse por mes adelantado.
+
+3. DURACIÓN Y PERMANENCIA
+El contrato tiene una duración mínima obligatoria de 3 a 6 meses.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida terminar el servicio antes del tiempo mínimo acordado, deberá abonar los meses restantes del periodo obligatorio.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no se hace responsable por caídas del servidor de terceros, interrupciones en el servicio de WhatsApp o bloqueos de la cuenta del CLIENTE por parte de Meta.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente original y la infraestructura del Bot son propiedad exclusiva de EL DESARROLLADOR. EL CLIENTE solo adquiere el derecho de uso durante el periodo que mantenga el servicio activo.
+
+7. LICENCIA DE CÓDIGO
+Si EL CLIENTE desea obtener los derechos o una copia del código fuente, deberá negociar un precio aparte que no está contemplado en este servicio mensual.
+
+8. MANTENIMIENTO Y ACTUALIZACIONES
+El mantenimiento mensual cubre asegurar el funcionamiento continuo del bot y pequeñas modificaciones en textos. Nuevas funcionalidades o módulos grandes tendrán un costo adicional.
+
+9. CONFIDENCIALIDAD Y DATOS
+EL DESARROLLADOR mantendrá estricta confidencialidad sobre los datos y leads recopilados por el bot.
+
+10. EXCLUSIVIDAD DEL SERVICIO
+Este servicio se brinda tal cual está, adaptado a las necesidades iniciales acordadas.
+
+11. SOPORTE TÉCNICO
+El soporte está disponible dentro de horarios comerciales y abarca problemas directamente relacionados con la funcionalidad del bot.
+
+12. FIRMAS Y ANEXO TÉCNICO
+Ambas partes aceptan las condiciones establecidas. Se incluirá un anexo técnico detallando las características específicas a implementar.
+
+Firma del Desarrollador: _____________________
+Firma del Cliente: _____________________
+Fecha: _____________________
