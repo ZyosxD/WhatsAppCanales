@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
 
@@ -50,7 +51,7 @@ class RespuestasAutomaticas {
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      atomicWriteFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }

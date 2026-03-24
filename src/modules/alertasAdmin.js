@@ -1,4 +1,5 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -19,6 +20,31 @@ class AlertasAdmin {
   // Need to inject controlHumano dependency or use it
   setControlHumano(ch) {
       this.controlHumano = ch;
+  }
+
+  enHorarioSilencioso() {
+    if (ENV.horarios.silencioInicio === null || ENV.horarios.silencioFin === null) {
+      return false;
+    }
+
+    const formatter = new Intl.DateTimeFormat('en-US', {
+      hour: 'numeric',
+      hour12: false,
+      timeZone: ENV.horarios.timezone
+    });
+
+    let currentHourStr = formatter.format(new Date());
+    let currentHour = parseInt(currentHourStr, 10);
+    if (currentHour === 24) currentHour = 0;
+
+    const inicio = ENV.horarios.silencioInicio;
+    const fin = ENV.horarios.silencioFin;
+
+    if (inicio < fin) {
+      return currentHour >= inicio && currentHour < fin;
+    } else {
+      return currentHour >= inicio || currentHour < fin;
+    }
   }
 
   async procesarMensaje(mensaje, contacto) {
@@ -48,7 +74,12 @@ class AlertasAdmin {
       if (tipo) {
           log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
 
-          return { tipo, palabras: palabrasEncontradas };
+          if (this.enHorarioSilencioso() && tipo !== 'urgente') {
+             log.info(`En horario silencioso, omitiendo notificación para alerta: ${tipo}`);
+             return { tipo, palabras: palabrasEncontradas, suprimirNotificacion: true };
+          }
+
+          return { tipo, palabras: palabrasEncontradas, suprimirNotificacion: false };
       }
 
       return null;

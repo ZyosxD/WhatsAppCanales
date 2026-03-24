@@ -1,0 +1,45 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA EL CLIENTE
+=================================================
+
+1. ¿Qué es el Bot?
+El Bot es un sistema automático diseñado para atender a sus clientes 24/7 a través de WhatsApp.
+
+2. ¿Qué puede hacer? (4 funciones principales)
+- Distribución de contenido (Reenvío automático).
+- Respuestas automáticas a preguntas frecuentes.
+- Captura de Leads (Formularios conversacionales).
+- Notificaciones instantáneas al equipo de ventas.
+
+3. Funcionalidades detalladas
+El Bot incluye:
+- Menú interactivo.
+- Detección de palabras clave (urgentes, importantes, oportunidades).
+- Control Humano (pausa temporal del Bot).
+- Reportes diarios de estadísticas.
+
+4. ¿Qué necesitas para empezar?
+- Un número de teléfono de WhatsApp (preferiblemente Business) exclusivo para el Bot.
+- Responder a un cuestionario para configurar flujos y respuestas.
+
+5. Proceso de implementación (3 semanas)
+- Semana 1: Recopilación de información.
+- Semana 2: Configuración y pruebas.
+- Semana 3: Lanzamiento y ajustes finales.
+
+6. Cómo funciona día a día
+El Bot atiende las consultas iniciales. Cuando un cliente muestra interés genuino (Lead) o tiene una urgencia, el Bot te notifica y se pausa automáticamente durante 7 días para que tú (el humano) tomes el control.
+
+7. Limitaciones y consideraciones
+- El Bot no entiende audios ni imágenes.
+- Si WhatsApp (Meta) cambia sus políticas o hay caídas mundiales, el servicio puede verse afectado.
+
+8. Ahorro de tiempo
+Estimamos un ahorro de hasta 36 horas al mes en atención a preguntas repetitivas.
+
+9. Preguntas frecuentes (10 FAQs)
+- ¿El Bot puede enviar audios? (No).
+- ¿Qué pasa si el cliente quiere hablar con un humano? (El Bot te notifica).
+- ¿Puedo cambiar el menú después del lanzamiento? (Sí, los cambios menores están incluidos).
+
+10. Soporte y contacto
+Para cualquier duda o ajuste, contáctanos a [EMAIL DE SOPORTE] o al número [NÚMERO DE SOPORTE].

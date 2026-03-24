@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
@@ -31,7 +32,7 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      atomicWriteFileSync(DATA_FILE, JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
       }, null, 2));

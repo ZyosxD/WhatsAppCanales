@@ -1,0 +1,58 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+==================================================
+
+Entre las partes:
+[NOMBRE DEL DESARROLLADOR/EMPRESA], en adelante "EL DESARROLLADOR".
+[NOMBRE DEL CLIENTE/EMPRESA], en adelante "EL CLIENTE".
+
+CLÁUSULAS:
+
+1. OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a proveer, configurar y mantener un Bot de WhatsApp Empresarial para EL CLIENTE.
+
+2. PRECIO Y FORMA DE PAGO
+- Creación y configuración inicial: $400 USD (Pago único).
+- Mantenimiento mensual: $50 USD/mes.
+
+3. DURACIÓN
+El presente contrato tiene una duración mínima de [3-6] meses.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de terminación anticipada por parte de EL CLIENTE, este deberá abonar los meses restantes del periodo mínimo establecido.
+
+5. SERVICIOS INCLUIDOS EN EL MANTENIMIENTO
+- Hosting del Bot.
+- Soporte técnico (Lunes a Viernes).
+- Actualizaciones menores de flujos o textos.
+- Resolución de errores del sistema.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no se hace responsable por caídas de los servidores de WhatsApp (Meta) ni bloqueos de cuentas derivados del mal uso por parte de EL CLIENTE. Las caídas de servidor de hosting serán atendidas en un plazo máximo de 24 horas laborables.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente del Bot es propiedad exclusiva de EL DESARROLLADOR. EL CLIENTE adquiere únicamente el derecho de uso (licencia) como servicio.
+
+8. LICENCIA DE CÓDIGO
+Si EL CLIENTE desea adquirir el código fuente, deberá pagar un monto adicional de [PRECIO APARTE] USD.
+
+9. CONFIDENCIALIDAD
+Ambas partes se comprometen a mantener en secreto la información técnica, comercial y de clientes obtenida durante la vigencia de este contrato.
+
+10. MODIFICACIONES
+Cualquier modificación a los flujos principales (nuevas funcionalidades, integraciones con APIs externas) será cotizada por separado.
+
+11. OBLIGACIONES DEL CLIENTE
+EL CLIENTE debe proveer un número de teléfono exclusivo para el Bot y mantenerlo activo.
+
+12. JURISDICCIÓN
+Para cualquier controversia, las partes se someten a la jurisdicción de los tribunales de [CIUDAD/PAÍS].
+
+FIRMAS:
+
+
+___________________________          ___________________________
+EL DESARROLLADOR                     EL CLIENTE
+Fecha:                               Fecha:
+
+ANEXO TÉCNICO:
+- Funciones principales: Reenvío, Respuestas Automáticas, Captura de Leads, Control Humano.
