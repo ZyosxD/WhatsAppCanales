@@ -6,6 +6,17 @@ CYAN='\033[0;36m'
 RED='\033[0;31m'
 NC='\033[0m'
 
+matrix_effect() {
+    echo -e "${GREEN}"
+    for i in {1..20}; do
+        head -c 100 /dev/urandom | tr -dc '01' | awk '{print $1}'
+        sleep 0.05
+    done
+    echo -e "${NC}"
+}
+
+matrix_effect
+
 echo -e "${GREEN}"
 echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
 echo "           v1.4.3"

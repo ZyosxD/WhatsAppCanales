@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 import whatsappClient from './whatsappClient.js';
 import controlHumano from './controlHumano.js';
 import log from '../utils/logger.js';
@@ -43,7 +44,7 @@ class FormulariosLeads {
 
   guardarDatos() {
       try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          atomicWriteFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
       } catch (e) { log.error('Error guardando leads', e); }
   }
 

@@ -1,4 +1,5 @@
 import fs from 'fs';
+import { atomicWriteFileSync } from '../utils/fileUtils.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/estadisticas.json';
@@ -10,6 +11,9 @@ class Estadisticas {
       mensajesEnviados: 0,
       errores: 0,
       reenviosExitosos: 0,
+      alertasUrgentes: 0,
+      alertasOportunidad: 0,
+      alertasImportantes: 0,
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
@@ -30,7 +34,7 @@ class Estadisticas {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      atomicWriteFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
     } catch (error) {
       log.error('Error guardando estadísticas', error);
     }
@@ -50,6 +54,21 @@ class Estadisticas {
   registrarError() {
     this.datos.errores++;
     this.guardarDatos();
+  }
+
+  registrarAlertaUrgente() {
+      this.datos.alertasUrgentes = (this.datos.alertasUrgentes || 0) + 1;
+      this.guardarDatos();
+  }
+
+  registrarAlertaOportunidad() {
+      this.datos.alertasOportunidad = (this.datos.alertasOportunidad || 0) + 1;
+      this.guardarDatos();
+  }
+
+  registrarAlertaImportante() {
+      this.datos.alertasImportantes = (this.datos.alertasImportantes || 0) + 1;
+      this.guardarDatos();
   }
 
   registrarReenvio(exito) {

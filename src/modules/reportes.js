@@ -28,7 +28,8 @@ class Reportes {
       reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
       reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
       reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n`;
+      reporte += `🚨 Alertas urgentes: ${stats.alertasUrgentes || 0}\n\n`;
 
       reporte += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {
@@ -37,7 +38,14 @@ class Reportes {
           reporte += `  ${hora}:00 ${bar} ${count}\n`;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      const sessionStart = new Date(stats.sesionInicio);
+      const uptimeMs = Date.now() - sessionStart.getTime();
+      const uptimeDays = Math.floor(uptimeMs / (1000 * 60 * 60 * 24));
+      const uptimeHours = Math.floor((uptimeMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+      reporte += `\n✅ Estado: Activo\n`;
+      reporte += `⏳ Uptime: ${uptimeDays}d ${uptimeHours}h\n`;
+      reporte += `🤖 WhatsApp Bot v1.4.3`;
 
       if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
