@@ -14,13 +14,15 @@ class FormulariosLeads {
           campos: [
             { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
             { id: 'situacion', pregunta: '¿Tu situación migratoria?\n1. Indocumentado\n2. Visa\n3. Otro', tipo: 'opcion', opciones: ['Indocumentado', 'Visa de turista', 'Otro'], requerido: true },
+            { id: 'telefono', pregunta: '¿Cuál es tu número de *teléfono*?', tipo: 'texto', validacion: 'telefono', requerido: true },
           ],
         },
         {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
+                 { id: 'email', pregunta: '¿Cuál es tu *correo electrónico*?', tipo: 'texto', validacion: 'email' },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
             ]
         }
@@ -76,16 +78,38 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > 500) {
+          return '⚠️ La respuesta es demasiado larga. El máximo es de 500 caracteres. Por favor, intenta de nuevo.';
+      }
+
+      if (campoActual.validacion === 'nombre') {
+          if (respuesta.length < 3) {
+              return '⚠️ El nombre debe tener al menos 3 caracteres. Intenta de nuevo:';
+          }
+      } else if (campoActual.validacion === 'telefono') {
+          const phoneRegex = /^\+?[\d\s-]{8,20}$/;
+          if (!phoneRegex.test(respuesta)) {
+              return '⚠️ Por favor, ingresa un número de teléfono válido (solo números, espacios y guiones). Intenta de nuevo:';
+          }
+      } else if (campoActual.validacion === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(respuesta)) {
+              return '⚠️ Por favor, ingresa un correo electrónico válido. Intenta de nuevo:';
+          }
+      }
+
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return '⚠️ Opción inválida. Por favor, selecciona un número de la lista:';
               }
+          } else if (!campoActual.opciones.includes(respuesta)) {
+             return '⚠️ Opción inválida. Por favor, selecciona una opción de la lista:';
           }
       }
 

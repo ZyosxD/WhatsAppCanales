@@ -1,0 +1,16 @@
+Contrato de Servicio - Bot de WhatsApp
+====================================
+
+[Contenido del contrato según documentación...]
+1. Objeto del contrato: Prestación de servicios de automatización de WhatsApp.
+2. Precios: $400 USD por creación y $50 USD mensuales por mantenimiento.
+3. Duración: Mínimo 3 a 6 meses.
+4. Terminación anticipada: Pago de los meses restantes.
+5. Limitación de responsabilidad: El proveedor no es responsable por caídas de servidor o bloqueos de WhatsApp.
+6. Propiedad intelectual: El código fuente es propiedad del desarrollador.
+7. Licencia de código: Puede adquirirse por un costo adicional.
+8. [Otras cláusulas]
+
+Firmas:
+___________________        ___________________
+Desarrollador              Cliente

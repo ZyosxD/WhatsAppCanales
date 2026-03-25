@@ -3,10 +3,9 @@ import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
-const DATA_FILE = 'data/control-humano.json';
-
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
@@ -18,8 +17,8 @@ class ControlHumano {
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -31,12 +30,15 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      const data = JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
+      }, null, 2);
+      fs.promises.writeFile(this.dataFile, data).catch(error => {
+          log.error('Error asíncrono guardando control humano', error);
+      });
     } catch (error) {
-      log.error('Error guardando control humano', error);
+      log.error('Error síncrono guardando control humano', error);
     }
   }
 
@@ -53,25 +55,26 @@ class ControlHumano {
       return true;
   }
 
-  async pausarContacto(from, nombre, motivo, dias = null) {
+  async pausarContacto(oderId, nombre, tel, motivo, dias = null) {
       const diasPausa = dias || this.config.diasPausaDefault;
       const hasta = new Date();
       hasta.setDate(hasta.getDate() + diasPausa);
 
-      this.contactosEnPausa[from] = {
-          id: from,
+      this.contactosEnPausa[oderId] = {
+          oderId,
           nombre,
+          telefono: tel,
           motivo,
           fechaInicio: new Date().toISOString(),
           hasta: hasta.toISOString(),
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${nombre} (${oderId}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
-      await this.pausarContacto(lead.contacto.whatsappId, lead.contacto.nombre, `Lead: ${lead.formulario}`);
+      await this.pausarContacto(lead.contacto.whatsappId, lead.contacto.nombre, lead.contacto.numero, `Lead: ${lead.formulario}`);
 
       if (this.config.notificarInstantaneo && ENV.admin.numero) {
           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
@@ -87,7 +90,7 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', mensaje.from.replace('@c.us', ''), 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
