@@ -1,0 +1,20 @@
+Guía Completa del Bot de WhatsApp para Clientes
+===============================================
+
+1. ¿Qué es el Bot?
+El Bot de WhatsApp es un sistema automatizado para su empresa...
+
+2. Funciones Principales
+- Reenvío de canales.
+- Respuestas automáticas (24/7).
+- Captura de Leads (Formularios).
+- Alertas al Administrador.
+
+3. Limitaciones
+El sistema no puede realizar llamadas ni enviar mensajes de voz.
+
+4. Ahorro de tiempo
+Estimado: 36 horas al mes.
+
+5. Soporte
+Contacte a ZyosDigital.com para más información.

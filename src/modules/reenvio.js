@@ -76,7 +76,7 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    log.info(`Mensaje: ${mensaje.body ? '[Texto]' : '[Media]'}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
