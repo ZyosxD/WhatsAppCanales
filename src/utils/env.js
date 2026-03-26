@@ -30,14 +30,14 @@ const ZONAS_HORARIAS = [
   'Europe/Madrid',
 ];
 
-function validarConfiguracion() {
+function validarConfiguracion(config = ENV) {
   const errores = [];
 
-  if (!ENV.horarios.timezone) {
+  if (!config.horarios.timezone) {
     errores.push('❌ TIMEZONE no configurada');
   }
 
-  if (!ENV.admin.numero) {
+  if (!config.admin.numero) {
     errores.push('⚠️ ADMIN_NUMERO no configurado');
   }
 
