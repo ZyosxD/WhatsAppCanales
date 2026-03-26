@@ -1,5 +1,6 @@
 import chalk from 'chalk';
 import winston from 'winston';
+import Table from 'cli-table3';
 
 const logger = winston.createLogger({
   level: 'info',
@@ -60,7 +61,37 @@ const log = {
     logger.info(`REENVIO: ${origen} -> ${destino} [${ok ? 'OK' : 'FAIL'}]`);
   },
   estado: (obj) => {
-      console.table(obj);
+    if (typeof obj !== 'object' || obj === null) {
+      console.log(obj);
+      return;
+    }
+
+    // Si es un array de objetos
+    if (Array.isArray(obj) && obj.length > 0 && typeof obj[0] === 'object') {
+      const keys = Object.keys(obj[0]);
+      const table = new Table({ head: keys.map(k => chalk.cyan(k)) });
+
+      obj.forEach(item => {
+        table.push(keys.map(k => {
+          let val = item[k];
+          if (typeof val === 'object') val = JSON.stringify(val);
+          return val !== undefined && val !== null ? String(val) : '';
+        }));
+      });
+      console.log(table.toString());
+    }
+    // Si es un objeto normal (diccionario)
+    else {
+      const table = new Table({ head: [chalk.cyan('Propiedad'), chalk.cyan('Valor')] });
+      Object.entries(obj).forEach(([key, value]) => {
+        let val = value;
+        if (typeof val === 'object' && val !== null) {
+           val = JSON.stringify(val);
+        }
+        table.push([key, val !== undefined && val !== null ? String(val) : '']);
+      });
+      console.log(table.toString());
+    }
   }
 };
 

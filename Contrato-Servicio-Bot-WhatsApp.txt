@@ -1,0 +1,57 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS PARA DESARROLLO Y MANTENIMIENTO DE BOT DE WHATSAPP EMPRESARIAL
+
+Entre los suscritos, por una parte [NOMBRE DEL DESARROLLADOR/EMPRESA], en adelante denominado "EL DESARROLLADOR", y por otra parte [NOMBRE DEL CLIENTE/EMPRESA], en adelante denominado "EL CLIENTE", hemos convenido en celebrar el presente Contrato de Prestación de Servicios, el cual se regirá por las siguientes cláusulas:
+
+CLÁUSULA 1: OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a diseñar, programar, implementar y mantener un Bot de WhatsApp Empresarial para EL CLIENTE, según los requerimientos técnicos descritos en el Anexo Técnico de este documento.
+
+CLÁUSULA 2: PRECIO DEL DESARROLLO
+EL CLIENTE pagará a EL DESARROLLADOR la suma de $400 USD (Cuatrocientos Dólares Estadounidenses) por concepto de creación, configuración inicial y despliegue del Bot. Este pago se realizará según lo acordado (ej. 50% al inicio y 50% a la entrega).
+
+CLÁUSULA 3: MANTENIMIENTO MENSUAL
+Para garantizar el correcto funcionamiento, alojamiento en servidor y soporte continuo, EL CLIENTE se compromete a pagar una cuota mensual de mantenimiento de $50 USD (Cincuenta Dólares Estadounidenses), pagaderos los primeros cinco (5) días de cada mes.
+
+CLÁUSULA 4: DURACIÓN MÍNIMA
+Este contrato tiene una duración mínima obligatoria de seis (6) meses a partir de la fecha de entrega y puesta en marcha del Bot.
+
+CLÁUSULA 5: TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida dar por terminado este contrato antes de cumplirse el plazo mínimo establecido en la Cláusula 4, deberá pagar a EL DESARROLLADOR el equivalente a los meses restantes de la cuota de mantenimiento como penalidad por terminación anticipada.
+
+CLÁUSULA 6: LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no será responsable por caídas del servidor de terceros (ej. AWS, DigitalOcean), actualizaciones estructurales de la API de WhatsApp o Meta que afecten el funcionamiento, ni bloqueos de cuenta (baneos) resultantes de políticas de WhatsApp, si bien el sistema incluye medidas anti-bloqueo.
+
+CLÁUSULA 7: PROPIEDAD INTELECTUAL
+El código fuente del Bot, su arquitectura y lógica subyacente son propiedad intelectual exclusiva de EL DESARROLLADOR. EL CLIENTE adquiere únicamente el derecho de uso del software como servicio (SaaS) mientras mantenga vigente el pago del mantenimiento mensual.
+
+CLÁUSULA 8: LICENCIA DE CÓDIGO
+Si EL CLIENTE desea adquirir el código fuente y la propiedad intelectual total del sistema para uso propio o comercialización, esto requerirá la negociación de una Licencia de Código separada, cuyo precio no está incluido en este contrato.
+
+CLÁUSULA 9: CONFIDENCIALIDAD Y DATOS
+EL DESARROLLADOR se compromete a mantener en estricta confidencialidad toda la información, bases de datos (leads) y conversaciones procesadas por el Bot, utilizándolas exclusivamente para el funcionamiento del servicio.
+
+CLÁUSULA 10: ACTUALIZACIONES
+El mantenimiento mensual incluye corrección de errores (bugs) y soporte técnico. No incluye el desarrollo de nuevas funcionalidades o módulos adicionales no contemplados en el Anexo Técnico inicial, los cuales serán cotizados por separado.
+
+CLÁUSULA 11: SUSPENSIÓN DEL SERVICIO
+En caso de mora mayor a quince (15) días en el pago del mantenimiento mensual, EL DESARROLLADOR se reserva el derecho de suspender el servicio del Bot hasta que se regularice el pago.
+
+CLÁUSULA 12: JURISDICCIÓN Y LEY APLICABLE
+Para cualquier controversia derivada de este contrato, las partes se someten a la jurisdicción de las leyes y tribunales correspondientes.
+
+FIRMAS
+
+___________________________
+EL DESARROLLADOR
+Nombre:
+Fecha:
+
+___________________________
+EL CLIENTE
+Nombre:
+Fecha:
+
+---
+ANEXO TÉCNICO
+- Funcionalidades: Distribución de contenido, Respuestas automáticas, Captura de leads, Control humano, Programación de mensajes.
+- Plataforma: WhatsApp Web.js (Node.js).
+- Dependencias principales: Puppeteer, Node.js 18+.
