@@ -1,0 +1,65 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+
+Entre los suscritos, por una parte EL DESARROLLADOR, y por la otra EL CLIENTE, acuerdan celebrar el presente Contrato de Servicio para el desarrollo, implementación y mantenimiento de un Bot de WhatsApp Empresarial, el cual se regirá por las siguientes cláusulas:
+
+CLÁUSULA 1 - OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a entregar a EL CLIENTE un Bot de WhatsApp funcional, con características de distribución de contenido, respuestas automáticas, captura de leads, notificaciones, y otras funcionalidades especificadas en el Anexo Técnico.
+
+CLÁUSULA 2 - PRECIO Y FORMA DE PAGO
+El precio total del desarrollo inicial e implementación es de $400 USD (Cuatrocientos Dólares Estadounidenses), pagaderos al inicio del proyecto o según el acuerdo de pago. Adicionalmente, EL CLIENTE pagará una cuota de mantenimiento y soporte de $50 USD (Cincuenta Dólares Estadounidenses) mensuales.
+
+CLÁUSULA 3 - DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración mínima de compromiso de 3 a 6 meses, contados a partir de la fecha de despliegue en producción del Bot.
+
+CLÁUSULA 4 - TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida terminar el presente contrato antes de cumplir la duración mínima establecida, deberá pagar a EL DESARROLLADOR la totalidad de las cuotas mensuales restantes estipuladas en la duración mínima.
+
+CLÁUSULA 5 - SERVICIO DE MANTENIMIENTO
+El pago mensual de $50 USD incluye la operación continua del bot, monitoreo del servidor, actualizaciones de seguridad, solución de errores (bugs) y soporte técnico. No incluye el desarrollo de nuevas funcionalidades mayores.
+
+CLÁUSULA 6 - LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no se hace responsable por pérdidas económicas, pérdida de datos, lucro cesante o cualquier otro daño derivado de interrupciones del servicio, caídas del servidor, bloqueos temporales o permanentes por parte de la plataforma WhatsApp o Meta, ni por fallos de proveedores de servicios de terceros (ej. hosting).
+
+CLÁUSULA 7 - PROPIEDAD INTELECTUAL
+El código fuente original, la arquitectura del software, los scripts de automatización, y cualquier otro elemento desarrollado por EL DESARROLLADOR bajo este contrato son y seguirán siendo propiedad exclusiva de EL DESARROLLADOR. EL CLIENTE solo obtiene el derecho de uso (licencia) durante la vigencia del contrato.
+
+CLÁUSULA 8 - LICENCIA DE CÓDIGO
+En caso de que EL CLIENTE desee adquirir los derechos completos o una copia independiente del código fuente para alojamiento propio y modificación sin restricciones, se deberá negociar un precio aparte para la cesión o licencia del código fuente.
+
+CLÁUSULA 9 - OBLIGACIONES DEL CLIENTE
+EL CLIENTE se compromete a proporcionar los números de WhatsApp, dispositivos, cuentas y configuraciones de terceros necesarias, así como a cumplir con las políticas de uso de WhatsApp y no utilizar el Bot para enviar spam, mensajes ofensivos o ilegales.
+
+CLÁUSULA 10 - CONFIDENCIALIDAD
+Ambas partes acuerdan mantener en estricta confidencialidad toda la información técnica, comercial, datos de leads, y bases de datos que sean compartidas durante el desarrollo y operación del Bot.
+
+CLÁUSULA 11 - MODIFICACIONES AL BOT
+Cualquier solicitud de modificación, ampliación o nueva funcionalidad que no esté contemplada originalmente requerirá de una cotización y facturación adicional, a discreción de EL DESARROLLADOR.
+
+CLÁUSULA 12 - JURISDICCIÓN Y RESOLUCIÓN DE CONTROVERSIAS
+Para la interpretación y cumplimiento de este contrato, así como para todo aquello que no esté expresamente estipulado en el mismo, las partes se someten a la jurisdicción de las leyes y tribunales correspondientes, renunciando a cualquier otro fuero.
+
+--------------------------------------------------------------
+
+ANEXO TÉCNICO
+- Distribución de contenido de canal a grupos
+- Respuestas automáticas e interactivas (Menú)
+- Captura de datos de usuarios (Formularios)
+- Notificaciones a administradores
+- Control humano del chat (Pausas)
+- Reportes automáticos diarios
+- Mensajes programados
+
+--------------------------------------------------------------
+
+FIRMAS
+
+__________________________________
+EL DESARROLLADOR (Firma)
+Nombre:
+Fecha:
+
+
+__________________________________
+EL CLIENTE (Firma)
+Nombre:
+Fecha:
