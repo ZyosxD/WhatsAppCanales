@@ -1,0 +1,52 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+
+Entre los suscritos, por una parte EL DESARROLLADOR (ZyosDigital) y por la otra EL CLIENTE, celebran el presente contrato de prestación de servicios sujeto a las siguientes cláusulas:
+
+CLÁUSULA 1: OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a diseñar, programar e implementar un Bot de WhatsApp Empresarial para EL CLIENTE, incluyendo distribución de contenido, respuestas automáticas, captura de leads, notificaciones, control humano y reportes.
+
+CLÁUSULA 2: PRECIO Y FORMA DE PAGO
+El costo total por la creación e implementación del Bot es de $400 USD (Cuatrocientos Dólares Estadounidenses), pagaderos al inicio del proyecto. Adicionalmente, se establece una cuota de mantenimiento y soporte mensual de $50 USD (Cincuenta Dólares Estadounidenses).
+
+CLÁUSULA 3: DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración mínima obligatoria de 6 meses a partir de la fecha de entrega y puesta en marcha del Bot.
+
+CLÁUSULA 4: TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida terminar el contrato antes de cumplir la duración mínima obligatoria establecida en la Cláusula 3, deberá pagar el valor equivalente a los meses restantes del contrato.
+
+CLÁUSULA 5: LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no será responsable por caídas del servidor de terceros, fallas en la red de WhatsApp, bloqueos de cuenta por políticas de Meta, ni pérdida de datos derivadas de estas situaciones.
+
+CLÁUSULA 6: PROPIEDAD INTELECTUAL
+Todo el código fuente, la arquitectura, los algoritmos y la propiedad intelectual desarrollados para el Bot pertenecen exclusivamente a EL DESARROLLADOR.
+
+CLÁUSULA 7: LICENCIA DE CÓDIGO FUENTE
+En caso de que EL CLIENTE desee adquirir el código fuente y todos los derechos patrimoniales sobre el mismo, deberá abonar un precio independiente y adicional, el cual se acordará entre las partes en un anexo separado.
+
+CLÁUSULA 8: OBLIGACIONES DEL CLIENTE
+EL CLIENTE se compromete a proveer un número de teléfono válido para WhatsApp, cumplir con las políticas de uso de Meta, y realizar los pagos puntualmente.
+
+CLÁUSULA 9: OBLIGACIONES DEL DESARROLLADOR
+EL DESARROLLADOR se compromete a entregar el software funcionando según las especificaciones acordadas, proveer soporte técnico básico dentro de la cuota mensual y asegurar la operatividad del sistema bajo condiciones normales.
+
+CLÁUSULA 10: CONFIDENCIALIDAD
+Ambas partes acuerdan mantener en estricta confidencialidad toda la información técnica, comercial o de clientes a la que tengan acceso durante la vigencia de este contrato.
+
+CLÁUSULA 11: MODIFICACIONES AL CONTRATO
+Cualquier modificación a este contrato deberá realizarse por escrito y contar con la firma y aprobación de ambas partes.
+
+CLÁUSULA 12: JURISDICCIÓN
+Para la resolución de cualquier controversia derivada de la interpretación o ejecución del presente contrato, las partes se someten a la jurisdicción de las leyes y tribunales correspondientes.
+
+FIRMAS
+
+___________________________              ___________________________
+Por EL DESARROLLADOR                     Por EL CLIENTE
+Nombre:                                  Nombre:
+Fecha:                                   Fecha:
+
+
+ANEXO TÉCNICO
+- Funcionalidades: Distribución de contenido, respuestas automáticas, captura de leads, notificaciones instantáneas, control humano, reportes automáticos, mensajes programados.
+- Arquitectura: Híbrida, con integración a Base de Datos (SQLite para el Sistema de Ventas).
+- Requisitos: Node.js >= 18.0.0, conexión a internet estable.

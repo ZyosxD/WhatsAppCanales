@@ -1,0 +1,66 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+Esta guía te ayudará a entender cómo funciona tu nuevo Bot de WhatsApp, qué puede hacer por tu negocio y cómo sacarle el máximo provecho.
+
+1. ¿QUÉ ES EL BOT DE WHATSAPP?
+Es un asistente virtual automatizado que se conecta a tu número de WhatsApp Business o personal para atender clientes 24/7, distribuir contenido, capturar datos y facilitarte la gestión diaria sin que tengas que intervenir manualmente en cada mensaje.
+
+2. ¿QUÉ PUEDE HACER? (4 FUNCIONES PRINCIPALES)
+- Distribución: Reenvía automáticamente tus mensajes y promociones desde un canal a múltiples grupos.
+- Atención: Responde preguntas frecuentes usando un menú interactivo.
+- Captura: Recopila datos de clientes interesados (leads) a través de formularios conversacionales.
+- Notificación: Te avisa al instante cuando un cliente necesita atención urgente o completa un formulario.
+
+3. FUNCIONALIDADES DETALLADAS
+- Menú Interactivo: Opciones numeradas para dar información, precios o ubicación.
+- Formularios: Captura de nombre, teléfono y necesidades específicas.
+- Control Humano: Cuando un lead entra, el bot se pausa por 7 días para que puedas atenderlo personalmente.
+- Reportes: Resumen diario de actividad enviado automáticamente a tu número.
+- Anti-ban: Sistema inteligente de retrasos y oleadas para evitar bloqueos por parte de WhatsApp.
+- Mensajes Programados: Configura mensajes para que se envíen en fechas y horas específicas.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de teléfono (SIM) dedicado para el Bot (recomendado WhatsApp Business).
+- Un celular con conexión a internet para escanear el código QR por primera vez.
+- Definir tus respuestas automáticas, menús y preguntas para los formularios.
+
+5. PROCESO DE IMPLEMENTACIÓN (3 SEMANAS)
+- Semana 1: Recolección de información, textos y configuración de respuestas.
+- Semana 2: Desarrollo, programación y pruebas internas del Bot.
+- Semana 3: Entrega, escaneo del QR, capacitación y ajustes finales.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+El Bot se ejecuta en un servidor en la nube de forma ininterrumpida. Tú solo necesitas revisar las notificaciones de nuevos "leads" o "alertas urgentes" que el Bot te enviará a tu número personal, y responder directamente a esos clientes.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- WhatsApp puede bloquear números si detecta spam extremo. Nuestro sistema Anti-ban minimiza este riesgo, pero debes evitar el envío excesivo de mensajes no solicitados.
+- El Bot no entiende lenguaje natural complejo (no es ChatGPT por defecto); funciona con palabras clave, menús numerados y flujos predefinidos.
+- Depende de la conexión del servidor y la estabilidad de WhatsApp Web.
+
+8. AHORRO DE TIEMPO
+Se estima que el Bot puede ahorrarte aproximadamente 36 horas al mes en tareas repetitivas de atención al cliente, reenvío de mensajes y captura de datos básicos.
+
+9. PREGUNTAS FRECUENTES (FAQ)
+P: ¿Puedo usar mi número personal actual?
+R: Sí, pero recomendamos un número exclusivo para el Bot para no mezclar chats personales con los automatizados.
+P: ¿Qué pasa si quiero responder yo mismo?
+R: Si el bot capta un lead o palabra urgente, se pausa automáticamente. También puedes pausarlo manualmente si adquieres acceso al panel de control.
+P: ¿Funciona con el celular apagado?
+R: Sí, una vez vinculado (Multi-dispositivo), el celular principal no necesita estar encendido.
+P: ¿Puedo cambiar los textos del menú?
+R: Sí, durante el mantenimiento mensual puedes solicitar ajustes en los textos y formularios.
+P: ¿Qué pasa si WhatsApp me bloquea el número?
+R: Aunque usamos sistemas anti-ban, si ocurre, debes apelar con WhatsApp. El desarrollador no es responsable de bloqueos.
+P: ¿Puedo enviar imágenes o videos?
+R: Sí, el sistema de reenvío soporta imágenes, videos y documentos.
+P: ¿Cuánto tarda en responder el Bot?
+R: Es casi instantáneo (1-3 segundos) para respuestas automáticas.
+P: ¿Me avisa si alguien escribe algo importante?
+R: Sí, el sistema detecta palabras clave (ej. "urgente") y te notifica.
+P: ¿Puedo ver estadísticas de uso?
+R: Sí, el Bot te envía un reporte diario con métricas.
+P: ¿Tengo acceso al código fuente?
+R: No por defecto (ver contrato), el servicio incluye el uso y mantenimiento.
+
+10. SOPORTE Y CONTACTO
+Para soporte técnico, cambios en la configuración o consultas sobre el servicio, contacta a tu desarrollador asignado en ZyosDigital.
