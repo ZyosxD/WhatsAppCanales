@@ -3,23 +3,23 @@ import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
-const DATA_FILE = 'data/control-humano.json';
-
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -29,15 +29,20 @@ class ControlHumano {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(this.dataFile, JSON.stringify({
+            config: this.config,
+            contactosEnPausa: this.contactosEnPausa
+        }, null, 2));
+      } catch (error) {
+        log.error('Error guardando control humano', error);
+      }
+    }).catch(error => {
+      log.error('Error en cola de escritura de control humano', error);
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -47,7 +52,7 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
-          this.guardarDatos();
+          this.guardarDatos(); // Called asynchronously without await here, since estaEnPausa is sync
           return false;
       }
       return true;
@@ -66,7 +71,7 @@ class ControlHumano {
           hasta: hasta.toISOString(),
           diasPausa
       };
-      this.guardarDatos();
+      await this.guardarDatos();
       log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
   }
 

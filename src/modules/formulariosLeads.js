@@ -20,13 +20,14 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
             ]
         }
     ];
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -41,10 +42,15 @@ class FormulariosLeads {
       // Could also load custom forms from file
   }
 
-  guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+  async guardarDatos() {
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+              await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) { log.error('Error guardando leads', e); }
+      }).catch(e => {
+          log.error('Error en cola de escritura de leads', e);
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -79,6 +85,23 @@ class FormulariosLeads {
       // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      // Enforce 500 max length
+      if (respuesta.length > 500) {
+          respuesta = respuesta.substring(0, 500);
+      }
+
+      if (campoActual.validacion) {
+          if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+              return '⚠️ El nombre debe tener al menos 3 caracteres. Intenta de nuevo:';
+          }
+          if (campoActual.validacion === 'telefono' && !/^\+?\d{7,15}$/.test(respuesta)) {
+              return '⚠️ Formato de teléfono inválido. Intenta de nuevo (ej. 5551234567):';
+          }
+          if (campoActual.validacion === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+              return '⚠️ Formato de correo inválido. Intenta de nuevo:';
+          }
+      }
+
       if (campoActual.tipo === 'opcion') {
           // Check if number
           if (/^\d+$/.test(respuesta)) {
@@ -106,7 +129,7 @@ class FormulariosLeads {
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
           await controlHumano.notificarNuevoLead(lead);

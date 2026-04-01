@@ -7,6 +7,7 @@ import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
 import formulariosLeads from './formulariosLeads.js';
+import mensajesProgramados from './mensajesProgramados.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
@@ -51,17 +52,19 @@ class Menu {
         await this.configurarDestino();
         break;
       case 'toggle_reenvio':
-        const estado = reenvioManager.toggleActivo();
+        const estado = await reenvioManager.toggleActivo();
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
+      case 'mensajes_prog':
+        await this.menuMensajesProgramados();
+        break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
-          break;
+        await this.menuLeads();
+        break;
       case 'control_humano':
-          await this.menuControlHumano();
-          break;
+        await this.menuControlHumano();
+        break;
       case 'ver_stats':
         log.estado(estadisticas.obtenerEstadisticas());
         await this.pausa();
@@ -79,6 +82,157 @@ class Menu {
         await this.pausa();
     }
     this.mostrarMenuPrincipal();
+  }
+
+  async menuMensajesProgramados() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Mensajes Programados:',
+              choices: [
+                  { name: '📋 Ver mensajes', value: 'ver' },
+                  { name: '➕ Agregar mensaje', value: 'agregar' },
+                  { name: '❌ Eliminar mensaje', value: 'eliminar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(mensajesProgramados.programaciones.map(p => ({
+              ID: p.id,
+              Recurrente: p.recurrente,
+              'Hora/Fecha': p.recurrente ? p.horaRecurrente : p.fechaHora,
+              Activo: p.activo
+          })));
+          await this.pausa();
+      } else if (resp.opcion === 'agregar') {
+          const vals = await inquirer.prompt([
+              { type: 'input', name: 'mensaje', message: 'Mensaje a enviar:' },
+              { type: 'confirm', name: 'recurrente', message: '¿Es recurrente diario?' }
+          ]);
+          let horaRecurrente, fechaHora;
+          if (vals.recurrente) {
+              const r = await inquirer.prompt([{ type: 'input', name: 'hora', message: 'Hora (HH:mm):' }]);
+              horaRecurrente = r.hora;
+          } else {
+              const r = await inquirer.prompt([{ type: 'input', name: 'fecha', message: 'Fecha y hora (YYYY-MM-DDTHH:mm):' }]);
+              fechaHora = r.fecha;
+          }
+
+          log.info('Cargando grupos para destinos...');
+          const grupos = await whatsappClient.obtenerGrupos();
+          if (grupos.length === 0) {
+              log.warn('No hay grupos disponibles.');
+              await this.pausa();
+              return;
+          }
+
+          const rDest = await inquirer.prompt([
+              {
+                  type: 'checkbox',
+                  name: 'destinos',
+                  message: 'Seleccione grupos destino:',
+                  choices: grupos.map(g => ({ name: g.nombre, value: g.id }))
+              }
+          ]);
+
+          if (rDest.destinos.length > 0) {
+              const prog = {
+                  id: `prog_${Date.now()}`,
+                  mensaje: vals.mensaje,
+                  destinos: rDest.destinos,
+                  recurrente: vals.recurrente,
+                  horaRecurrente: horaRecurrente,
+                  fechaHora: fechaHora ? new Date(fechaHora).toISOString() : null,
+                  activo: true
+              };
+              await mensajesProgramados.agregarProgramacion(prog);
+              log.success('Mensaje programado agregado.');
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'eliminar') {
+          if (mensajesProgramados.programaciones.length === 0) {
+              log.info('No hay programaciones para eliminar.');
+              await this.pausa();
+              return;
+          }
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione mensaje a eliminar:',
+                  choices: mensajesProgramados.programaciones.map(p => ({
+                      name: `${p.id} - ${p.recurrente ? 'Diario ' + p.horaRecurrente : p.fechaHora}`,
+                      value: p.id
+                  }))
+              }
+          ]);
+          await mensajesProgramados.eliminarProgramacion(sel.id);
+          log.success('Mensaje eliminado.');
+          await this.pausa();
+      }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Gestión de Leads:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '✅ Marcar como contactado', value: 'contactado' },
+                  { name: '📤 Exportar leads (CSV)', value: 'exportar' },
+                  { name: '⚙️  Configurar formularios', value: 'configurar_forms' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'contactado') {
+          const leadsNuevos = formulariosLeads.leads.filter(l => l.estado !== 'contactado');
+          if (leadsNuevos.length === 0) {
+              log.info('No hay leads pendientes por contactar.');
+              await this.pausa();
+              return;
+          }
+          const sel = await inquirer.prompt([
+              {
+                  type: 'list',
+                  name: 'id',
+                  message: 'Seleccione lead a marcar:',
+                  choices: leadsNuevos.map(l => ({ name: `${l.contacto.nombre} - ${l.formulario}`, value: l.id }))
+              }
+          ]);
+          const lead = formulariosLeads.leads.find(l => l.id === sel.id);
+          if (lead) {
+              lead.estado = 'contactado';
+              await formulariosLeads.guardarDatos();
+              log.success('Lead marcado como contactado.');
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          try {
+              const fs = await import('fs/promises');
+              let csv = 'ID,Formulario,Nombre,Teléfono,Fecha,Estado\n';
+              for (const lead of formulariosLeads.leads) {
+                  csv += `${lead.id},${lead.formulario},${lead.contacto.nombre},${lead.contacto.numero},${lead.fechaCaptura},${lead.estado}\n`;
+              }
+              await fs.writeFile('leads_export.csv', csv);
+              log.success('Leads exportados a leads_export.csv');
+          } catch (e) {
+              log.error('Error al exportar leads', e);
+          }
+          await this.pausa();
+      } else if (resp.opcion === 'configurar_forms') {
+          log.info('Configuración de formularios avanzada. Edite src/modules/formulariosLeads.js directamente o implemente esta característica.');
+          await this.pausa();
+      }
   }
 
   async configurarOrigen() {
@@ -144,7 +298,10 @@ class Menu {
               message: 'Control Humano:',
               choices: [
                   { name: '📋 Ver contactos en pausa', value: 'ver' },
-                  { name: '▶️ Reactivar contacto', value: 'reactivar' },
+                  { name: '▶️  Reactivar contacto', value: 'reactivar' },
+                  { name: '⏸️  Pausar contacto manualmente', value: 'pausar_manual' },
+                  { name: '⏱️  Cambiar días de pausa', value: 'cambiar_dias' },
+                  { name: '🔔 Activar/Desactivar notificación', value: 'toggle_notificacion' },
                   { name: '🔙 Volver', value: 'volver' }
               ]
           }
@@ -171,8 +328,41 @@ class Menu {
           ]);
 
           delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          await controlHumano.guardarDatos();
           log.success('Contacto reactivado.');
+          await this.pausa();
+      } else if (resp.opcion === 'cambiar_dias') {
+          const val = await inquirer.prompt([
+              {
+                  type: 'input',
+                  name: 'dias',
+                  message: 'Ingrese los días de pausa por defecto:',
+                  default: controlHumano.config.diasPausaDefault
+              }
+          ]);
+          controlHumano.config.diasPausaDefault = parseInt(val.dias) || 7;
+          await controlHumano.guardarDatos();
+          log.success(`Días de pausa cambiados a ${controlHumano.config.diasPausaDefault}`);
+          await this.pausa();
+      } else if (resp.opcion === 'toggle_notificacion') {
+          controlHumano.config.notificarInstantaneo = !controlHumano.config.notificarInstantaneo;
+          await controlHumano.guardarDatos();
+          log.success(`Notificación instantánea ${controlHumano.config.notificarInstantaneo ? 'ACTIVADA' : 'DESACTIVADA'}`);
+          await this.pausa();
+      } else if (resp.opcion === 'pausar_manual') {
+          const vals = await inquirer.prompt([
+              { type: 'input', name: 'id', message: 'ID de WhatsApp (ej. 5551234567@c.us):' },
+              { type: 'input', name: 'nombre', message: 'Nombre del contacto:' },
+              { type: 'input', name: 'motivo', message: 'Motivo de pausa:' },
+              { type: 'input', name: 'dias', message: `Días de pausa (default ${controlHumano.config.diasPausaDefault}):` }
+          ]);
+          if (vals.id && vals.nombre) {
+              const dias = vals.dias ? parseInt(vals.dias) : null;
+              await controlHumano.pausarContacto(vals.id, vals.nombre, vals.motivo || 'Manual', dias);
+              log.success(`Contacto ${vals.nombre} pausado exitosamente.`);
+          } else {
+              log.warn('ID y Nombre son obligatorios.');
+          }
           await this.pausa();
       }
   }
