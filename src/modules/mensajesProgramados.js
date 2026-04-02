@@ -8,6 +8,7 @@ const DATA_FILE = 'data/mensajes-programados.json';
 class MensajesProgramados {
   constructor() {
     this.programaciones = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
     this.iniciarChecker();
   }
@@ -23,12 +24,25 @@ class MensajesProgramados {
     }
   }
 
-  guardarDatos() {
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
+    });
+    return this.colaEscritura;
+  }
+
+  async agregarProgramacion(prog) {
+      this.programaciones.push(prog);
+      await this.guardarDatos();
+  }
+
+  async eliminarProgramacion(id) {
+      this.programaciones = this.programaciones.filter(p => p.id !== id);
+      await this.guardarDatos();
   }
 
   iniciarChecker() {
@@ -39,8 +53,24 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const tz = process.env.TIMEZONE || 'UTC';
+      const now = new Date();
+      try {
+          const dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+          let timeStr = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+
+          if (timeStr.startsWith('24:')) {
+              timeStr = '00:' + timeStr.split(':')[1];
+          }
+          return { now, dateStr, timeStr };
+      } catch (e) {
+          return { now, dateStr: now.toISOString().split('T')[0], timeStr: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}` };
+      }
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { now, dateStr, timeStr } = this._getNowZoned();
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -49,22 +79,27 @@ class MensajesProgramados {
 
           if (prog.recurrente) {
               // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+              if (prog.horaRecurrente === timeStr) {
+                  if (prog.ultimoEnvio !== dateStr) {
+                      enviar = true;
+                  }
               }
           } else {
               // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
               // Check if time is passed or is now (within 1 minute tolerance or just passed)
               // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (now >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
 
           if (enviar) {
               await this.ejecutarEnvio(prog);
+              if (prog.recurrente) {
+                  prog.ultimoEnvio = dateStr;
+                  await this.guardarDatos();
+              }
           }
       }
   }
@@ -72,16 +107,20 @@ class MensajesProgramados {
   async ejecutarEnvio(prog) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
-          await new Promise(r => setTimeout(r, 1000));
+      const chunkSize = 3;
+      for (let i = 0; i < prog.destinos.length; i += chunkSize) {
+          const chunk = prog.destinos.slice(i, i + chunkSize);
+          await Promise.all(chunk.map(destino => whatsappClient.enviarMensaje(destino, prog.mensaje)));
+
+          if (i + chunkSize < prog.destinos.length) {
+              await new Promise(r => setTimeout(r, 1000));
+          }
       }
 
       if (!prog.recurrente) {
           prog.enviado = true;
           prog.activo = false;
-          this.guardarDatos();
+          await this.guardarDatos();
       }
   }
 }

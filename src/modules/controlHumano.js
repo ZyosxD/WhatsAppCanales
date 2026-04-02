@@ -13,6 +13,7 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -29,15 +30,18 @@ class ControlHumano {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify({
+            config: this.config,
+            contactosEnPausa: this.contactosEnPausa
+        }, null, 2));
+      } catch (error) {
+        log.error('Error guardando control humano', error);
+      }
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -47,7 +51,7 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
-          this.guardarDatos();
+          this.guardarDatos().catch(err => log.error('Error in estaEnPausa while saving datos', err));
           return false;
       }
       return true;
@@ -66,8 +70,8 @@ class ControlHumano {
           hasta: hasta.toISOString(),
           diasPausa
       };
-      this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      await this.guardarDatos();
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
