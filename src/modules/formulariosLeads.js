@@ -13,6 +13,7 @@ class FormulariosLeads {
           nombre: '🛂 Formulario de Migración',
           campos: [
             { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+            { id: 'telefono', pregunta: '¿Cuál es tu número de teléfono?', tipo: 'texto', validacion: 'telefono', requerido: true },
             { id: 'situacion', pregunta: '¿Tu situación migratoria?\n1. Indocumentado\n2. Visa\n3. Otro', tipo: 'opcion', opciones: ['Indocumentado', 'Visa de turista', 'Otro'], requerido: true },
           ],
         },
@@ -20,13 +21,15 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
-                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+                 { id: 'email', pregunta: '¿Cuál es tu correo electrónico?', tipo: 'texto', validacion: 'email', requerido: true },
+                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto', requerido: true }
             ]
         }
     ];
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -41,10 +44,13 @@ class FormulariosLeads {
       // Could also load custom forms from file
   }
 
-  guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+  async guardarDatos() {
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+              await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) { log.error('Error guardando leads', e); }
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -76,8 +82,30 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input
       let respuesta = mensajeBody.trim();
+
+      if (respuesta.length > 500) {
+          return '❌ La respuesta es demasiado larga (máximo 500 caracteres). Por favor, intenta de nuevo.\n\n' + campoActual.pregunta;
+      }
+
+      if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+          return '❌ El nombre debe tener al menos 3 caracteres.\n\n' + campoActual.pregunta;
+      }
+
+      if (campoActual.validacion === 'telefono') {
+          const phoneRegex = /^\+?[\d\s-]{7,15}$/;
+          if (!phoneRegex.test(respuesta)) {
+              return '❌ Por favor ingresa un número de teléfono válido.\n\n' + campoActual.pregunta;
+          }
+      }
+
+      if (campoActual.validacion === 'email') {
+          const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+          if (!emailRegex.test(respuesta)) {
+              return '❌ Por favor ingresa un correo electrónico válido.\n\n' + campoActual.pregunta;
+          }
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -85,7 +113,11 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return '❌ Opción inválida.\n\n' + campoActual.pregunta;
               }
+          } else if (!campoActual.opciones.map(o => o.toLowerCase()).includes(respuesta.toLowerCase())) {
+               return '❌ Opción inválida.\n\n' + campoActual.pregunta;
           }
       }
 
@@ -106,7 +138,7 @@ class FormulariosLeads {
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
           await controlHumano.notificarNuevoLead(lead);

@@ -1,0 +1,36 @@
+Guía Completa - Bot de WhatsApp Empresarial (Cliente)
+
+1. ¿Qué es el Bot?
+Un asistente virtual para automatizar tareas en WhatsApp.
+
+2. ¿Qué puede hacer?
+- Distribución de contenido (reenvíos)
+- Respuestas automáticas y menú
+- Captura de leads
+- Control humano
+
+3. Funcionalidades detalladas
+- Notificaciones de alertas
+- Mensajes programados
+
+4. ¿Qué necesitas para empezar?
+Una cuenta de WhatsApp y un número dedicado.
+
+5. Proceso de implementación
+Toma alrededor de 3 semanas.
+
+6. Cómo funciona día a día
+El bot está activo 24/7 y atiende a clientes según la configuración.
+
+7. Limitaciones y consideraciones
+WhatsApp puede bloquear envíos masivos.
+
+8. Ahorro de tiempo
+Ahorra aproximadamente 36 horas al mes.
+
+9. Preguntas frecuentes (FAQs)
+- ¿Se puede pausar el bot? Sí.
+- ¿Es compatible con WhatsApp Business? Sí.
+
+10. Soporte y contacto
+Para dudas, contactar a www.ZyosDigital.com

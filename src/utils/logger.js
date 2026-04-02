@@ -61,6 +61,14 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (text) => {
+    if (typeof text !== 'string') return text;
+    // Mask phone numbers (e.g., 5551234567 or 123456789@c.us)
+    let redacted = text.replace(/\b\d{8,15}\b/g, '****');
+    redacted = redacted.replace(/\b\d+@c\.us\b/g, '****@c.us');
+    redacted = redacted.replace(/\b\d+@g\.us\b/g, '****@g.us');
+    return redacted;
   }
 };
 
