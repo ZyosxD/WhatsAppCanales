@@ -27,6 +27,7 @@ class FormulariosLeads {
     ];
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -42,9 +43,12 @@ class FormulariosLeads {
   }
 
   guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+              await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) { log.error('Error guardando leads', e); }
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {

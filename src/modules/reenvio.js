@@ -16,6 +16,7 @@ class ReenvioManager {
       gruposDestino: [],
       activo: false
     };
+    this.colaEscritura = Promise.resolve();
     this.cargarConfiguracion();
     this.colaMensajes = [];
     this.procesando = false;
@@ -33,11 +34,14 @@ class ReenvioManager {
   }
 
   guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de reenvío', error);
-    }
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+      } catch (error) {
+        log.error('Error guardando configuración de reenvío', error);
+      }
+    });
+    return this.colaEscritura;
   }
 
   setConfig(origenId, origenNombre, grupos) {
@@ -47,9 +51,9 @@ class ReenvioManager {
       this.guardarConfiguracion();
   }
 
-  toggleActivo() {
+  async toggleActivo() {
       this.config.activo = !this.config.activo;
-      this.guardarConfiguracion();
+      await this.guardarConfiguracion();
       return this.config.activo;
   }
 

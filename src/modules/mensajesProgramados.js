@@ -2,12 +2,14 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
 class MensajesProgramados {
   constructor() {
     this.programaciones = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
     this.iniciarChecker();
   }
@@ -24,11 +26,14 @@ class MensajesProgramados {
   }
 
   guardarDatos() {
-      try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
-      } catch (error) {
-        log.error('Error guardando mensajes programados', error);
-      }
+      this.colaEscritura = this.colaEscritura.then(async () => {
+        try {
+          await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        } catch (error) {
+          log.error('Error guardando mensajes programados', error);
+        }
+      });
+      return this.colaEscritura;
   }
 
   iniciarChecker() {
@@ -39,8 +44,37 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      let timeStr = "";
+      let dateStr = "";
+
+      const optsTime = { hour: 'numeric', minute: 'numeric', hour12: false };
+      const optsDate = { year: 'numeric', month: '2-digit', day: '2-digit' };
+
+      if (ENV.horarios.timezone) {
+          optsTime.timeZone = ENV.horarios.timezone;
+          optsDate.timeZone = ENV.horarios.timezone;
+      }
+
+      try {
+          timeStr = new Intl.DateTimeFormat('en-US', optsTime).format(now);
+          if (timeStr.startsWith('24:')) {
+              timeStr = '00:' + timeStr.split(':')[1];
+          }
+          dateStr = new Intl.DateTimeFormat('en-CA', optsDate).format(now);
+      } catch(e) {
+          log.error("Error formatting date", e);
+          timeStr = `${now.getHours()}:${now.getMinutes()}`;
+          dateStr = now.toISOString().split('T')[0];
+      }
+
+      return { now, dateStr, timeStr };
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { now: ahora, timeStr } = this._getNowZoned();
+      const [nowH, nowM] = timeStr.split(':').map(Number);
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -49,8 +83,8 @@ class MensajesProgramados {
 
           if (prog.recurrente) {
               // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+              const [hora, minuto] = prog.horaRecurrente.split(':').map(Number);
+              if (nowH === hora && nowM === minuto) {
                   enviar = true;
               }
           } else {
