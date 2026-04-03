@@ -13,6 +13,7 @@ class Estadisticas {
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -29,11 +30,14 @@ class Estadisticas {
   }
 
   guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
-    } catch (error) {
-      log.error('Error guardando estadísticas', error);
-    }
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      } catch (error) {
+        log.error('Error guardando estadísticas', error);
+      }
+    });
+    return this.colaEscritura;
   }
 
   registrarMensajeRecibido() {

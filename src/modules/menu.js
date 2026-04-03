@@ -51,7 +51,7 @@ class Menu {
         await this.configurarDestino();
         break;
       case 'toggle_reenvio':
-        const estado = reenvioManager.toggleActivo();
+        const estado = await reenvioManager.toggleActivo();
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
@@ -102,7 +102,7 @@ class Menu {
 
       reenvioManager.config.canalOrigenId = respuesta.canal.id;
       reenvioManager.config.canalOrigenNombre = respuesta.canal.name;
-      reenvioManager.guardarConfiguracion();
+      await reenvioManager.guardarConfiguracion();
       log.success(`Origen configurado: ${respuesta.canal.name}`);
       await this.pausa();
   }
@@ -131,7 +131,7 @@ class Menu {
       ]);
 
       reenvioManager.config.gruposDestino = respuesta.grupos;
-      reenvioManager.guardarConfiguracion();
+      await reenvioManager.guardarConfiguracion();
       log.success(`${respuesta.grupos.length} grupos configurados.`);
       await this.pausa();
   }
@@ -171,7 +171,7 @@ class Menu {
           ]);
 
           delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          await controlHumano.guardarDatos();
           log.success('Contacto reactivado.');
           await this.pausa();
       }
