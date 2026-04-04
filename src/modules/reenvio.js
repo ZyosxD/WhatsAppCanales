@@ -3,8 +3,7 @@ import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -16,6 +15,7 @@ class ReenvioManager {
       gruposDestino: [],
       activo: false
     };
+    this.colaEscritura = Promise.resolve();
     this.cargarConfiguracion();
     this.colaMensajes = [];
     this.procesando = false;
@@ -32,29 +32,33 @@ class ReenvioManager {
     }
   }
 
-  guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de reenvío', error);
-    }
+  async guardarConfiguracion() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+        try {
+            await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+        } catch (error) {
+            log.error('Error guardando configuración de reenvío', error);
+        }
+    }).catch(err => {
+        log.error('Error en cola escritura (reenvio)', err);
+    });
+    return this.colaEscritura;
   }
 
-  setConfig(origenId, origenNombre, grupos) {
+  async setConfig(origenId, origenNombre, grupos) {
       this.config.canalOrigenId = origenId;
       this.config.canalOrigenNombre = origenNombre;
       this.config.gruposDestino = grupos;
-      this.guardarConfiguracion();
+      await this.guardarConfiguracion();
   }
 
-  toggleActivo() {
+  async toggleActivo() {
       this.config.activo = !this.config.activo;
-      this.guardarConfiguracion();
+      await this.guardarConfiguracion();
       return this.config.activo;
   }
 
   async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
     if (!this.config.activo) return;
     if (mensaje.from !== this.config.canalOrigenId) return;
 
@@ -76,7 +80,9 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    // Generic labels to prevent sensitive data exposure
+    const label = (mensaje.body && typeof mensaje.body === 'string') ? '[Texto]' : '[Media]';
+    log.info(`Tipo de mensaje: ${label}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
@@ -96,10 +102,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            await estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            await estadisticas.registrarReenvio(false);
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);

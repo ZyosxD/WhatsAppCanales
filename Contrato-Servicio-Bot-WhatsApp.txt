@@ -1,0 +1,45 @@
+CONTRATO DE SERVICIO DE BOT DE WHATSAPP EMPRESARIAL
+
+Entre:
+[Nombre del Desarrollador/Empresa] (en adelante "El Proveedor")
+y
+[Nombre del Cliente/Empresa] (en adelante "El Cliente")
+
+Cláusula 1: Objeto
+El Proveedor se compromete a desarrollar, implementar y mantener un Bot de WhatsApp con funciones de reenvío de canales, respuestas automáticas, captura de leads, control humano, reportes y alertas.
+
+Cláusula 2: Costos
+- Creación e implementación inicial: $400 USD.
+- Mantenimiento y soporte mensual: $50 USD.
+
+Cláusula 3: Duración
+El presente contrato tiene una duración mínima de 3 meses. Tras este periodo, se renovará mensualmente de forma automática.
+
+Cláusula 4: Terminación Anticipada
+En caso de que El Cliente desee terminar el contrato antes del plazo mínimo, deberá pagar los meses restantes del periodo inicial.
+
+Cláusula 5: Limitación de Responsabilidad
+El Proveedor no se hace responsable por caídas del servidor, bloqueos de números de WhatsApp por parte de Meta, ni pérdida de datos derivada de dichos eventos.
+
+Cláusula 6: Propiedad Intelectual
+El código fuente del Bot es propiedad exclusiva del Proveedor. El Cliente recibe una licencia de uso del servicio.
+
+Cláusula 7: Licencia de Código
+La adquisición del código fuente por parte del Cliente tiene un costo adicional, a negociar por separado.
+
+Cláusula 8: Soporte
+El soporte incluye resolución de errores y pequeñas modificaciones. Nuevas funcionalidades se cotizarán aparte.
+
+Cláusula 9: Pagos
+Los pagos mensuales deben realizarse dentro de los primeros 5 días de cada mes.
+
+Cláusula 10: Confidencialidad
+Ambas partes acuerdan mantener la confidencialidad sobre la información técnica y comercial intercambiada.
+
+Cláusula 11: Modificaciones
+Cualquier modificación a este contrato deberá hacerse por escrito y firmada por ambas partes.
+
+Cláusula 12: Jurisdicción
+Para la resolución de cualquier controversia, las partes se someten a la jurisdicción de los tribunales de [Ciudad/País].
+
+[Firmas y anexo técnico]

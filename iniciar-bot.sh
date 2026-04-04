@@ -1,29 +1,28 @@
 #!/bin/bash
 
-# Colores
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+# Función para efecto Matrix simple
+matrix_effect() {
+    echo -e "\e[32m"
+    echo "==============================================================================="
+    echo "                          WHATSAPP BOT EMPRESARIAL                             "
+    echo "==============================================================================="
+    echo -e "\e[0m"
+}
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
-    exit 1
+if ! command -v node &> /dev/null
+then
+    echo -e "\e[31m[ERROR]\e[0m Node.js no está instalado."
+    echo "Para instalar en Ubuntu/Debian:"
+    echo "curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -"
+    echo "sudo apt-get install -y nodejs"
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo -e "\e[33mInstalando dependencias...\e[0m"
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
-npm start
+echo -e "\e[36mIniciando Bot...\e[0m"
+node src/index.js

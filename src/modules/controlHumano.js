@@ -3,23 +3,23 @@ import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
-const DATA_FILE = 'data/control-humano.json';
-
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -29,15 +29,20 @@ class ControlHumano {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(this.dataFile, JSON.stringify({
+            config: this.config,
+            contactosEnPausa: this.contactosEnPausa
+        }, null, 2));
+      } catch (error) {
+        log.error('Error guardando control humano', error);
+      }
+    }).catch(err => {
+      log.error('Error en cola escritura (controlHumano)', err);
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -45,7 +50,8 @@ class ControlHumano {
       if (!pausa) return false;
 
       const hasta = new Date(pausa.hasta);
-      if (new Date() > hasta) {
+      const now = new Date();
+      if (now > hasta) {
           delete this.contactosEnPausa[from];
           this.guardarDatos();
           return false;
@@ -54,20 +60,56 @@ class ControlHumano {
   }
 
   async pausarContacto(from, nombre, motivo, dias = null) {
-      const diasPausa = dias || this.config.diasPausaDefault;
+      const diasPausa = dias !== null ? dias : this.config.diasPausaDefault;
       const hasta = new Date();
       hasta.setDate(hasta.getDate() + diasPausa);
 
       this.contactosEnPausa[from] = {
-          id: from,
+          oderId: from,
           nombre,
+          telefono: from.replace('@c.us', ''),
           motivo,
           fechaInicio: new Date().toISOString(),
           hasta: hasta.toISOString(),
           diasPausa
       };
-      this.guardarDatos();
+      await this.guardarDatos();
       log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+  }
+
+  async reactivarContacto(oderId) {
+      if (this.contactosEnPausa[oderId]) {
+          delete this.contactosEnPausa[oderId];
+          await this.guardarDatos();
+          return true;
+      }
+      return false;
+  }
+
+  async extenderPausa(oderId, diasExtra) {
+       if (this.contactosEnPausa[oderId]) {
+            const hasta = new Date(this.contactosEnPausa[oderId].hasta);
+            hasta.setDate(hasta.getDate() + diasExtra);
+            this.contactosEnPausa[oderId].hasta = hasta.toISOString();
+            this.contactosEnPausa[oderId].diasPausa += diasExtra;
+            await this.guardarDatos();
+            return true;
+       }
+       return false;
+  }
+
+  listarContactosEnPausa() {
+      return Object.values(this.contactosEnPausa);
+  }
+
+  async setDiasPausa(dias) {
+      this.config.diasPausaDefault = dias;
+      await this.guardarDatos();
+  }
+
+  async setNotificacionInstantanea(bool) {
+      this.config.notificarInstantaneo = bool;
+      await this.guardarDatos();
   }
 
   async notificarNuevoLead(lead) {
@@ -79,6 +121,7 @@ class ControlHumano {
                           `👤 ${lead.contacto.nombre}\n` +
                           `📞 ${lead.contacto.numero}\n` +
                           `📋 Formulario: ${lead.formulario}\n` +
+                          `📝 Datos: ${Object.entries(lead.datos).map(([k,v]) => `${k}=${v}`).join(', ')}\n` +
                           `⏸️ Bot pausado ${this.config.diasPausaDefault} días\n` +
                           (this.config.incluirLinkDirecto ? `👆 https://wa.me/${lead.contacto.numero}` : '');
 
