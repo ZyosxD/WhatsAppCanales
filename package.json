@@ -24,5 +24,17 @@
   },
   "engines": {
     "node": ">=18.0.0"
-  }
+  },
+  "description": "Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ZyosxD/WhatsAppCanales.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/ZyosxD/WhatsAppCanales/issues"
+  },
+  "homepage": "https://github.com/ZyosxD/WhatsAppCanales#readme"
 }

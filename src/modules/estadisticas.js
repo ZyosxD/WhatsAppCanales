@@ -13,6 +13,7 @@ class Estadisticas {
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -28,38 +29,43 @@ class Estadisticas {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
-    } catch (error) {
-      log.error('Error guardando estadísticas', error);
-    }
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      } catch (error) {
+        log.error('Error guardando estadísticas', error);
+      }
+    }).catch(err => {
+      log.error('Error en la cola de escritura (estadisticas)', err);
+    });
+    return this.colaEscritura;
   }
 
-  registrarMensajeRecibido() {
+  async registrarMensajeRecibido() {
     this.datos.mensajesRecibidos++;
     this._registrarHora();
-    this.guardarDatos();
+    await this.guardarDatos();
   }
 
-  registrarMensajeEnviado() {
+  async registrarMensajeEnviado() {
     this.datos.mensajesEnviados++;
-    this.guardarDatos();
+    await this.guardarDatos();
   }
 
-  registrarError() {
+  async registrarError() {
     this.datos.errores++;
-    this.guardarDatos();
+    await this.guardarDatos();
   }
 
-  registrarReenvio(exito) {
+  async registrarReenvio(exito) {
       if (exito) {
           this.datos.reenviosExitosos++;
           this.datos.mensajesEnviados++;
       } else {
           this.datos.errores++;
       }
-      this.guardarDatos();
+      await this.guardarDatos();
   }
 
   _registrarHora() {

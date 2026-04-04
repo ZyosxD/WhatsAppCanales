@@ -31,6 +31,7 @@ class RespuestasAutomaticas {
       }
     };
     this.cooldowns = new Map();
+    this.colaEscritura = Promise.resolve();
     this.cargarConfiguracion();
   }
 
@@ -48,12 +49,17 @@ class RespuestasAutomaticas {
     }
   }
 
-  guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de respuestas', error);
-    }
+  async guardarConfiguracion() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+        try {
+            await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+        } catch (error) {
+            log.error('Error guardando configuración de respuestas', error);
+        }
+    }).catch(err => {
+        log.error('Error en cola escritura (respuestas)', err);
+    });
+    return this.colaEscritura;
   }
 
   debeResponder(mensajeBody, from) {

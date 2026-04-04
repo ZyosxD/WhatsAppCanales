@@ -37,7 +37,14 @@ class Reportes {
           reporte += `  ${hora}:00 ${bar} ${count}\n`;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      // Calculate uptime relative to session start time
+      const sessionStart = new Date(stats.sesionInicio);
+      const diffMs = Date.now() - sessionStart.getTime();
+      const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffHrs = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+
+      reporte += `\n⏳ *Uptime:* ${diffDays} días, ${diffHrs} horas\n`;
+      reporte += `✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
 
       if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
