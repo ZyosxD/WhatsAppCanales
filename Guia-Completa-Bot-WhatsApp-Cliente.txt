@@ -1,0 +1,73 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA CLIENTES
+=================================================
+Bienvenido al Sistema de Automatización y Captura de Leads por WhatsApp.
+Esta guía le proporcionará todo lo necesario para entender, operar y aprovechar al máximo su nuevo Bot de WhatsApp Empresarial.
+
+1. ¿QUÉ ES EL BOT DE WHATSAPP EMPRESARIAL?
+-------------------------------------------
+El Bot de WhatsApp es un asistente virtual inteligente programado para operar las 24 horas del día, los 7 días de la semana, directamente en su número de negocio. No es solo un contestador automático; es un sistema avanzado diseñado para capturar clientes potenciales, distribuir información, y avisar a su equipo humano exactamente cuándo intervenir.
+
+2. ¿QUÉ PUEDE HACER EL BOT? (4 FUNCIONES PRINCIPALES)
+------------------------------------------------------
+1. Captura de Leads (Clientes Potenciales): El bot puede hacer preguntas interactivas paso a paso a un cliente interesado para recopilar su nombre, teléfono y necesidades específicas antes de que usted tenga que hablar con él.
+2. Atención 24/7 y Auto-Respuestas: Responde inmediatamente a las preguntas más frecuentes (ubicación, precios, horarios, directorio de contactos) utilizando menús numerados fáciles de navegar.
+3. Reenvío Automático (Distribución): Si usted administra un Canal de WhatsApp y varios Grupos, el bot puede copiar automáticamente todo lo que usted publique en su canal y reenviarlo a todos sus grupos sin que usted tenga que hacerlo manualmente.
+4. Notificaciones Inteligentes y Control Humano: Cuando el bot detecta una situación "urgente", una oportunidad de venta o recopila un nuevo Lead, pausa inmediatamente su intervención automática y le envía a usted (el administrador) un mensaje con un resumen para que un humano tome el control.
+
+3. FUNCIONALIDADES DETALLADAS
+------------------------------
+- Menú Interactivo: Cuando un cliente dice "Hola" o "Info", el bot le presenta un menú con opciones (ej. "Presiona 1 para Precios, 2 para Ubicación").
+- Formularios Conversacionales: Permite tener flujos específicos (ej. "Formulario de Migración", "Información General").
+- Anti-Spam / Anti-Ban Integrado: El bot incluye pausas humanas, esperas aleatorias entre envíos y envío por oleadas para proteger su número comercial contra bloqueos de WhatsApp.
+- Modo Silencioso: Configuración para que ciertas notificaciones administrativas no le lleguen durante la madrugada.
+- Reportes Diarios: Todos los días (ej. a las 10 PM), el bot le envía un mensaje de WhatsApp con un resumen de los mensajes recibidos, los leads capturados y el estado del sistema.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+--------------------------------
+1. Un número de teléfono dedicado para WhatsApp (preferiblemente que no sea su número personal).
+2. WhatsApp Web o la App oficial de WhatsApp instalada y activada en ese número.
+3. Un número de teléfono de "Administrador" (su número personal o de su equipo de ventas) donde recibirá las alertas y reportes.
+4. Información base: Textos para respuestas frecuentes, las preguntas exactas que desea hacer a sus leads y los grupos/canales que usará (si aplica).
+
+5. PROCESO DE IMPLEMENTACIÓN (EJEMPLO: 3 SEMANAS)
+--------------------------------------------------
+- Semana 1: Levantamiento de requerimientos. Definimos juntos los textos de respuesta, los formularios necesarios y la lógica del negocio.
+- Semana 2: Programación, configuración del servidor y despliegue del sistema en entorno de pruebas.
+- Semana 3: Vinculación de su número de WhatsApp (escaneo del código QR), pruebas en vivo, capacitación y lanzamiento oficial.
+
+6. CÓMO FUNCIONA EL DÍA A DÍA (FLUJO TÍPICO)
+---------------------------------------------
+1. Un cliente nuevo encuentra su anuncio y envía un mensaje: "Me interesa".
+2. El bot le da la bienvenida y le pregunta qué tipo de servicio necesita.
+3. El cliente responde, y el bot inicia el formulario correspondiente, preguntando nombre y detalles.
+4. Al terminar, el bot le dice al cliente "Gracias, un asesor le contactará". Simultáneamente, su teléfono personal (como admin) recibe una notificación: "🔔 NUEVO LEAD: Juan Pérez - 555-1234 - Busca Asesoría".
+5. El bot "Pausa" a ese cliente durante 7 días. Durante ese tiempo, el bot no le responderá más a ese cliente de forma automática.
+6. Usted hace clic en el enlace provisto por el bot y le escribe a Juan Pérez directamente como humano.
+
+7. LIMITACIONES Y CONSIDERACIONES
+----------------------------------
+- El Bot necesita escanear un código QR para funcionar. Si usted desconecta la sesión de dispositivos vinculados en su teléfono, el bot se apagará.
+- Para proteger su cuenta, el envío masivo a grupos se hace con lentitud intencional (puede tomar 15-20 minutos enviar a 80 grupos). Esto NO es un error, es un sistema de seguridad vital.
+- El bot no usa Inteligencia Artificial avanzada (como ChatGPT) para charlas libres, sino que utiliza lógica predefinida, menús estructurados y reconocimiento de palabras clave, lo que garantiza respuestas precisas y aprobadas por usted al 100%.
+
+8. AHORRO DE TIEMPO (ROI)
+--------------------------
+Un cliente promedio que usa este sistema para atender 50 consultas diarias y reenviar a 20 grupos ahorra un estimado de 36 HORAS al mes en tareas repetitivas de "copiar y pegar". Este tiempo ahora puede dedicarse a cerrar ventas con los "Leads" ya pre-calificados por el bot.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+-------------------------------
+P: ¿Puedo seguir usando mi WhatsApp normalmente mientras el bot está activo?
+R: Sí. Usted verá los mensajes entrar y al bot responder. Sin embargo, para evitar confundir al cliente, se recomienda no interrumpir al bot mientras está recopilando datos de un formulario.
+
+P: ¿Qué pasa si un cliente hace una pregunta urgente y el bot no sabe la respuesta?
+R: El bot está entrenado para detectar palabras como "emergencia", "problema" o "urgente". Si detecta una, le notificará a usted inmediatamente y dejará de responder automáticamente a ese cliente.
+
+P: ¿Puedo cambiar las respuestas del bot después del lanzamiento?
+R: Sí. Puede contactar a soporte para solicitar ajustes en los textos de las auto-respuestas o modificar las preguntas de los formularios.
+
+P: ¿Es seguro mi número? ¿WhatsApp podría bloquearlo?
+R: El bot está diseñado con estrictos protocolos "Anti-Ban", pero ninguna automatización no oficial está exenta de riesgo al 100%. Seguir nuestras recomendaciones de límites de envío masivo es fundamental.
+
+10. SOPORTE Y CONTACTO
+-----------------------
+Para reportes de fallas, cambios en la configuración del bot, o dudas técnicas, por favor contacte a su desarrollador a través de los canales de comunicación establecidos en su contrato de servicio.

@@ -1,0 +1,63 @@
+CONTRATO DE SERVICIO Y LICENCIA DE USO DE BOT DE WHATSAPP EMPRESARIAL
+=======================================================================
+
+Conste por el presente documento, el Contrato de Desarrollo, Implementación y Mantenimiento de Software (Bot de WhatsApp) que celebran por una parte [Nombre del Desarrollador/Empresa], en adelante "EL DESARROLLADOR", y por otra parte [Nombre del Cliente/Empresa], en adelante "EL CLIENTE", el cual se rige bajo las siguientes 12 cláusulas legales:
+
+CLÁUSULA 1: OBJETO DEL CONTRATO
+EL DESARROLLADOR se compromete a proveer e implementar un Bot de WhatsApp Empresarial para EL CLIENTE, con funciones de reenvío de canales, automatización, captura de leads, control humano y reportes, tal como se especifica en el Anexo Técnico de este contrato.
+
+CLÁUSULA 2: PRECIO DE DESARROLLO E IMPLEMENTACIÓN
+EL CLIENTE acuerda pagar a EL DESARROLLADOR la cantidad de $400 USD (Cuatrocientos Dólares Estadounidenses) en concepto de cuota inicial por la configuración, personalización, pruebas e implementación del Bot en los servidores.
+
+CLÁUSULA 3: MANTENIMIENTO MENSUAL
+Por concepto de alojamiento en servidor, soporte técnico, monitoreo 24/7 y mantenimiento del sistema, EL CLIENTE pagará una mensualidad de $50 USD (Cincuenta Dólares Estadounidenses), a partir del primer mes de operación del Bot.
+
+CLÁUSULA 4: DURACIÓN DEL CONTRATO
+El presente contrato tiene una duración obligatoria mínima de [3/6] meses a partir de la firma. Al término del periodo inicial, el contrato se renovará automáticamente por periodos mensuales consecutivos.
+
+CLÁUSULA 5: TERMINACIÓN ANTICIPADA
+En caso de que EL CLIENTE decida cancelar o terminar el presente contrato antes del plazo mínimo establecido en la Cláusula 4, deberá cubrir el pago correspondiente a las mensualidades restantes del periodo mínimo, como penalización por cancelación anticipada.
+
+CLÁUSULA 6: LIMITACIÓN DE RESPONSABILIDAD
+EL DESARROLLADOR no será responsable por:
+a) Interrupciones del servicio derivadas de caídas de los servidores de WhatsApp, Meta, o el proveedor de hosting.
+b) Bloqueo, suspensión o eliminación de la cuenta o número de WhatsApp de EL CLIENTE por parte de Meta o WhatsApp debido a políticas de uso, reportes de spam u otras causas ajenas a la arquitectura base del código.
+c) Pérdida de ventas, oportunidades o ingresos causadas por cualquier caída temporal del sistema.
+
+CLÁUSULA 7: PROPIEDAD INTELECTUAL Y CÓDIGO FUENTE
+EL DESARROLLADOR mantiene en todo momento la titularidad, derechos de autor y propiedad intelectual sobre el código fuente del Bot de WhatsApp, las lógicas de automatización y la arquitectura del sistema. Este contrato otorga a EL CLIENTE únicamente una licencia de uso para su operación como servicio (SaaS).
+
+CLÁUSULA 8: LICENCIA DE CÓDIGO FUENTE Y COMPRA DE PROPIEDAD
+La entrega del código fuente, transferencia de la propiedad intelectual y derechos de modificación o redistribución del software no están incluidos en este servicio. Dichos derechos podrán ser adquiridos mediante un acuerdo por separado y por un precio independiente de los montos estipulados en las Cláusulas 2 y 3.
+
+CLÁUSULA 9: CONFIDENCIALIDAD Y MANEJO DE DATOS (LEADS)
+Toda información recopilada por el Bot, incluyendo nombres, números de teléfono y respuestas de los usuarios (Leads), es propiedad exclusiva de EL CLIENTE. EL DESARROLLADOR se compromete a mantener estricta confidencialidad sobre estos datos y no utilizarlos, venderlos o compartirlos con terceros bajo ninguna circunstancia.
+
+CLÁUSULA 10: ACTUALIZACIONES Y MEJORAS
+El costo de mantenimiento mensual cubre corrección de errores (bugs) y compatibilidad continua. Si EL CLIENTE requiere la creación de nuevos formularios, flujos conversacionales no contemplados inicialmente o integraciones con sistemas de terceros, se realizará una cotización adicional.
+
+CLÁUSULA 11: DISPONIBILIDAD DEL SERVICIO
+EL DESARROLLADOR se compromete a realizar sus mejores esfuerzos para garantizar una disponibilidad del sistema (Uptime) del 99%. Las ventanas de mantenimiento programado se notificarán a EL CLIENTE con antelación.
+
+CLÁUSULA 12: JURISDICCIÓN Y RESOLUCIÓN DE CONFLICTOS
+Para la interpretación y cumplimiento de este contrato, así como para todo lo no previsto en el mismo, las partes se someten a la jurisdicción de los tribunales competentes de [Ciudad/País], renunciando al fuero que por su domicilio presente o futuro pudiera corresponderles.
+
+
+FIRMAS DE CONFORMIDAD:
+
+_____________________________            _____________________________
+POR EL DESARROLLADOR                     POR EL CLIENTE
+Nombre:                                  Nombre:
+Fecha:                                   Fecha:
+
+
+---
+ANEXO TÉCNICO
+El Bot incluirá:
+- Módulo de auto-respuesta a consultas frecuentes.
+- Formularios interactivos para captura de Leads.
+- Reenvío automatizado de mensajes de Canal a Grupos.
+- Sistema de protección anti-baneo con retardos aleatorios y oleadas.
+- Panel/Consola interactiva para administración.
+- Reportes diarios automatizados.
+- Integración de sistema de Control Humano (pausa temporal).
