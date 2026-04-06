@@ -1,115 +1,123 @@
-import { ENV, validarConfiguracion } from './utils/env.js';
 import log from './utils/logger.js';
+import { validarConfiguracion } from './utils/env.js';
 import whatsappClient from './modules/whatsappClient.js';
 import reenvioManager from './modules/reenvio.js';
-import respuestasAutomaticas from './modules/respuestasAutomaticas.js';
-import alertasAdmin from './modules/alertasAdmin.js';
-import formulariosLeads from './modules/formulariosLeads.js';
 import controlHumano from './modules/controlHumano.js';
+import formulariosLeads from './modules/formulariosLeads.js';
+import alertasAdmin from './modules/alertasAdmin.js';
+import respuestasAutomaticas from './modules/respuestasAutomaticas.js';
 import estadisticas from './modules/estadisticas.js';
-import menu from './modules/menu.js';
-import './modules/reportes.js';
+import { mostrarMenuPrincipal } from './modules/menu.js';
+// Required to start crons automatically:
 import './modules/mensajesProgramados.js';
+import './modules/reportes.js';
 
-// Validar entorno
-const configCheck = validarConfiguracion();
-if (!configCheck.valido) {
-  configCheck.errores.forEach(e => log.error(e));
-  process.exit(1);
-}
+async function iniciarSistema() {
+    log.banner();
 
-log.banner();
+    const configValid = validarConfiguracion();
+    if (!configValid.valido) {
+        configValid.errores.forEach(e => log.error(e));
+        process.exit(1);
+    }
 
-async function main() {
-  try {
     await whatsappClient.inicializar();
 
-    whatsappClient.client.on('ready', () => {
-        menu.mostrarMenuPrincipal();
-    });
+    whatsappClient.client.on('message', procesarMensajeEntrante);
 
-    whatsappClient.client.on('message', async (mensaje) => {
-        await procesarMensajeEntrante(mensaje);
-    });
-
+    // Setup signal handlers
     process.on('SIGINT', async () => {
-        log.info('\nApagando sistema...');
-        await whatsappClient.client.destroy();
+        log.info('Cerrando aplicación...');
+        await whatsappClient.cerrar();
+        process.exit(0);
+    });
+    process.on('SIGTERM', async () => {
+        log.info('Cerrando aplicación...');
+        await whatsappClient.cerrar();
         process.exit(0);
     });
 
-  } catch (error) {
-    log.error('Error fatal', error);
-  }
+    setTimeout(mostrarMenuPrincipal, 3000);
 }
 
 async function procesarMensajeEntrante(mensaje) {
-  const esGrupo = mensaje.from.includes('@g.us');
-  const esCanal = mensaje.from.includes('@newsletter');
+    await estadisticas.registrarRecibido();
 
-  estadisticas.registrarMensajeRecibido();
+    const esGrupo = mensaje.from.includes('@g.us');
+    const esCanal = mensaje.from.includes('@newsletter');
 
-  // 1. Reenvío de canales
-  if (esCanal || (esGrupo && reenvioManager.config.canalOrigenId === mensaje.from)) {
-    await reenvioManager.procesarMensaje(mensaje);
-  }
-
-  // 2. Chats privados
-  if (!esGrupo && !esCanal) {
-    const contacto = await mensaje.getContact();
-
-    // Verificar pausa (control humano)
-    if (controlHumano.estaEnPausa(mensaje.from)) {
-      return;
+    // 1. Reenvío de canales y grupos que sean origen
+    if (esCanal || esGrupo) {
+        if (mensaje.from === reenvioManager.config.canalOrigenId) {
+            await reenvioManager.procesarMensaje(mensaje);
+        }
+        return; // Group messages logic for general bots could be here, but we return to not trigger DMs logic
     }
 
-    // Verificar formulario activo
-    if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
-      const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, mensaje.body);
-      if (respuesta) await whatsappClient.enviarMensaje(mensaje.from, respuesta);
-      estadisticas.registrarMensajeEnviado();
-      return;
-    }
+    // 2. Chats privados (Strict sequential logic)
+    if (!esGrupo && !esCanal) {
+        // 1) Non-string type guard
+        if (typeof mensaje.body !== 'string') {
+            return;
+        }
 
-    // Verificar alertas urgentes
-    const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
-    if (alerta?.tipo === 'urgente') {
-      await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
-    }
+        const texto = mensaje.body.trim();
 
-    // Respuestas automáticas
-    if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
-      const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
-      if (respuesta) {
-          await whatsappClient.enviarMensaje(mensaje.from, respuesta);
-          estadisticas.registrarMensajeEnviado();
-          return;
-      }
-    }
+        // 2) controlHumano.estaEnPausa
+        if (controlHumano.estaEnPausa(mensaje.from)) {
+            return; // No responder
+        }
 
-    // Auto-detect form intention if not handled by auto-responses
-    if (mensaje.body.toLowerCase().includes('formulario')) {
-         const forms = formulariosLeads.obtenerFormularios();
-         let txt = "Selecciona un formulario:\n";
-         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
-         await whatsappClient.enviarMensaje(mensaje.from, txt);
-         estadisticas.registrarMensajeEnviado();
-         return;
-    }
+        // 3) selecting_form state
+        if (formulariosLeads.sesiones.has(`${mensaje.from}_selecting_form`)) {
+            const num = Number(texto);
+            const formObj = formulariosLeads.sesiones.get(`${mensaje.from}_selecting_form`);
+            formulariosLeads.sesiones.delete(`${mensaje.from}_selecting_form`);
 
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
-        const forms = formulariosLeads.obtenerFormularios();
-        if (idx >= 0 && idx < forms.length) {
-             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
-             await whatsappClient.enviarMensaje(mensaje.from, init);
-             estadisticas.registrarMensajeEnviado();
-             return;
+            if (!isNaN(num) && num > 0 && num <= formulariosLeads.formularios.length) {
+                const pregunta = formulariosLeads.iniciarFormulario(mensaje.from, num - 1, { nombre: formObj.nombre, numero: mensaje.from.replace('@c.us', ''), whatsappId: mensaje.from });
+                if (pregunta) {
+                    await whatsappClient.enviarMensaje(mensaje.from, pregunta);
+                }
+            } else {
+                await whatsappClient.enviarMensaje(mensaje.from, "❌ Opción no válida. Intenta de nuevo.");
+            }
+            return;
+        }
+
+        // 4) formulariosLeads.tieneSesionActiva
+        if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
+            const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, texto);
+            if (respuesta) {
+                await whatsappClient.enviarMensaje(mensaje.from, respuesta);
+            }
+            return;
+        }
+
+        // 5) alertasAdmin.procesarMensaje
+        const contactoInfo = { nombre: 'Cliente', numero: mensaje.from.replace('@c.us', '') };
+        const alerta = await alertasAdmin.procesarMensaje(mensaje, contactoInfo);
+        if (alerta?.tipo === 'urgente') {
+            return; // Ya fue notificado y pausado
+        }
+
+        // 6) Auto-detect 'formulario' intention
+        const isFormIntent = /quiero informaci|formulario|llenar datos/i.test(texto);
+        if (isFormIntent) {
+            const menu = formulariosLeads.getMenuFormularios();
+            formulariosLeads.sesiones.set(`${mensaje.from}_selecting_form`, { nombre: contactoInfo.nombre });
+            await whatsappClient.enviarMensaje(mensaje.from, menu);
+            return;
+        }
+
+        // 7) respuestasAutomaticas.debeResponder
+        if (respuestasAutomaticas.debeResponder(texto)) {
+            const respuesta = respuestasAutomaticas.procesarMensaje(texto);
+            if (respuesta) {
+                await whatsappClient.enviarMensaje(mensaje.from, respuesta);
+            }
         }
     }
-  }
 }
 
-main();
+iniciarSistema();

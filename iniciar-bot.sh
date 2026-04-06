@@ -2,28 +2,32 @@
 
 # Colores
 GREEN='\033[0;32m'
-CYAN='\033[0;36m'
 RED='\033[0;31m'
-NC='\033[0m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+NC='\033[0m' # No Color
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect() {
+    echo -e "${GREEN}"
+    echo "101010101010101010101010101010101010"
+    echo "0101010101 WHATSAPP BOT 010101010101"
+    echo "101010101010101010101010101010101010"
+    echo -e "${NC}"
+}
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
-    exit 1
+matrix_effect
+
+if ! command -v node &> /dev/null
+then
+    echo -e "${RED}[ERROR] Node.js no esta instalado.${NC}"
+    echo -e "${YELLOW}Por favor, instalalo usando apt o brew.${NC}"
+    return 1 2>/dev/null || true
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo -e "${CYAN}Instalando dependencias...${NC}"
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
-npm start
+echo -e "${GREEN}Iniciando Bot...${NC}"
+node src/index.js
