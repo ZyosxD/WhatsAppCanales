@@ -1,75 +1,82 @@
 import fs from 'fs';
+import path from 'path';
 import log from '../utils/logger.js';
 
-const DATA_FILE = 'data/estadisticas.json';
-
 class Estadisticas {
-  constructor() {
-    this.datos = {
-      mensajesRecibidos: 0,
-      mensajesEnviados: 0,
-      errores: 0,
-      reenviosExitosos: 0,
-      porHora: {},
-      sesionInicio: new Date().toISOString()
-    };
-    this.cargarDatos();
-  }
-
-  cargarDatos() {
-    try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
-      }
-    } catch (error) {
-      log.error('Error cargando estadísticas', error);
+    constructor() {
+        this.dataFile = path.resolve('data/estadisticas.json');
+        this.colaEscritura = Promise.resolve();
+        this.stats = {
+            mensajesRecibidos: 0,
+            mensajesEnviados: 0,
+            errores: 0,
+            reenviosExitosos: 0,
+            porHora: {},
+            sesionInicio: new Date().toISOString(),
+            alertas: { urgente: 0, oportunidad: 0, importante: 0 }
+        };
+        this.cargarDatos();
     }
-  }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
-    } catch (error) {
-      log.error('Error guardando estadísticas', error);
+    async cargarDatos() {
+        try {
+            if (fs.existsSync(this.dataFile)) {
+                const data = await fs.promises.readFile(this.dataFile, 'utf-8');
+                this.stats = { ...this.stats, ...JSON.parse(data), sesionInicio: new Date().toISOString() };
+            }
+        } catch (error) {
+            log.error('Error al cargar estadisticas', error);
+        }
     }
-  }
 
-  registrarMensajeRecibido() {
-    this.datos.mensajesRecibidos++;
-    this._registrarHora();
-    this.guardarDatos();
-  }
+    async guardarDatos() {
+        this.colaEscritura = this.colaEscritura.then(async () => {
+            try {
+                if (!fs.existsSync('data')) {
+                    await fs.promises.mkdir('data', { recursive: true });
+                }
+                await fs.promises.writeFile(this.dataFile, JSON.stringify(this.stats, null, 2), 'utf-8');
+            } catch (error) {
+                log.error('Error al guardar estadisticas', error);
+            }
+        });
+        return this.colaEscritura;
+    }
 
-  registrarMensajeEnviado() {
-    this.datos.mensajesEnviados++;
-    this.guardarDatos();
-  }
+    async registrarRecibido() {
+        this.stats.mensajesRecibidos++;
+        const hora = new Date().getHours().toString();
+        this.stats.porHora[hora] = (this.stats.porHora[hora] || 0) + 1;
+        await this.guardarDatos();
+    }
 
-  registrarError() {
-    this.datos.errores++;
-    this.guardarDatos();
-  }
+    async registrarEnviado() {
+        this.stats.mensajesEnviados++;
+        await this.guardarDatos();
+    }
 
-  registrarReenvio(exito) {
-      if (exito) {
-          this.datos.reenviosExitosos++;
-          this.datos.mensajesEnviados++;
-      } else {
-          this.datos.errores++;
-      }
-      this.guardarDatos();
-  }
+    async registrarError() {
+        this.stats.errores++;
+        await this.guardarDatos();
+    }
 
-  _registrarHora() {
-      const hora = new Date().getHours();
-      this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
-  }
+    async registrarReenvio(exito) {
+        if (exito) {
+            this.stats.reenviosExitosos++;
+        } else {
+            this.stats.errores++;
+        }
+        await this.guardarDatos();
+    }
 
-  obtenerEstadisticas() {
-      return this.datos;
-  }
+    async registrarAlerta(tipo) {
+        if (!this.stats.alertas) this.stats.alertas = { urgente: 0, oportunidad: 0, importante: 0 };
+        if (this.stats.alertas[tipo] !== undefined) {
+            this.stats.alertas[tipo]++;
+            await this.guardarDatos();
+        }
+    }
 }
 
-export default new Estadisticas();
+const estadisticas = new Estadisticas();
+export default estadisticas;

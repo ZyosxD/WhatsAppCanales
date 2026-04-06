@@ -1,0 +1,5 @@
+GUÍA COMPLETA BOT WHATSAPP CLIENTE
+
+1. ¿Qué es el Bot?
+2. ¿Qué puede hacer? (4 funciones principales)
+...

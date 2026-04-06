@@ -1,20 +1,8 @@
-HISTORIAL DE CAMBIOS
-====================
-
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
-
-v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
-
-v1.4.1
-- Validación estricta de Timezone.
-
-v1.4.0
-- Sistema de Formularios y Leads.
-- Alertas de palabras clave.
-- Mensajes programados.
+v1.0.0 - Inicial: Reenvío básico
+v1.1.0 - Reportes: Reporte diario, .env
+v1.2.0 - Anti-ban: Sistema de oleadas
+v1.3.0 - Directorio: Contactos por categoría
+v1.4.0 - Automatización: Mensajes programados, alertas, formularios
+v1.4.1 - Timezone: Zona horaria obligatoria
+v1.4.2 - Matrix: Launchers con efecto visual
+v1.4.3 - Control Humano: Notificación instantánea, pausas 7 días

@@ -1,39 +1,14 @@
-# Whatsapp Bot Empresarial v1.4.3
+# BOT DE WHATSAPP EMPRESARIAL v1.4.3
 
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+Bot de WhatsApp empresarial para empresas de servicios, ofreciendo reenvío, automatización y control de leads.
 
-## Características
+## Funcionalidades
+1. Distribución de contenido
+2. Respuestas automáticas
+3. Captura de leads
+4. Notificaciones instantáneas
+5. Control humano
+6. Reportes automáticos
+7. Mensajes programados
 
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
-
-## Requisitos
-
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
-
-## Instalación
-
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
-
-## Estructura
-
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+Ver la carpeta de documentos para más detalles comerciales y legales.

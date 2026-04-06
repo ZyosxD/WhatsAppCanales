@@ -1,0 +1,8 @@
+CONTRATO DE SERVICIO DE BOT DE WHATSAPP EMPRESARIAL
+
+Precios: $400 USD creación + $50 USD/mes mantenimiento.
+Duración: 3-6 meses mínimo.
+
+1. El Desarrollador provee el servicio de Bot alojado en la nube.
+2. Limitación de responsabilidad aplicable por caídas de WhatsApp o servidor.
+...
