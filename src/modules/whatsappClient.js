@@ -1,5 +1,5 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
 
@@ -101,7 +101,7 @@ class WhatsAppClient {
       await this.client.sendMessage(id, texto);
       return true;
     } catch (error) {
-      log.error(`Error enviando mensaje a ${id}`, error);
+      log.error(`Error enviando mensaje a ${log.redact(id)}`, error);
       return false;
     }
   }
@@ -112,11 +112,50 @@ class WhatsAppClient {
             await msg.forward(id);
             return true;
         } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
+            log.error(`Error reenviando mensaje a ${log.redact(id)}`, error);
             if(msg.body) {
                 return await this.enviarMensaje(id, msg.body);
             }
             return false;
+        }
+    }
+
+    async enviarMedia(id, media, options = {}) {
+        if (!this.ready) throw new Error('Cliente no está listo');
+        try {
+            await this.client.sendMessage(id, media, options);
+            return true;
+        } catch (error) {
+            log.error(`Error enviando media a ${log.redact(id)}`, error);
+            return false;
+        }
+    }
+
+    async descargarMedia(msg) {
+        if (!msg.hasMedia) return null;
+        try {
+            const media = await msg.downloadMedia();
+            return media;
+        } catch (error) {
+            log.error(`Error descargando media`, error);
+            return null;
+        }
+    }
+
+    async obtenerInfoGrupo(id) {
+        if (!this.ready) throw new Error('Cliente no está listo');
+        try {
+            const chat = await this.client.getChatById(id);
+            if (!chat.isGroup) return null;
+            return {
+                id: chat.id._serialized,
+                nombre: chat.name,
+                participantes: chat.participants?.length || 0,
+                desc: chat.description,
+            };
+        } catch (error) {
+            log.error(`Error obteniendo info del grupo ${log.redact(id)}`, error);
+            return null;
         }
     }
 

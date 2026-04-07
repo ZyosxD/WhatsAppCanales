@@ -4,7 +4,7 @@ import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
 // TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -16,6 +16,7 @@ class ReenvioManager {
       gruposDestino: [],
       activo: false
     };
+    this.colaEscritura = Promise.resolve();
     this.cargarConfiguracion();
     this.colaMensajes = [];
     this.procesando = false;
@@ -33,11 +34,11 @@ class ReenvioManager {
   }
 
   guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de reenvío', error);
-    }
+      this.colaEscritura = this.colaEscritura.then(() => {
+          return fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2)).catch(error => {
+              log.error('Error guardando configuración de reenvío', error);
+          });
+      });
   }
 
   setConfig(origenId, origenNombre, grupos) {
@@ -75,8 +76,11 @@ class ReenvioManager {
     this.procesando = true;
     const mensaje = this.colaMensajes.shift();
 
+    const isText = typeof mensaje.body === 'string' && mensaje.body.length > 0;
+    const msgTypeLabel = isText ? '[Texto]' : '[Media]';
+
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    log.info(`Mensaje: ${msgTypeLabel}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
@@ -96,10 +100,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            estadisticas.registrarReenvio(false);
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);

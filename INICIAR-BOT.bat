@@ -1,34 +1,45 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
+setlocal EnableDelayedExpansion
 color 0a
 mode con: cols=120 lines=35
+
 chcp 65001 >nul
 
-:check_node
+echo Comprobando Node.js...
 node -v >nul 2>&1
 if %errorlevel% neq 0 (
     echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
     pause
-    exit
+    exit /b
 )
 
-if not exist node_modules (
-    echo [INFO] Instalando dependencias...
-    call npm install
+:: Efecto Matrix
+for /L %%A in (1,1,30) do (
+    set "line="
+    for /L %%B in (1,1,120) do (
+        set /a "rand=!random! %% 2"
+        set "line=!line!!rand!"
+    )
+    echo !line!
 )
-
+timeout /t 1 /nobreak >nul
 cls
+
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo  _       __          __           ___               ____        __
+echo ^| ^|     / /_  __    / /_____     /   ^|  ____  ____ / __ \____  / /_
+echo ^| ^| /^| / / / / /   / __/ __ \   / /^| ^| / __ \/ __ \ / / / __ \/ __/
+echo ^| ^|/^| / /_/ /   / /_/ /_/ /  / ___ ^|/ /_/ / /_/ / /_/ / /_/ / /_
+echo ^|__/^|__/\__, /    \__/\____/  /_/  ^|_^| .___/\____/_____/\____/\__/
+echo        /____/                       /_/
 echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
 echo.
 
-call npm start
+if not exist "node_modules\" (
+    echo Instalando dependencias...
+    npm install
+)
+
+echo Iniciando...
+npm start
 pause

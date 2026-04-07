@@ -7,6 +7,7 @@ const DATA_FILE = 'data/leads.json';
 
 class FormulariosLeads {
   constructor() {
+    this.MAX_LENGTH = 500;
     this.formularios = [
         {
           id: 'migracion',
@@ -20,13 +21,16 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre' },
+                 { id: 'telefono', pregunta: '¿Cuál es tu *número de teléfono*?', tipo: 'texto', validacion: 'telefono' },
+                 { id: 'email', pregunta: '¿Cuál es tu *correo electrónico*?', tipo: 'texto', validacion: 'email' },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
             ]
         }
     ];
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -42,9 +46,11 @@ class FormulariosLeads {
   }
 
   guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+      this.colaEscritura = this.colaEscritura.then(() => {
+          return fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2)).catch(error => {
+              log.error('Error guardando leads', error);
+          });
+      });
   }
 
   tieneSesionActiva(from) {
@@ -76,16 +82,32 @@ class FormulariosLeads {
       const form = this.formularios.find(f => f.id === sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
       let respuesta = mensajeBody.trim();
 
+      if (respuesta.length > this.MAX_LENGTH) {
+          return `La respuesta es demasiado larga. Por favor, resume en menos de ${this.MAX_LENGTH} caracteres.`;
+      }
+
+      if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+          return `Por favor ingresa un nombre válido (mínimo 3 caracteres).`;
+      }
+      if (campoActual.validacion === 'telefono' && !/^[+]*[(]{0,1}[0-9]{1,4}[)]{0,1}[-\s\./0-9]*$/.test(respuesta)) {
+          return `Por favor ingresa un número de teléfono válido.`;
+      }
+      if (campoActual.validacion === 'email' && !/^\S+@\S+\.\S+$/.test(respuesta)) {
+          return `Por favor ingresa un correo electrónico válido.`;
+      }
+
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return `Por favor selecciona un número válido de la lista.`;
               }
+          } else if (!campoActual.opciones.includes(respuesta)) {
+              return `Por favor selecciona una de las opciones válidas o escribe el número.`;
           }
       }
 

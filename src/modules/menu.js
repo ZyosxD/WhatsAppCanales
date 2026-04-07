@@ -2,6 +2,7 @@ import inquirer from 'inquirer';
 import chalk from 'chalk';
 import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
+import fs from 'fs';
 import reenvioManager from './reenvio.js';
 import estadisticas from './estadisticas.js';
 import reportes from './reportes.js';
@@ -26,7 +27,7 @@ class Menu {
 
           new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
           { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
+          { name: '📝 Formularios / Leads', value: 'menu_leads' },
           { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
 
           new inquirer.Separator('─── INFORMACIÓN ───'),
@@ -51,13 +52,12 @@ class Menu {
         await this.configurarDestino();
         break;
       case 'toggle_reenvio':
-        const estado = reenvioManager.toggleActivo();
+        const estado = await reenvioManager.toggleActivo();
         log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
         await this.pausa();
         break;
-      case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+      case 'menu_leads':
+          await this.menuLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -166,13 +166,49 @@ class Menu {
                   type: 'list',
                   name: 'id',
                   message: 'Seleccione contacto a reactivar:',
-                  choices: paused.map(c => ({ name: `${c.nombre} (${c.diasPausa}d) - ${c.motivo}`, value: c.id }))
+                  choices: paused.map(c => ({ name: `${c.nombre} (${c.diasPausa}d) - ${c.motivo}`, value: c.oderId || c.id }))
               }
           ]);
 
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
+          await controlHumano.reactivarContacto(sel.id);
           log.success('Contacto reactivado.');
+          await this.pausa();
+      }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Menú Leads:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '📤 Exportar leads', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          try {
+              const leads = formulariosLeads.leads;
+              if (leads.length === 0) {
+                  log.info('No hay leads para exportar.');
+              } else {
+                  let csv = 'ID,Formulario,Fecha,Nombre,Telefono\n';
+                  leads.forEach(l => {
+                      csv += `${l.id},${l.formulario},${l.fechaCaptura},${l.contacto?.nombre || ''},${l.contacto?.numero || ''}\n`;
+                  });
+                  await fs.promises.writeFile('leads_export.csv', csv);
+                  log.success('Leads exportados a leads_export.csv');
+              }
+          } catch (e) {
+              log.error('Error exportando leads', e);
+          }
           await this.pausa();
       }
   }

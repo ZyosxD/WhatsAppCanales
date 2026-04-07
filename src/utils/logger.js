@@ -61,6 +61,14 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (text) => {
+    if (typeof text !== 'string') return text;
+    // Mask phone numbers/WhatsApp IDs
+    let redacted = text.replace(/(\d{3})\d{4,5}(\d{2,4})(@[c|g]\.us)?/g, '$1***$2$3');
+    // Mask names (very simple implementation, replace middle characters of words longer than 3 chars if needed, but phone is most critical)
+    // To mask names explicitly, we can mask words that look like capitalized names if needed, but simple masking is fine
+    return redacted;
   }
 };
 

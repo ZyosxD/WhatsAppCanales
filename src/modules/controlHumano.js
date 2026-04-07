@@ -13,6 +13,7 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -30,14 +31,14 @@ class ControlHumano {
   }
 
   guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+      this.colaEscritura = this.colaEscritura.then(() => {
+          return fs.promises.writeFile(DATA_FILE, JSON.stringify({
+              config: this.config,
+              contactosEnPausa: this.contactosEnPausa
+          }, null, 2)).catch(error => {
+              log.error('Error guardando control humano', error);
+          });
+      });
   }
 
   estaEnPausa(from) {
@@ -59,6 +60,7 @@ class ControlHumano {
       hasta.setDate(hasta.getDate() + diasPausa);
 
       this.contactosEnPausa[from] = {
+          oderId: from,
           id: from,
           nombre,
           motivo,
@@ -67,7 +69,7 @@ class ControlHumano {
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -98,6 +100,38 @@ class ControlHumano {
                           `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
        }
+  }
+
+  reactivarContacto(oderId) {
+      if (this.contactosEnPausa[oderId]) {
+          delete this.contactosEnPausa[oderId];
+          this.guardarDatos();
+      }
+  }
+
+  extenderPausa(oderId, diasExtra) {
+      const pausa = this.contactosEnPausa[oderId];
+      if (pausa) {
+          const hasta = new Date(pausa.hasta);
+          hasta.setDate(hasta.getDate() + diasExtra);
+          pausa.hasta = hasta.toISOString();
+          pausa.diasPausa += diasExtra;
+          this.guardarDatos();
+      }
+  }
+
+  listarContactosEnPausa() {
+      return this.contactosEnPausa;
+  }
+
+  setDiasPausa(dias) {
+      this.config.diasPausaDefault = dias;
+      this.guardarDatos();
+  }
+
+  setNotificacionInstantanea(bool) {
+      this.config.notificarInstantaneo = bool;
+      this.guardarDatos();
   }
 }
 
