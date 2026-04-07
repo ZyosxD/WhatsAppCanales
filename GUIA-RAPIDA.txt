@@ -1,26 +1,8 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+# Guía Rápida
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
-
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
-
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
-
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
-
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+1. Requisitos Previos: Node.js 18+ instalado.
+2. Copie `.env.example` a `.env` y configure `TIMEZONE`.
+3. Windows: Ejecute `INICIAR-BOT.bat`. Linux/Mac: `./iniciar-bot.sh`.
+4. Escanee el código QR que aparece en la terminal.
+5. Siga el menú interactivo para configurar grupos, reenvíos, programar mensajes y configurar alertas.
+6. Problemas? Revise la consola para logs de depuración o los archivos de error en `logs/`.

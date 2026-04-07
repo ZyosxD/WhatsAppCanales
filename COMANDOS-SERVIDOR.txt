@@ -1,29 +1,11 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+# Comandos de Servidor
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
-
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
-
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
-
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
-
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
-
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
-
-7. Ver logs
-   pm2 logs whatsapp-bot
+- Requisitos: Ubuntu Server, 1GB RAM, Node.js 18 LTS
+- Instalación:
+  `sudo apt install nodejs npm libnss3 libxss1 libasound2 libatk-bridge2.0-0 libgtk-3-0`
+- Clonar/Subir bot
+- `npm install`
+- Instalar PM2: `npm install -g pm2`
+- Ejecutar: `pm2 start ecosystem.config.cjs`
+- Ver Logs: `pm2 logs whatsapp-bot`
+- Guardar inicio automático: `pm2 startup` && `pm2 save`

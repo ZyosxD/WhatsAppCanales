@@ -1,0 +1,18 @@
+# GUÍA COMPLETA DEL BOT DE WHATSAPP PARA EL CLIENTE
+
+1. **¿Qué es el Bot?**
+   Una herramienta automatizada de inteligencia artificial y menú.
+2. **Funciones Principales**
+   - Responde automáticamente.
+   - Captura leads.
+   - Envía alertas urgentes.
+   - Reenvía mensajes a diferentes grupos.
+3. **¿Qué necesita?**
+   Una línea de WhatsApp Business y definir su embudo de ventas.
+4. **Implementación:** Toma 3 semanas.
+5. **Día a Día:** Monitoreo y pausas manuales.
+6. **Ahorro de Tiempo:** Aproximadamente 36 horas al mes.
+7. **Limitaciones:** Políticas Anti-Spam de WhatsApp.
+8. **FAQs:** (Ej. ¿Me pueden banear? Se mitigó el riesgo con retrasos).
+9. **Formularios:** Usa preguntas conversacionales con validación.
+10. **Soporte:** Contáctenos en los horarios definidos en su contrato.
