@@ -1,0 +1,34 @@
+# Guía Completa del Bot de WhatsApp para Clientes
+
+## 1. ¿Qué es el Bot?
+Es un asistente virtual diseñado para automatizar ventas, respuestas y reenvíos 24/7.
+
+## 2. ¿Qué puede hacer?
+- Reenvío Automático
+- Captura de Leads
+- Respuestas Automáticas
+- Control Humano y Notificaciones
+
+## 3. Funcionalidades Detalladas
+Ofrece un menú CLI interactivo para gestión y visualización de datos estadísticos.
+
+## 4. ¿Qué necesitas para empezar?
+Solo un número de WhatsApp (preferiblemente Business) y definir tus formularios.
+
+## 5. Proceso de Implementación
+Toma aproximadamente 3 semanas desde la firma hasta el despliegue.
+
+## 6. Cómo funciona día a día
+El bot opera sin intervención, usted solo responde cuando un usuario lo requiere.
+
+## 7. Limitaciones
+La velocidad de envíos masivos está controlada (anti-ban) intencionalmente.
+
+## 8. Ahorro de tiempo
+Promedio de 36 horas al mes en atención básica al cliente.
+
+## 9. FAQs (Preguntas Frecuentes)
+Q: ¿Me pueden banear? A: El bot incluye anti-ban, pero envíos agresivos siempre tienen riesgo.
+
+## 10. Soporte
+Contacto: soporte@ejemplo.com

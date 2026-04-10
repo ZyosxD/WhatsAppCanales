@@ -1,10 +1,8 @@
 import fs from 'fs';
-import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
+import estadisticas from './estadisticas.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -23,9 +21,14 @@ class ReenvioManager {
 
   cargarConfiguracion() {
     try {
+      if (!fs.existsSync('data')) {
+          fs.mkdirSync('data');
+      }
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.config = JSON.parse(data);
+        if (data.trim()) {
+            this.config = JSON.parse(data);
+        }
       }
     } catch (error) {
       log.error('Error cargando configuración de reenvío', error);
@@ -34,7 +37,9 @@ class ReenvioManager {
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      this.colaEscritura = (this.colaEscritura || Promise.resolve()).then(async () => {
+         await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+      });
     } catch (error) {
       log.error('Error guardando configuración de reenvío', error);
     }
@@ -54,15 +59,15 @@ class ReenvioManager {
   }
 
   async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
     if (!this.config.activo) return;
     if (mensaje.from !== this.config.canalOrigenId) return;
 
     log.info(`Nuevo mensaje detectado en canal: ${this.config.canalOrigenNombre}`);
     this.colaMensajes.push(mensaje);
 
+    // Trigger process background loop
     if (!this.procesando) {
-        this.procesarCola();
+        this.procesarCola(); // NO AWAIT, delegates to background loop
     }
   }
 
@@ -76,7 +81,8 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    const msgTypeLabel = (typeof mensaje.body === 'string' && mensaje.body.trim()) ? '[Texto]' : '[Media]';
+    log.info(`Mensaje a reenviar: ${msgTypeLabel}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
@@ -88,7 +94,7 @@ class ReenvioManager {
     for (let i = 0; i < this.config.gruposDestino.length; i++) {
         const grupo = this.config.gruposDestino[i];
 
-        // Anti-ban preparation
+        // Anti-ban preparation delay
         await antiBan.prepararEnvio();
 
         // Send
@@ -96,10 +102,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            estadisticas.registrarReenvio(false);
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
@@ -113,6 +119,7 @@ class ReenvioManager {
     log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
     log.separador();
 
+    // Next iteration
     this.procesarCola();
   }
 }

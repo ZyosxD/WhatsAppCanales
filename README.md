@@ -1,39 +1,11 @@
-# Whatsapp Bot Empresarial v1.4.3
-
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+# WhatsApp Bot Empresarial v1.4.3
+Bot de WhatsApp completo para empresas de servicios, con funciones de distribución masiva, captura de leads, control humano y métricas.
 
 ## Características
+- **Reenvío Masivo**: Distribuye mensajes de canales a múltiples grupos con protección anti-ban.
+- **Formularios & Leads**: Captura datos automáticamente y notifica a los asesores.
+- **Control Humano**: Permite pausar el bot de forma temporal para atención manual.
+- **Respuestas Automáticas**: Menú interactivo con detección de palabras clave e inteligencia artificial.
+- **Estadísticas & Reportes**: Seguimiento del rendimiento del bot con informes diarios.
 
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
-
-## Requisitos
-
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
-
-## Instalación
-
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
-
-## Estructura
-
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+Consulte la \`GUIA-RAPIDA.txt\` y \`COMANDOS-SERVIDOR.txt\` para instrucciones detalladas.

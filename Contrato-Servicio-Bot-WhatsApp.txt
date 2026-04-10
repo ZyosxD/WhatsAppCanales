@@ -1,0 +1,14 @@
+# Contrato de Servicio de Bot de WhatsApp
+
+1. Objeto del Contrato: Creación y mantenimiento de Bot de WhatsApp Empresarial.
+2. Costos: El costo de creación inicial es de $400 USD. El mantenimiento mensual es de $50 USD.
+3. Duración: Contrato mínimo de 3 a 6 meses.
+4. Terminación: Cancelación anticipada requiere el pago de los meses restantes del periodo mínimo.
+5. Limitación de Responsabilidad: El desarrollador no se hace responsable por caídas del servidor de terceros o baneos de Meta.
+6. Propiedad Intelectual: El código fuente es propiedad exclusiva del desarrollador.
+7. Licencia: La licencia de uso exclusivo del código tiene un costo adicional.
+8. Soporte Técnico: Incluido durante el mantenimiento mensual.
+9. Modificaciones: Sujetas a cotización adicional si exceden el alcance.
+10. Confidencialidad: Los datos de leads y contactos son privados del cliente.
+11. Suspensión: El servicio puede ser pausado por falta de pago.
+12. Firmas: [Firma del Cliente] - [Firma del Desarrollador]
