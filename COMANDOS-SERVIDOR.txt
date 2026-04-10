@@ -1,29 +1,18 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+# COMANDOS DE SERVIDOR Y DEPLOYMENT
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+## Instalación en Servidor VPS (Ubuntu/Debian)
+1. Instalar dependencias:
+   sudo apt update
+   sudo apt install -y nodejs npm curl
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
-
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
-
-4. Instalar PM2 (Gestor de procesos)
+2. Instalar PM2 para 24/7:
    sudo npm install -g pm2
 
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
-
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
+3. Ejecutar bot:
    pm2 start ecosystem.config.cjs
    pm2 save
    pm2 startup
 
-7. Ver logs
-   pm2 logs whatsapp-bot
+## Monitoreo
+- Ver logs en vivo: pm2 logs whatsapp-bot
+- Ver estado: pm2 status

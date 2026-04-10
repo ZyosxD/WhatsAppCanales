@@ -3,50 +3,90 @@ import whatsappClient from './whatsappClient.js';
 import estadisticas from './estadisticas.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
+import fs from 'fs';
 
-class Reportes {
+class ReportesDiarios {
   constructor() {
-    this.iniciarCron();
+    this.iniciarProgramacion();
   }
 
-  iniciarCron() {
-    const { horaReporte, minutoReporte } = ENV.horarios;
-    const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
+  iniciarProgramacion() {
+    if (!ENV.admin.numero || !ENV.horarios.timezone) {
+      log.warn('Reportes diarios desactivados: Falta ADMIN_NUMERO o TIMEZONE.');
+      return;
+    }
 
-    cron.schedule(cronExpression, () => {
-        this.generarYEnviarReporte();
+    const min = ENV.horarios.minutoReporte;
+    const hr = ENV.horarios.horaReporte;
+
+    log.info(`Programando reporte diario para las ${hr}:${min} (${ENV.horarios.timezone})`);
+
+    // node-cron syntax: min hr * * *
+    cron.schedule(`${min} ${hr} * * *`, async () => {
+      await this.enviarReporte();
+    }, {
+      scheduled: true,
+      timezone: ENV.horarios.timezone
     });
-
-    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
   }
 
-  async generarYEnviarReporte() {
+  calcularUptime() {
+      const stats = estadisticas.obtenerEstadisticas();
+      const inicio = new Date(stats.sesionInicio);
+      const ahora = new Date();
+
+      const diffMs = ahora - inicio;
+      const days = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      return { days, hours };
+  }
+
+  async enviarReporte() {
+    try {
       log.info('Generando reporte diario...');
       const stats = estadisticas.obtenerEstadisticas();
+      const uptime = this.calcularUptime();
 
-      let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
-      reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
-      reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
-      reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
 
-      reporte += `⏱️ *Actividad por hora:*\n`;
-      for (const hora in stats.porHora) {
-          const count = stats.porHora[hora];
-          const bar = '█'.repeat(Math.min(count, 10));
-          reporte += `  ${hora}:00 ${bar} ${count}\n`;
-      }
+      let graph = '';
+      const porHora = stats.porHora || {};
+      Object.keys(porHora).sort((a,b) => parseInt(a) - parseInt(b)).forEach(h => {
+          const ampm = parseInt(h) >= 12 ? 'PM' : 'AM';
+          let hr12 = parseInt(h) % 12;
+          if (hr12 === 0) hr12 = 12;
+          const label = `${hr12} ${ampm}`;
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+          const barsCount = Math.min(porHora[h], 20); // Cap visuals
+          const bars = '█'.repeat(barsCount);
+          graph += `  ${label}: ${bars} ${porHora[h]}\n`;
+      });
 
-      if (ENV.admin.numero) {
-           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-           await whatsappClient.enviarMensaje(numeroAdmin, reporte);
-           log.success('Reporte enviado al admin');
-      } else {
-          log.warn('No se pudo enviar reporte: ADMIN_NUMERO no configurado');
-      }
+      const today = new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric', timeZone: ENV.horarios.timezone });
+
+      const pkg = JSON.parse(fs.readFileSync('package.json', 'utf8'));
+
+      const reporteStr =
+`📊 *REPORTE DIARIO* - ${today}
+
+📨 Mensajes recibidos: ${stats.mensajesRecibidos}
+📤 Mensajes enviados: ${stats.mensajesEnviados}
+❌ Errores: ${stats.errores}
+✅ Reenvíos exitosos: ${stats.reenviosExitosos}
+
+⏱️ *Actividad por hora:*
+${graph || '  Sin actividad registrada hoy.'}
+
+⏳ Uptime: ${uptime.days} días y ${uptime.hours} horas.
+🤖 WhatsApp Bot v${pkg.version}`;
+
+      await whatsappClient.enviarMensaje(numeroAdmin, reporteStr);
+      log.success('Reporte diario enviado al administrador.');
+
+    } catch (error) {
+      log.error('Error enviando reporte diario', error);
+    }
   }
 }
 
-export default new Reportes();
+export default new ReportesDiarios();

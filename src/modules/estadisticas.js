@@ -18,10 +18,15 @@ class Estadisticas {
 
   cargarDatos() {
     try {
+      if (!fs.existsSync('data')) {
+          fs.mkdirSync('data');
+      }
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
+        if (data.trim()) {
+            const saved = JSON.parse(data);
+            this.datos = { ...this.datos, ...saved };
+        }
       }
     } catch (error) {
       log.error('Error cargando estadísticas', error);
@@ -30,7 +35,9 @@ class Estadisticas {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      this.colaEscritura = (this.colaEscritura || Promise.resolve()).then(async () => {
+         await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      });
     } catch (error) {
       log.error('Error guardando estadísticas', error);
     }
