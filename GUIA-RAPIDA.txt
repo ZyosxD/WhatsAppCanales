@@ -1,26 +1,21 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+GUIA RAPIDA - WHATSAPP BOT v1.4.3
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+1. Requisitos:
+   - Node.js 18 o superior.
+   - Chrome o Chromium.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+2. Configuración Inicial:
+   - Copie `.env.example` a `.env`.
+   - Configure la variable obligatoria TIMEZONE (ej: America/Denver).
+   - Opcionalmente configure su ADMIN_NUMERO.
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+3. Ejecución:
+   - Windows: Doble clic en `INICIAR-BOT.bat`.
+   - Linux/Mac: Ejecute `./iniciar-bot.sh`.
+   - Escanee el código QR con WhatsApp en su dispositivo vinculado.
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+4. Funcionamiento General:
+   - El bot reenviará mensajes automáticamente de los canales y grupos configurados.
+   - Atenderá chats privados con respuestas automáticas, exceptuando si están en estado de pausa.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+Consulte la documentación en el código para más detalles de personalización.

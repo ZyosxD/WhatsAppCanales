@@ -1,39 +1,21 @@
-# Whatsapp Bot Empresarial v1.4.3
+# WhatsApp Bot Empresarial v1.4.3
 
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+Bot de WhatsApp completo para empresas de servicios. Automatiza distribución de contenido, respuestas automáticas, captura de leads, notificaciones y más.
 
-## Características
-
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
-
-## Requisitos
-
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
-
-## Instalación
-
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
+## Características Principales
+1. **Distribución de contenido**: Reenvía publicaciones de un canal a múltiples grupos.
+2. **Respuestas automáticas**: Menú interactivo 24/7.
+3. **Captura de leads**: Formularios conversacionales.
+4. **Notificaciones instantáneas**: Alertas para el administrador.
+5. **Control humano**: Pausas automatizadas.
+6. **Reportes automáticos**: Resumen diario.
+7. **Mensajes programados**: Envío en fecha y hora específica.
 
 ## Estructura
+- `src/index.js`: Punto de entrada principal.
+- `src/modules/`: Módulos lógicos del bot.
+- `src/utils/`: Utilidades comunes.
+- `data/`: Persistencia de datos JSON.
+- `logs/`: Archivos de registro.
 
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+Consulte la `GUIA-RAPIDA.txt` para instrucciones de uso.

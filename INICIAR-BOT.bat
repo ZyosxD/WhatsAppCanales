@@ -1,34 +1,39 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
+chcp 65001 >nul
 color 0a
 mode con: cols=120 lines=35
-chcp 65001 >nul
 
-:check_node
+echo ===============================================================================
+echo     _       ___       ___  ___________  _____  ___  ____  ____   ____  ____  ____
+echo    ^| ^|     / / /      / ^| ^|____   ____^|/ ___/ /   ^| ^|    \^|    \ ^| __ \^| __ \^|    \
+echo    ^| ^| /^| / / /_     /  ^|   / / / /    \__ \ / /^| ^| ^|  __/^|  __/^| ^|_\ ^| ^|_\ ^|  __/^|
+echo    ^| ^|/ ^|/ / __ \   / /^| ^|  / / / /    ___/ // ___ ^|^| ^|   ^| ^|   ^|  __/ ^|  __/ ^|   ^|
+echo    ^|___/^|__/_/ /_/  /_/ ^|_^| /_/ /_/    /____//_/  ^|_^|_^|   ^|_^|   ^|_^|    ^|_^|   ^|_^|   ^|
+echo ===============================================================================
+echo.
+echo Iniciando entorno virtual y verificando dependencias...
+echo.
+
 node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
+    echo Error: Node.js no está instalado. Por favor instala la version 18 o superior.
     pause
     exit
 )
 
 if not exist node_modules (
-    echo [INFO] Instalando dependencias...
+    echo Instalando dependencias (node_modules)...
     call npm install
 )
 
-cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo [MATRIX LOADING] 01010100 01101111 01100100 01101111 00100000 01101100 01101001 01110011 01110100 01101111
 echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
+echo ==================================
+echo   Iniciando WhatsApp Bot v1.4.3...
+echo ==================================
 echo.
 
-call npm start
+npm start
+
 pause

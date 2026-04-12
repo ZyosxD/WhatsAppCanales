@@ -1,29 +1,19 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+COMANDOS SERVIDOR - WHATSAPP BOT v1.4.3
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+Requisitos del Servidor:
+- Mínimo 1GB RAM, recomendado 2GB+.
+- Node.js >= 18 LTS.
+- Puppeteer requiere dependencias de sistema para Chrome headless.
+  En Ubuntu: `sudo apt install chromium-browser` u otras dependencias.
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
+Pasos de Despliegue:
+1. Suba el código a su VPS (scp, git, etc.).
+2. Ejecute `npm install`.
+3. Copie y configure `.env`.
+4. Ejecute `npm run pm2:start`.
 
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
-
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
-
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
-
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
-
-7. Ver logs
-   pm2 logs whatsapp-bot
+Monitoreo:
+- Ver logs: `pm2 logs whatsapp-bot`
+- Detener: `pm2 stop whatsapp-bot`
+- Reiniciar: `pm2 restart whatsapp-bot`
+- Auto-inicio en reinicios: `pm2 startup` y `pm2 save`.
