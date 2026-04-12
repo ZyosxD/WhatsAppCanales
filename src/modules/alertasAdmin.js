@@ -1,4 +1,7 @@
-import log from '../utils/logger.js';
+import { log } from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
+import { whatsappClient } from './whatsappClient.js';
+import { estadisticas } from './estadisticas.js';
 
 class AlertasAdmin {
   constructor() {
@@ -14,45 +17,68 @@ class AlertasAdmin {
       'quiero contratar', 'me interesa', 'cuanto cuesta',
       'precio', 'cotizacion', 'presupuesto'
     ];
+    this.cooldowns = new Map();
   }
 
-  // Need to inject controlHumano dependency or use it
-  setControlHumano(ch) {
-      this.controlHumano = ch;
+  enHorarioSilencioso() {
+    if (!ENV.horarios.silencioInicio || !ENV.horarios.silencioFin) return false;
+    const opts = { hour: 'numeric', hourCycle: 'h23' };
+    if (ENV.horarios.timezone) {
+        opts.timeZone = ENV.horarios.timezone;
+    }
+    const formatter = new Intl.DateTimeFormat('en-US', opts);
+    let horaActualStr = formatter.format(new Date());
+    if (horaActualStr === '24') horaActualStr = '00';
+    const horaActual = parseInt(horaActualStr, 10);
+
+    const inicio = parseInt(ENV.horarios.silencioInicio, 10);
+    const fin = parseInt(ENV.horarios.silencioFin, 10);
+
+    if (inicio > fin) {
+       return horaActual >= inicio || horaActual < fin;
+    } else {
+       return horaActual >= inicio && horaActual < fin;
+    }
   }
 
   async procesarMensaje(mensaje, contacto) {
-      if (!mensaje.body) return null;
-      const body = mensaje.body.toLowerCase();
+    if (!mensaje || !mensaje.body || typeof mensaje.body !== 'string') return null;
 
-      let tipo = null;
-      let palabrasEncontradas = [];
+    // Check cooldown per contact
+    const ahora = Date.now();
+    const ultimo = this.cooldowns.get(mensaje.from);
+    if (ultimo && (ahora - ultimo) < 5 * 60000) {
+       return null; // 5 min cooldown for alerts
+    }
 
-      // Check Urgent
-      const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
-      if (urgentes.length > 0) {
-          tipo = 'urgente';
-          palabrasEncontradas = urgentes;
-      }
-      // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
-      }
+    const lower = mensaje.body.toLowerCase();
 
-      if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+    // Evaluar categorías secuencialmente con single-pass filter checks
+    const esUrgente = this.palabrasUrgentes.filter(p => lower.includes(p)).length > 0;
+    if (esUrgente) {
+       this.cooldowns.set(mensaje.from, ahora);
+       return { tipo: 'urgente' };
+    }
 
-          return { tipo, palabras: palabrasEncontradas };
-      }
+    const esOportunidad = this.palabrasOportunidad.filter(p => lower.includes(p)).length > 0;
+    if (esOportunidad) {
+       this.cooldowns.set(mensaje.from, ahora);
+       if (!this.enHorarioSilencioso() && ENV.admin.numero) {
+          const num = mensaje.from.split('@')[0];
+          await whatsappClient.enviarMensaje(`${ENV.admin.numero}@c.us`, `💼 *Oportunidad Detectada*\n\nNúmero: ${num}\nMensaje: "${mensaje.body}"\nLink: wa.me/${num}`);
+       }
+       return { tipo: 'oportunidad' };
+    }
 
-      return null;
+    const esImportante = this.palabrasImportantes.filter(p => lower.includes(p)).length > 0;
+    if (esImportante) {
+       this.cooldowns.set(mensaje.from, ahora);
+       log.warn(`Mensaje importante detectado de ${log.redact(mensaje.from)}`);
+       return { tipo: 'importante' };
+    }
+
+    return null;
   }
 }
 
-export default new AlertasAdmin();
+export const alertasAdmin = new AlertasAdmin();

@@ -1,89 +1,107 @@
-import fs from 'fs';
-import cron from 'node-cron';
-import whatsappClient from './whatsappClient.js';
-import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/mensajes-programados.json';
+import fs from 'fs/promises';
+import { log } from '../utils/logger.js';
+import { whatsappClient } from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
 
 class MensajesProgramados {
   constructor() {
-    this.programaciones = [];
-    this.cargarDatos();
-    this.iniciarChecker();
+    this.dataFile = 'data/mensajes-programados.json';
+    this.programados = [];
+    this.intervalId = null;
+    this.colaEscritura = Promise.resolve();
   }
 
-  cargarDatos() {
+  async inicializar() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.programaciones = JSON.parse(data);
-      }
+      const data = await fs.readFile(this.dataFile, 'utf8');
+      this.programados = JSON.parse(data);
     } catch (error) {
-      log.error('Error cargando mensajes programados', error);
-    }
-  }
-
-  guardarDatos() {
-      try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
-      } catch (error) {
-        log.error('Error guardando mensajes programados', error);
+      if (error.code !== 'ENOENT') {
+        log.error('Error inicializando mensajes programados', error);
       }
+    }
+    this.iniciarProcesador();
   }
 
-  iniciarChecker() {
-      // Check every minute
-      cron.schedule('* * * * *', () => {
-          this.verificarMensajes();
-      });
-      log.info('Sistema de mensajes programados iniciado');
+  async guardar() {
+    this.colaEscritura = this.colaEscritura.then(() =>
+      fs.writeFile(this.dataFile, JSON.stringify(this.programados, null, 2), 'utf8')
+    ).catch(err => log.error('Error guardando mensajes programados', err));
+    return this.colaEscritura;
   }
 
-  async verificarMensajes() {
-      const ahora = new Date();
+  _getNowZoned() {
+    const ahora = new Date();
 
-      for (const prog of this.programaciones) {
+    let optsDate = { year: 'numeric', month: '2-digit', day: '2-digit' };
+    let optsTime = { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' };
+
+    if (ENV.horarios.timezone && ENV.horarios.timezone !== '') {
+       optsDate.timeZone = ENV.horarios.timezone;
+       optsTime.timeZone = ENV.horarios.timezone;
+    }
+
+    const dtfDate = new Intl.DateTimeFormat('en-CA', optsDate); // YYYY-MM-DD
+    const dtfTime = new Intl.DateTimeFormat('en-US', optsTime);
+
+    const dateStr = dtfDate.format(ahora);
+    let timeStr = dtfTime.format(ahora);
+    if (timeStr.startsWith('24')) {
+        timeStr = '00' + timeStr.substring(2);
+    }
+    return { now: ahora, dateStr, timeStr };
+  }
+
+  iniciarProcesador() {
+    if (this.intervalId) clearInterval(this.intervalId);
+
+    // Revisar cada minuto
+    this.intervalId = setInterval(async () => {
+       const { dateStr, timeStr } = this._getNowZoned();
+
+       for (const prog of this.programados) {
           if (!prog.activo) continue;
 
-          let enviar = false;
-
+          let debeEjecutar = false;
           if (prog.recurrente) {
-              // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
-              }
-          } else {
-              // Specific date/time
-              const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
-                  enviar = true;
-              }
+             if (prog.horaRecurrente === timeStr) debeEjecutar = true;
+          } else if (prog.fechaHora) {
+             const progDate = prog.fechaHora.substring(0, 10);
+             const progTime = prog.fechaHora.substring(11, 16);
+             if (progDate === dateStr && progTime === timeStr) debeEjecutar = true;
           }
 
-          if (enviar) {
-              await this.ejecutarEnvio(prog);
+          if (debeEjecutar) {
+             await this.ejecutarEnvio(prog);
+             if (!prog.recurrente) {
+                prog.activo = false;
+                await this.guardar();
+             }
           }
-      }
+       }
+    }, 60000);
   }
 
   async ejecutarEnvio(prog) {
-      log.info(`Ejecutando mensaje programado: ${prog.id}`);
+    if (!prog.destinos || prog.destinos.length === 0) return;
+    log.info(`Ejecutando mensaje programado [${prog.id}] a ${prog.destinos.length} destinos...`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
-          await new Promise(r => setTimeout(r, 1000));
-      }
+    // Enviar en chunks de a 3 (Promise.all)
+    const chunkSize = 3;
+    for (let i = 0; i < prog.destinos.length; i += chunkSize) {
+        const chunk = prog.destinos.slice(i, i + chunkSize);
+        await Promise.all(chunk.map(d => whatsappClient.enviarMensaje(d, prog.mensaje)));
+        if (i + chunkSize < prog.destinos.length) {
+           await new Promise(r => setTimeout(r, 1000)); // Delay between batches
+        }
+    }
+    log.success(`Mensaje programado [${prog.id}] completado.`);
+  }
 
-      if (!prog.recurrente) {
-          prog.enviado = true;
-          prog.activo = false;
-          this.guardarDatos();
-      }
+  async agregarProgramado(progObj) {
+     this.programados.push(progObj);
+     await this.guardar();
   }
 }
 
-export default new MensajesProgramados();
+export const mensajesProgramados = new MensajesProgramados();

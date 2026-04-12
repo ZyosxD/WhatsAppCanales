@@ -1,6 +1,6 @@
 {
-  "canalOrigenId": null,
-  "canalOrigenNombre": null,
+  "canalOrigenId": "",
+  "canalOrigenNombre": "",
   "gruposDestino": [],
   "activo": false
 }

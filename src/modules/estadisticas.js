@@ -1,10 +1,10 @@
-import fs from 'fs';
-import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/estadisticas.json';
+import fs from 'fs/promises';
+import { log } from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class Estadisticas {
   constructor() {
+    this.dataFile = 'data/estadisticas.json';
     this.datos = {
       mensajesRecibidos: 0,
       mensajesEnviados: 0,
@@ -13,63 +13,69 @@ class Estadisticas {
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
-    this.cargarDatos();
+    this.colaEscritura = Promise.resolve();
   }
 
-  cargarDatos() {
+  async inicializar() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
+      const data = await fs.readFile(this.dataFile, 'utf8');
+      const parsed = JSON.parse(data);
+      this.datos = { ...this.datos, ...parsed };
+      if (!this.datos.sesionInicio) {
+        this.datos.sesionInicio = new Date().toISOString();
       }
+      await this.guardar();
     } catch (error) {
-      log.error('Error cargando estadísticas', error);
-    }
-  }
-
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
-    } catch (error) {
-      log.error('Error guardando estadísticas', error);
-    }
-  }
-
-  registrarMensajeRecibido() {
-    this.datos.mensajesRecibidos++;
-    this._registrarHora();
-    this.guardarDatos();
-  }
-
-  registrarMensajeEnviado() {
-    this.datos.mensajesEnviados++;
-    this.guardarDatos();
-  }
-
-  registrarError() {
-    this.datos.errores++;
-    this.guardarDatos();
-  }
-
-  registrarReenvio(exito) {
-      if (exito) {
-          this.datos.reenviosExitosos++;
-          this.datos.mensajesEnviados++;
+      if (error.code === 'ENOENT') {
+        await this.guardar();
       } else {
-          this.datos.errores++;
+        log.error('Error inicializando estadísticas', error);
       }
-      this.guardarDatos();
+    }
   }
 
-  _registrarHora() {
-      const hora = new Date().getHours();
-      this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
+  async guardar() {
+    this.colaEscritura = this.colaEscritura.then(() =>
+      fs.writeFile(this.dataFile, JSON.stringify(this.datos, null, 2), 'utf8')
+    ).catch(err => log.error('Error guardando estadísticas', err));
+    return this.colaEscritura;
   }
 
-  obtenerEstadisticas() {
-      return this.datos;
+  async registrarMensajeRecibido() {
+    this.datos.mensajesRecibidos++;
+
+    // Configurar timezone de formatter
+    const opts = { hour: 'numeric', hourCycle: 'h23' };
+    if (ENV.horarios.timezone) {
+        opts.timeZone = ENV.horarios.timezone;
+    }
+    const formatter = new Intl.DateTimeFormat('en-US', opts);
+    let hora = formatter.format(new Date());
+    if (hora === '24') hora = '00';
+
+    this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
+    await this.guardar();
+  }
+
+  async registrarMensajeEnviado() {
+    this.datos.mensajesEnviados++;
+    await this.guardar();
+  }
+
+  async registrarReenvio(exito = true) {
+    if (exito) {
+      this.datos.reenviosExitosos++;
+      this.datos.mensajesEnviados++;
+    } else {
+      this.datos.errores++;
+    }
+    await this.guardar();
+  }
+
+  async registrarError() {
+    this.datos.errores++;
+    await this.guardar();
   }
 }
 
-export default new Estadisticas();
+export const estadisticas = new Estadisticas();

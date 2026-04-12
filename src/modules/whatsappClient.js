@@ -1,12 +1,13 @@
 import pkg from 'whatsapp-web.js';
-const { Client, LocalAuth } = pkg;
+const { Client, LocalAuth, MessageMedia } = pkg;
 import qrcode from 'qrcode-terminal';
-import log from '../utils/logger.js';
+import { log } from '../utils/logger.js';
 
 class WhatsAppClient {
   constructor() {
+    this.ready = false;
     this.client = new Client({
-      authStrategy: new LocalAuth(),
+      authStrategy: new LocalAuth({ dataPath: '.wwebjs_auth' }),
       puppeteer: {
         headless: true,
         args: [
@@ -18,111 +19,165 @@ class WhatsAppClient {
           '--no-zygote',
           '--disable-gpu',
         ],
-      },
-    });
-    this.ready = false;
-  }
-
-  async inicializar() {
-    log.info('Inicializando cliente de WhatsApp...');
-    this.configurarEventos();
-    await this.client.initialize();
-  }
-
-  configurarEventos() {
-    this.client.on('qr', (qr) => {
-      log.info('Escanea el código QR:');
-      qrcode.generate(qr, { small: true });
-    });
-
-    this.client.on('ready', () => {
-      this.ready = true;
-      log.success('¡Cliente de WhatsApp listo!');
-    });
-
-    this.client.on('authenticated', () => {
-        log.success('Autenticado correctamente');
-    });
-
-    this.client.on('auth_failure', (msg) => {
-        log.error('Fallo en autenticación', msg);
-    });
-
-    this.client.on('disconnected', (reason) => {
-      this.ready = false;
-      log.warn(`Cliente desconectado: ${reason}`);
-    });
-  }
-
-  async cargarChats() {
-    if (!this.ready) throw new Error('Cliente no está listo');
-    return await this.client.getChats();
-  }
-
-  async obtenerCanales() {
-    const chats = await this.cargarChats();
-    return chats.filter(chat => chat.isGroup && chat.id._serialized.includes('@newsletter'));
-  }
-
-  async obtenerGrupos() {
-    const chats = await this.cargarChats();
-    const grupos = [];
-
-    for (const chat of chats) {
-      if (chat.isGroup && chat.id._serialized.includes('@g.us')) {
-        let puedoEscribir = true;
-
-        if (chat.participants) {
-          const miNumero = this.client.info.wid._serialized;
-          const soyAdmin = chat.participants.some(
-            p => p.id._serialized === miNumero && (p.isAdmin || p.isSuperAdmin)
-          );
-
-          if (chat.announce && !soyAdmin) {
-            puedoEscribir = false;
-          }
-        }
-
-        grupos.push({
-          id: chat.id._serialized,
-          nombre: chat.name,
-          participantes: chat.participants?.length || 0,
-          puedoEscribir,
-          soloAdmins: chat.announce || false,
-        });
       }
-    }
-    return grupos;
+    });
   }
-
-  async enviarMensaje(id, texto) {
-    if (!this.ready) throw new Error('Cliente no está listo');
-    try {
-      await this.client.sendMessage(id, texto);
-      return true;
-    } catch (error) {
-      log.error(`Error enviando mensaje a ${id}`, error);
-      return false;
-    }
-  }
-
-    async reenviarMensaje(msg, id) {
-        if (!this.ready) throw new Error('Cliente no está listo');
-        try {
-            await msg.forward(id);
-            return true;
-        } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
-                return await this.enviarMensaje(id, msg.body);
-            }
-            return false;
-        }
-    }
 
   estaConectado() {
     return this.ready;
   }
+
+  async inicializar() {
+    return new Promise((resolve, reject) => {
+      this.client.on('qr', (qr) => {
+        log.info('Escanea el siguiente código QR con WhatsApp:');
+        qrcode.generate(qr, { small: true });
+      });
+
+      this.client.on('ready', () => {
+        this.ready = true;
+        log.success('WhatsApp Web conectado correctamente!');
+        resolve();
+      });
+
+      this.client.on('disconnected', (reason) => {
+        this.ready = false;
+        log.warn(`WhatsApp Web desconectado: ${reason}`);
+      });
+
+      this.client.on('auth_failure', (msg) => {
+        log.error('Fallo de autenticación', msg);
+        reject(msg);
+      });
+
+      this.client.initialize().catch(err => {
+        log.error('Error inicializando cliente WhatsApp', err);
+        reject(err);
+      });
+    });
+  }
+
+  configurarEventos(onMessageCallback) {
+    this.client.on('message', async (msg) => {
+      if (!this.ready) return;
+      try {
+        await onMessageCallback(msg);
+      } catch (err) {
+        log.error('Error procesando mensaje en callback', err);
+      }
+    });
+  }
+
+  async cargarChats() {
+    if (!this.ready) return;
+    log.info('Cargando chats...');
+    // Se delega a obtenerCanales y obtenerGrupos según se necesite
+  }
+
+  async obtenerCanales() {
+    if (!this.ready) return [];
+    try {
+      const chats = await this.client.getChats();
+      return chats.filter(c => c.id._serialized.includes('@newsletter')).map(c => ({
+        id: c.id._serialized,
+        nombre: c.name
+      }));
+    } catch (error) {
+      log.error('Error obteniendo canales', error);
+      return [];
+    }
+  }
+
+  async obtenerGrupos() {
+    if (!this.ready) return [];
+    try {
+      const chats = await this.client.getChats();
+      const grupos = [];
+
+      for (const chat of chats) {
+        if (chat.isGroup) {
+          let puedoEscribir = true;
+
+          if (chat.participants) {
+            const miNumero = this.client.info.wid._serialized;
+            const soyAdmin = chat.participants.some(
+              p => p.id._serialized === miNumero && (p.isAdmin || p.isSuperAdmin)
+            );
+
+            // Si grupo es solo admins y no soy admin, no puedo escribir
+            if (chat.announce && !soyAdmin) {
+              puedoEscribir = false;
+            }
+          }
+
+          grupos.push({
+            id: chat.id._serialized,
+            nombre: chat.name,
+            participantes: chat.participants?.length || 0,
+            puedoEscribir,
+            soloAdmins: chat.announce || false,
+          });
+        }
+      }
+      return grupos;
+    } catch (error) {
+      log.error('Error obteniendo grupos', error);
+      return [];
+    }
+  }
+
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) return null;
+    try {
+      const chat = await this.client.getChatById(id);
+      return chat;
+    } catch (error) {
+      log.error(`Error obteniendo info del grupo ${id}`, error);
+      return null;
+    }
+  }
+
+  async enviarMensaje(id, txt) {
+    if (!this.ready) return null;
+    try {
+      return await this.client.sendMessage(id, txt);
+    } catch (error) {
+      log.error(`Error enviando mensaje a ${log.redact(id)}`, error);
+      return null;
+    }
+  }
+
+  async reenviarMensaje(msg, id) {
+    if (!this.ready) return false;
+    try {
+      await msg.forward(id);
+      return true;
+    } catch (error) {
+      log.warn(`Fallo al reenviar con forward() a ${log.redact(id)}, intentando fallback...`);
+      // Fallback
+      if (msg.hasMedia) {
+          try {
+              const media = await msg.downloadMedia();
+              if (media) {
+                 await this.client.sendMessage(id, media, { caption: msg.body || '' });
+                 return true;
+              }
+          } catch(e) {
+              log.error(`Fallo descargando/enviando media de respaldo a ${log.redact(id)}`, e);
+          }
+      } else if (msg.body) {
+        const sent = await this.enviarMensaje(id, msg.body);
+        if (sent) return true;
+      }
+      return false;
+    }
+  }
+
+  async cerrar() {
+    if (this.client) {
+      await this.client.destroy();
+    }
+  }
 }
 
-export default new WhatsAppClient();
+export const whatsappClient = new WhatsAppClient();

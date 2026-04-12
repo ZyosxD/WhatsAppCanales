@@ -1,20 +1,27 @@
-HISTORIAL DE CAMBIOS
-====================
+CHANGELOG - WhatsApp Bot
 
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
+v1.4.3
+- Añadido: Control humano con pausas automáticas de 7 días.
+- Añadido: Notificación instantánea de nuevos leads.
+- Mejora: Manejo de logs con ofuscación PII.
 
 v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
+- Añadido: Launchers con efecto Matrix.
 
 v1.4.1
-- Validación estricta de Timezone.
+- Añadido: Validación obligatoria de zona horaria.
 
 v1.4.0
-- Sistema de Formularios y Leads.
-- Alertas de palabras clave.
-- Mensajes programados.
+- Añadido: Mensajes programados, alertas avanzadas, y formularios conversacionales.
+
+v1.3.0
+- Añadido: Directorio y contactos por categoría.
+
+v1.2.0
+- Añadido: Sistema Anti-ban y oleadas de mensajes.
+
+v1.1.0
+- Añadido: Reportes diarios, entorno `.env`.
+
+v1.0.0
+- Lanzamiento Inicial: Reenvío básico de canal a grupos.
