@@ -1,4 +1,5 @@
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -21,8 +22,31 @@ class AlertasAdmin {
       this.controlHumano = ch;
   }
 
+  enHorarioSilencioso() {
+      const inicio = ENV.horarios.silencioInicio;
+      const fin = ENV.horarios.silencioFin;
+      if (!inicio || !fin) return false;
+
+      const opts = { timeZone: ENV.horarios.timezone, hour: '2-digit', minute: '2-digit', hour12: false };
+      const formatter = new Intl.DateTimeFormat('en-US', opts);
+      const timeParts = formatter.formatToParts(new Date());
+      let hourStr = timeParts.find(p => p.type === 'hour').value;
+      if (hourStr === '24') hourStr = '00';
+      const minStr = timeParts.find(p => p.type === 'minute').value;
+
+      const ahora = `${hourStr}:${minStr}`;
+
+      if (inicio < fin) {
+          return ahora >= inicio && ahora <= fin;
+      } else {
+          return ahora >= inicio || ahora <= fin;
+      }
+  }
+
   async procesarMensaje(mensaje, contacto) {
-      if (!mensaje.body) return null;
+      if (!mensaje || !mensaje.body || typeof mensaje.body !== 'string') return null;
+      if (this.enHorarioSilencioso()) return null;
+
       const body = mensaje.body.toLowerCase();
 
       let tipo = null;
@@ -34,20 +58,25 @@ class AlertasAdmin {
           tipo = 'urgente';
           palabrasEncontradas = urgentes;
       }
-      // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+      else {
+          // Check Opportunity
+          const oportunidades = this.palabrasOportunidad.filter(p => body.includes(p));
+          if (oportunidades.length > 0) {
+               tipo = 'oportunidad';
+               palabrasEncontradas = oportunidades;
+          }
+          else {
+              // Check Important
+              const importantes = this.palabrasImportantes.filter(p => body.includes(p));
+              if (importantes.length > 0) {
+                  tipo = 'importante';
+                  palabrasEncontradas = importantes;
+              }
+          }
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
-
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
           return { tipo, palabras: palabrasEncontradas };
       }
 

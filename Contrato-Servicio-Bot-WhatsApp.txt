@@ -1,0 +1,50 @@
+CONTRATO DE SERVICIO DE BOT DE WHATSAPP EMPRESARIAL
+
+1. PARTES Y OBJETO
+El presente contrato establece los términos para el desarrollo y mantenimiento de un Bot de WhatsApp Empresarial, acordados entre el Desarrollador y el Cliente.
+
+2. SERVICIOS
+- Desarrollo e implementación del Bot de WhatsApp Empresarial.
+- Funcionalidades: Respuestas automáticas, captura de leads, notificaciones al administrador, control humano y mensajes programados.
+
+3. PRECIOS Y PAGOS
+- Creación y configuración inicial: $400 USD.
+- Mantenimiento mensual: $50 USD.
+- El pago de mantenimiento debe realizarse dentro de los primeros 5 días de cada mes.
+
+4. DURACIÓN
+- El contrato tiene una duración mínima de 3 a 6 meses.
+- En caso de terminación anticipada por parte del Cliente, este deberá abonar los meses restantes del periodo mínimo establecido.
+
+5. RESPONSABILIDAD
+- El Desarrollador no se hace responsable por caídas del servidor, interrupciones del servicio de WhatsApp o bloqueos de cuenta (baneos) por parte de WhatsApp/Meta.
+
+6. PROPIEDAD INTELECTUAL
+- El código fuente del Bot es propiedad exclusiva del Desarrollador.
+- El Cliente adquiere únicamente el derecho de uso del servicio mientras mantenga los pagos al día.
+
+7. LICENCIA DE CÓDIGO
+- La adquisición del código fuente por parte del Cliente requerirá un pago adicional a convenir, y estará sujeta a una licencia por separado.
+
+8. SOPORTE
+- El mantenimiento mensual incluye soporte técnico por fallos del sistema, pero no el desarrollo de nuevas características o modificaciones sustanciales.
+
+9. CONFIDENCIALIDAD
+- Ambas partes se comprometen a mantener la confidencialidad de los datos de clientes (leads) y la lógica de negocio aplicable.
+
+10. LEGISLACIÓN APLICABLE
+- Este contrato se rige por las leyes vigentes del país de residencia del Desarrollador.
+
+11. ACEPTACIÓN
+- El uso del servicio por parte del Cliente implica la aceptación de todos los términos aquí descritos.
+
+12. ANEXO TÉCNICO
+- Detalles específicos de funcionalidades se acordarán y adjuntarán a este documento según las necesidades del Cliente.
+
+Firmas:
+
+____________________
+Desarrollador
+
+____________________
+Cliente

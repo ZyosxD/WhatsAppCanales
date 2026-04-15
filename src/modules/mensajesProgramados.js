@@ -1,6 +1,7 @@
 import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
@@ -8,6 +9,7 @@ const DATA_FILE = 'data/mensajes-programados.json';
 class MensajesProgramados {
   constructor() {
     this.programaciones = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
     this.iniciarChecker();
   }
@@ -23,12 +25,15 @@ class MensajesProgramados {
     }
   }
 
-  guardarDatos() {
-      try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
-      } catch (error) {
-        log.error('Error guardando mensajes programados', error);
-      }
+  async guardarDatos() {
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+            await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+          } catch (error) {
+            log.error('Error guardando mensajes programados', error);
+          }
+      });
+      return this.colaEscritura;
   }
 
   iniciarChecker() {
@@ -39,8 +44,44 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      if (!ENV.horarios.timezone) {
+          return {
+              now,
+              dateStr: now.toISOString().split('T')[0],
+              timeStr: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+          };
+      }
+
+      try {
+          const dateOpts = { timeZone: ENV.horarios.timezone, year: 'numeric', month: '2-digit', day: '2-digit' };
+          const timeOpts = { timeZone: ENV.horarios.timezone, hour: '2-digit', minute: '2-digit', hour12: false };
+
+          const dateFormatter = new Intl.DateTimeFormat('en-CA', dateOpts);
+          const timeFormatter = new Intl.DateTimeFormat('en-US', timeOpts);
+
+          const dateStr = dateFormatter.format(now);
+          const timeParts = timeFormatter.formatToParts(now);
+
+          let hourStr = timeParts.find(p => p.type === 'hour').value;
+          if (hourStr === '24') hourStr = '00';
+          const minStr = timeParts.find(p => p.type === 'minute').value;
+          const timeStr = `${hourStr}:${minStr}`;
+
+          return { now, dateStr, timeStr };
+      } catch (e) {
+          log.error('Error calculando zona horaria, usando local', e);
+          return {
+              now,
+              dateStr: now.toISOString().split('T')[0],
+              timeStr: `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`
+          };
+      }
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { now, dateStr, timeStr } = this._getNowZoned();
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -48,17 +89,12 @@ class MensajesProgramados {
           let enviar = false;
 
           if (prog.recurrente) {
-              // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+              if (timeStr === prog.horaRecurrente) {
                   enviar = true;
               }
           } else {
-              // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (now >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
@@ -72,16 +108,19 @@ class MensajesProgramados {
   async ejecutarEnvio(prog) {
       log.info(`Ejecutando mensaje programado: ${prog.id}`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
-          await new Promise(r => setTimeout(r, 1000));
+      const chunkSize = 3;
+      for (let i = 0; i < prog.destinos.length; i += chunkSize) {
+          const chunk = prog.destinos.slice(i, i + chunkSize);
+          await Promise.all(chunk.map(destino => whatsappClient.enviarMensaje(destino, prog.mensaje)));
+          if (i + chunkSize < prog.destinos.length) {
+              await new Promise(r => setTimeout(r, 1000));
+          }
       }
 
       if (!prog.recurrente) {
           prog.enviado = true;
           prog.activo = false;
-          this.guardarDatos();
+          await this.guardarDatos();
       }
   }
 }

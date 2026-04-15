@@ -1,0 +1,73 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA CLIENTES
+
+1. ¿Qué es el Bot?
+El Bot de WhatsApp Empresarial es una herramienta de automatización diseñada para mejorar la atención al cliente, capturar prospectos (leads) y distribuir información 24/7 sin intervención humana constante.
+
+2. ¿Qué puede hacer? (4 Funciones Principales)
+- Respuestas Automáticas: Atiende preguntas frecuentes al instante.
+- Captura de Leads: Recopila datos de clientes potenciales mediante formularios interactivos.
+- Notificaciones: Alerta al equipo de ventas cuando se requiere atención inmediata.
+- Difusión de Contenido: Reenvía información desde canales a grupos de forma automatizada.
+
+3. Funcionalidades Detalladas
+- Menú Interactivo: Opciones numéricas para fácil navegación.
+- Control Humano: Capacidad de pausar el bot para que un agente tome el control de la conversación.
+- Protección Anti-Ban: Sistema de envío seguro para minimizar el riesgo de bloqueo de WhatsApp.
+- Reportes Diarios: Resumen de actividad enviado automáticamente al administrador.
+
+4. ¿Qué necesitas para empezar?
+- Un número de WhatsApp exclusivo para la empresa (preferiblemente WhatsApp Business).
+- Un servidor o equipo encendido 24/7 (nosotros nos encargamos de la instalación).
+- Definir los formularios, mensajes y opciones de menú deseados.
+
+5. Proceso de Implementación (3 semanas)
+- Semana 1: Recopilación de requisitos y diseño de flujos de conversación.
+- Semana 2: Desarrollo, configuración inicial y pruebas internas.
+- Semana 3: Pruebas con el cliente, ajustes finales y lanzamiento.
+
+6. Cómo funciona día a día
+- El bot permanece activo escuchando mensajes.
+- Si un cliente inicia una conversación, el bot responde según las reglas configuradas.
+- Si se detecta un "Lead" o una "Urgencia", se notifica al administrador para que intervenga.
+
+7. Limitaciones y Consideraciones
+- El bot no puede interpretar audios ni imágenes (solo texto).
+- Los envíos masivos deben hacerse con precaución para evitar bloqueos por parte de WhatsApp.
+- Es fundamental mantener la sesión del bot activa (escaneando el QR si se desconecta).
+
+8. Ahorro de tiempo
+- Implementar este bot puede ahorrar aproximadamente 36 horas al mes en tareas de atención repetitivas.
+
+9. Preguntas Frecuentes (FAQs)
+Q1: ¿El bot funciona con WhatsApp normal o Business?
+A: Funciona con ambos, pero se recomienda Business por las herramientas adicionales.
+
+Q2: ¿Puedo modificar las respuestas después?
+A: Sí, se pueden editar los archivos de configuración JSON o mediante comandos (si están habilitados).
+
+Q3: ¿Qué pasa si el bot no entiende?
+A: Presentará el menú principal o sugerirá contactar a un humano.
+
+Q4: ¿Puedo enviar mensajes a todos mis contactos a la vez?
+A: No se recomienda el envío indiscriminado. El bot utiliza un sistema de "oleadas" para envíos a grupos.
+
+Q5: ¿El bot puede cobrar o procesar pagos?
+A: No directamente, pero puede proporcionar enlaces de pago externos.
+
+Q6: ¿Cuántos clientes puede atender a la vez?
+A: Múltiples clientes simultáneamente, la limitación principal es la velocidad de conexión y procesamiento.
+
+Q7: ¿Se puede integrar con mi CRM?
+A: Actualmente guarda los leads en un archivo, pero se puede desarrollar una integración a medida (costo adicional).
+
+Q8: ¿Qué pasa si se va la luz o el internet en el servidor?
+A: El bot dejará de funcionar hasta que se restablezca la conexión y se reinicie el servicio.
+
+Q9: ¿El bot envía imágenes o videos?
+A: Puede reenviar mensajes multimedia desde un canal origen.
+
+Q10: ¿Puedo tener el bot en mi propio servidor?
+A: Sí, se proporcionan instrucciones para su despliegue.
+
+10. Soporte y Contacto
+Para incidencias técnicas, contacte al soporte técnico designado en su contrato.

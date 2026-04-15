@@ -50,20 +50,53 @@ async function procesarMensajeEntrante(mensaje) {
   estadisticas.registrarMensajeRecibido();
 
   // 1. Reenvío de canales
-  if (esCanal || (esGrupo && reenvioManager.config.canalOrigenId === mensaje.from)) {
+  if (esCanal) {
     await reenvioManager.procesarMensaje(mensaje);
+    return; // Canales origen
+  }
+
+  if (esGrupo) {
+    if (reenvioManager.config.canalOrigenId === mensaje.from) {
+      await reenvioManager.procesarMensaje(mensaje);
+    }
+    return; // Don't process other group logic unless needed
   }
 
   // 2. Chats privados
   if (!esGrupo && !esCanal) {
-    const contacto = await mensaje.getContact();
+    if (typeof mensaje.body !== 'string') {
+        mensaje.body = '';
+    }
 
-    // Verificar pausa (control humano)
+    // 1. Verificar pausa (control humano)
     if (controlHumano.estaEnPausa(mensaje.from)) {
       return;
     }
 
-    // Verificar formulario activo
+    const contacto = await mensaje.getContact();
+
+    // 2. Form selection state (temporary state before active session)
+    const stateKey = `${mensaje.from}_selecting_form`;
+    if (formulariosLeads.sesiones.has(stateKey)) {
+        if (/^\d+$/.test(mensaje.body.trim())) {
+            const idx = parseInt(mensaje.body.trim()) - 1;
+            const forms = formulariosLeads.obtenerFormularios();
+            if (idx >= 0 && idx < forms.length) {
+                 const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
+                 await whatsappClient.enviarMensaje(mensaje.from, init);
+                 estadisticas.registrarMensajeEnviado();
+                 formulariosLeads.sesiones.delete(stateKey);
+                 return;
+            } else {
+                 await whatsappClient.enviarMensaje(mensaje.from, "Opción inválida. Selecciona un número válido.");
+                 return;
+            }
+        }
+        // If not a number, clear state and continue to other logic
+        formulariosLeads.sesiones.delete(stateKey);
+    }
+
+    // 3. Verificar formulario activo
     if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
       const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, mensaje.body);
       if (respuesta) await whatsappClient.enviarMensaje(mensaje.from, respuesta);
@@ -71,14 +104,34 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // 4. Verificar alertas (urgente, importante, oportunidad)
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
-    if (alerta?.tipo === 'urgente') {
-      await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
+    if (alerta) {
+        estadisticas.registrarAlerta(alerta.tipo);
+        if (alerta.tipo === 'urgente') {
+          await controlHumano.notificarMensajeUrgente(mensaje);
+          return;
+        } else if (alerta.tipo === 'oportunidad') {
+          // just notify admin but don't stop flow completely unless you want to
+          if (ENV.admin.numero) {
+              const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+              await whatsappClient.enviarMensaje(numeroAdmin, `💡 *OPORTUNIDAD DETECTADA*\n👤 ${contacto.pushname || 'Usuario'}\n📞 ${mensaje.from.replace('@c.us', '')}\n💬 "${mensaje.body}"\n👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`);
+          }
+        }
     }
 
-    // Respuestas automáticas
+    // 5. Auto-detect form intention if not handled by auto-responses
+    if (mensaje.body.toLowerCase().includes('formulario')) {
+         const forms = formulariosLeads.obtenerFormularios();
+         let txt = "Selecciona un formulario:\n";
+         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
+         await whatsappClient.enviarMensaje(mensaje.from, txt);
+         estadisticas.registrarMensajeEnviado();
+         formulariosLeads.sesiones.set(stateKey, true); // set selecting state
+         return;
+    }
+
+    // 6. Respuestas automáticas
     if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
       const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
       if (respuesta) {
@@ -86,28 +139,6 @@ async function procesarMensajeEntrante(mensaje) {
           estadisticas.registrarMensajeEnviado();
           return;
       }
-    }
-
-    // Auto-detect form intention if not handled by auto-responses
-    if (mensaje.body.toLowerCase().includes('formulario')) {
-         const forms = formulariosLeads.obtenerFormularios();
-         let txt = "Selecciona un formulario:\n";
-         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
-         await whatsappClient.enviarMensaje(mensaje.from, txt);
-         estadisticas.registrarMensajeEnviado();
-         return;
-    }
-
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
-        const forms = formulariosLeads.obtenerFormularios();
-        if (idx >= 0 && idx < forms.length) {
-             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
-             await whatsappClient.enviarMensaje(mensaje.from, init);
-             estadisticas.registrarMensajeEnviado();
-             return;
-        }
     }
   }
 }

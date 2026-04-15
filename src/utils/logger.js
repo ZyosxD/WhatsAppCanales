@@ -10,7 +10,30 @@ const logger = winston.createLogger({
   ],
 });
 
+const redact = (val) => {
+  if (!val || typeof val !== 'string') return val;
+  if (val.length <= 4) return val;
+  if (val.includes('@')) {
+      const parts = val.split('@');
+      const numOrName = parts[0];
+      if (numOrName.length <= 4) return val;
+      const first3 = numOrName.substring(0, 3);
+      return `${first3}***@${parts[1]}`;
+  } else {
+      if (val.match(/^\d+$/)) {
+          const first3 = val.substring(0, 3);
+          return `${first3}***`;
+      } else {
+          if (val.length > 2) {
+              return `${val[0]}***${val[val.length - 1]}`;
+          }
+          return val;
+      }
+  }
+};
+
 const log = {
+  redact,
   info: (msg) => {
     console.log(chalk.cyan(`ℹ️  ${msg}`));
     logger.info(msg);
