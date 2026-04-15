@@ -21,12 +21,25 @@ class FormulariosLeads {
             nombre: '📝 Información General',
             campos: [
                  { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
-                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
+                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' },
+                 { id: 'telefono', pregunta: '¿Cuál es tu *teléfono*?', tipo: 'texto', validacion: 'telefono', requerido: true }
+            ]
+        },
+        {
+            id: 'accidente',
+            nombre: '🚗 Formulario de Accidente',
+            campos: [
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'telefono', pregunta: '¿Cuál es tu *teléfono*?', tipo: 'texto', validacion: 'telefono', requerido: true },
+                 { id: 'email', pregunta: '¿Cuál es tu *email*?', tipo: 'texto', validacion: 'email', requerido: true }
             ]
         }
     ];
+    this.formulariosMap = new Map();
+    this.formularios.forEach(f => this.formulariosMap.set(f.id, f));
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -41,10 +54,13 @@ class FormulariosLeads {
       // Could also load custom forms from file
   }
 
-  guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+  async guardarDatos() {
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+              await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) { log.error('Error guardando leads', e); }
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -52,7 +68,7 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -73,11 +89,23 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
       // Validate input (Basic)
       let respuesta = mensajeBody.trim();
+
+      if (respuesta.length > 500) {
+          return "La respuesta es demasiado larga. Por favor, intenta ser más breve (máximo 500 caracteres).";
+      }
+
+      if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+          return "Por favor, ingresa un nombre válido (mínimo 3 caracteres).";
+      } else if (campoActual.validacion === 'telefono' && !/^\+?\d{8,15}$/.test(respuesta.replace(/\s+/g, ''))) {
+          return "Por favor, ingresa un número de teléfono válido.";
+      } else if (campoActual.validacion === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+          return "Por favor, ingresa un correo electrónico válido.";
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -106,7 +134,7 @@ class FormulariosLeads {
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
           await controlHumano.notificarNuevoLead(lead);

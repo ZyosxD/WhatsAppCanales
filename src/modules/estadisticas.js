@@ -10,6 +10,9 @@ class Estadisticas {
       mensajesEnviados: 0,
       errores: 0,
       reenviosExitosos: 0,
+      alertasUrgentes: 0,
+      alertasOportunidad: 0,
+      alertasImportantes: 0,
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
@@ -60,6 +63,22 @@ class Estadisticas {
           this.datos.errores++;
       }
       this.guardarDatos();
+  }
+
+  registrarAlerta(tipo) {
+      if (tipo === 'urgente') this.datos.alertasUrgentes = (this.datos.alertasUrgentes || 0) + 1;
+      else if (tipo === 'oportunidad') this.datos.alertasOportunidad = (this.datos.alertasOportunidad || 0) + 1;
+      else if (tipo === 'importante') this.datos.alertasImportantes = (this.datos.alertasImportantes || 0) + 1;
+      this.guardarDatos();
+  }
+
+  obtenerTiempoActividad() {
+      const inicio = new Date(this.datos.sesionInicio);
+      const ahora = new Date();
+      const diffMs = ahora - inicio;
+      const diffDias = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+      const diffHoras = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      return { dias: diffDias, horas: diffHoras };
   }
 
   _registrarHora() {
