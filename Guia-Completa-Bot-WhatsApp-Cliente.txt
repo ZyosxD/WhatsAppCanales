@@ -1,0 +1,34 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL - CLIENTE
+=======================================================
+
+1. ¿QUÉ ES EL BOT?
+Es tu asistente virtual 24/7 en WhatsApp, diseñado específicamente para agilizar la captura de leads, dar información general y ahorrarte tiempo valioso.
+
+2. ¿QUÉ PUEDE HACER?
+- Reenvío de Canales a Grupos.
+- Menú de opciones interactivo.
+- Formularios para recolección de datos (Leads).
+- Notificaciones urgentes.
+
+3. FUNCIONALIDADES DETALLADAS
+- Captura de Leads: Pide Nombre, Teléfono, y motivo de consulta paso a paso.
+- Control Humano: Cuando detecta un Lead o una Alerta Urgente, notifica al administrador y pausa al bot automáticamente durante 7 días para que tú puedas conversar con el cliente.
+- Mensajes Programados: Promociones a tu audiencia en fechas específicas.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de WhatsApp exclusivo para el bot (Recomendado).
+- Acceso a WhatsApp Web.
+- Definir tus menús y preguntas.
+
+5. PROCESO DE IMPLEMENTACIÓN
+Suele demorar de 1 a 3 semanas dependiendo de las rondas de revisión de textos y menús.
+
+6. AHORRO DE TIEMPO
+Calculamos que el bot puede ahorrar unas 36 horas mensuales automatizando preguntas frecuentes.
+
+7. PREGUNTAS FRECUENTES (FAQ)
+- ¿Puede responder audios? No, actualmente opera por texto.
+- ¿Qué pasa si quiero intervenir? Solo debes enviarle un mensaje al contacto desde el dispositivo admin; si el bot generó un lead, ya estará pausado.
+
+[Soporte y Contacto]
+Zyos Digital - Soporte: www.zyosdigital.com
