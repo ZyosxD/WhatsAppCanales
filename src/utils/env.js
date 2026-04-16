@@ -1,44 +1,35 @@
 import dotenv from 'dotenv';
+import log from './logger.js';
+
 dotenv.config();
 
-const ENV = {
+export const ENV = {
   horarios: {
-    timezone: process.env.TIMEZONE,
-    horaReporte: parseInt(process.env.HORA_REPORTE || '22'),
-    minutoReporte: parseInt(process.env.MINUTO_REPORTE || '0'),
+    timezone: process.env.TIMEZONE || null,
+    silencioInicio: process.env.SILENCIO_INICIO || null,
+    silencioFin: process.env.SILENCIO_FIN || null,
   },
   admin: {
-    numero: process.env.ADMIN_NUMERO,
-    nombre: process.env.ADMIN_NOMBRE || 'Admin',
+    numero: process.env.ADMIN_NUMERO || null,
+    nombre: process.env.ADMIN_NOMBRE || null,
   },
-  bot: {
-    nodeEnv: process.env.NODE_ENV || 'development',
+  sistema: {
+    horaReporte: process.env.HORA_REPORTE || '22',
+    minutoReporte: process.env.MINUTO_REPORTE || '0',
+    entorno: process.env.NODE_ENV || 'development',
     prefijo: process.env.PREFIJO_COMANDO || '!',
   }
 };
 
-const ZONAS_HORARIAS = [
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Phoenix',
-  'America/Los_Angeles',
-  'America/Mexico_City',
-  'America/Bogota',
-  'America/Lima',
-  'America/Buenos_Aires',
-  'Europe/Madrid',
-];
-
-function validarConfiguracion() {
+export function validarConfiguracion() {
   const errores = [];
 
   if (!ENV.horarios.timezone) {
-    errores.push('❌ TIMEZONE no configurada');
+    errores.push('❌ TIMEZONE no configurada en .env (OBLIGATORIO)');
   }
 
   if (!ENV.admin.numero) {
-    errores.push('⚠️ ADMIN_NUMERO no configurado');
+    errores.push('⚠️ ADMIN_NUMERO no configurado en .env (RECOMENDADO)');
   }
 
   return {
@@ -46,5 +37,3 @@ function validarConfiguracion() {
     errores,
   };
 }
-
-export { ENV, validarConfiguracion, ZONAS_HORARIAS };

@@ -4,5 +4,14 @@
     "notificarInstantaneo": true,
     "incluirLinkDirecto": true
   },
-  "contactosEnPausa": {}
+  "contactosEnPausa": {
+    "test@c.us": {
+      "id": "test@c.us",
+      "nombre": "Test",
+      "motivo": "Testing",
+      "fechaInicio": "2026-04-16T04:51:28.565Z",
+      "hasta": "2026-04-23T04:51:28.564Z",
+      "diasPausa": 7
+    }
+  }
 }

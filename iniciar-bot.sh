@@ -1,29 +1,50 @@
 #!/bin/bash
 
 # Colores
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+VERDE="\033[0;32m"
+ROJO="\033[0;31m"
+CYAN="\033[0;36m"
+AMARILLO="\033[0;33m"
+NC="\033[0m"
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
+# Función efecto Matrix
+matrix_effect() {
+    clear
+    echo -e "${VERDE}"
+    for i in {1..20}; do
+        line=""
+        for j in {1..60}; do
+            line="$line $((RANDOM%2))"
+        done
+        echo "$line"
+        sleep 0.05
+    done
+    clear
+    echo -e "${NC}"
+}
+
+matrix_effect
+
+echo -e "${VERDE}"
+echo "   ██╗    ██╗██╗  ██╗ █████╗ ████████╗███████╗ █████╗ ██████╗ ██████╗ "
+echo "   ██║    ██║██║  ██║██╔══██╗╚══██╔══╝██╔════╝██╔══██╗██╔══██╗██╔══██╗"
+echo "   ██║ █╗ ██║███████║███████║   ██║   ███████╗███████║██████╔╝██████╔╝"
+echo "   ██║███╗██║██╔══██║██╔══██║   ██║   ╚════██║██╔══██║██╔═══╝ ██╔═══╝ "
+echo "   ╚███╔███╔╝██║  ██║██║  ██║   ██║   ███████║██║  ██║██║     ██║     "
+echo "    ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝     "
 echo -e "${NC}"
+echo -e "${CYAN}                       BOT EMPRESARIAL v1.4.3${NC}\n"
 
-# Verificar Node
 if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
+    echo -e "${ROJO}[ERROR] Node.js no está instalado.${NC}"
+    echo -e "Instálalo usando: ${AMARILLO}sudo apt install nodejs npm${NC} (Ubuntu/Debian) o ${AMARILLO}brew install node${NC} (Mac)"
     exit 1
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo -e "${CYAN}[INFO] Instalando dependencias por primera vez...${NC}"
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
-npm start
+echo -e "${CYAN}[INFO] Iniciando sistema...${NC}"
+node src/index.js

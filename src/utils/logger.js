@@ -10,7 +10,32 @@ const logger = winston.createLogger({
   ],
 });
 
+function redact(val) {
+  if (!val) return val;
+  const str = String(val);
+
+  // PII masking for IDs/phone numbers
+  if (str.includes('@')) {
+    const parts = str.split('@');
+    const id = parts[0];
+    const domain = parts[1];
+    if (id.length > 3) {
+      return `${id.substring(0, 3)}***@${domain}`;
+    }
+  } else if (/^\d+$/.test(str) && str.length > 3) {
+    return `${str.substring(0, 3)}***`;
+  }
+
+  // Name masking
+  if (str.length > 2 && !str.includes('@') && !/^\d+$/.test(str)) {
+    return `${str.charAt(0)}***${str.charAt(str.length - 1)}`;
+  }
+
+  return str;
+}
+
 const log = {
+  redact,
   info: (msg) => {
     console.log(chalk.cyan(`ℹ️  ${msg}`));
     logger.info(msg);

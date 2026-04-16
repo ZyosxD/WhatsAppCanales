@@ -1,0 +1,34 @@
+CONTRATO DE SERVICIOS - BOT DE WHATSAPP EMPRESARIAL
+===================================================
+
+1. PARTES
+Prestador del Servicio: Zyos Digital
+Cliente: [Nombre del Cliente / Empresa]
+
+2. OBJETO
+El Prestador se compromete a proporcionar, configurar y mantener un Bot de WhatsApp Empresarial (v1.4.3).
+
+3. SERVICIOS INCLUIDOS
+- Creación y configuración inicial del bot ($400 USD).
+- Mantenimiento mensual del bot, alojamiento y soporte técnico ($50 USD/mes).
+- Funcionalidades: Distribución de contenido, Respuestas automáticas, Captura de leads, Control humano y Notificaciones, y Mensajes Programados.
+
+4. PRECIOS Y PAGOS
+- Cuota de Creación: $400 USD (pago único antes de iniciar).
+- Cuota de Mantenimiento: $50 USD mensuales, pagaderos dentro de los primeros 5 días de cada mes.
+
+5. DURACIÓN Y TERMINACIÓN
+El servicio tiene una duración mínima de 3 meses.
+Terminación anticipada: Si el Cliente decide cancelar antes del periodo mínimo, deberá pagar los meses restantes.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+El Prestador no se hace responsable por caídas de servidores de terceros (ej. WhatsApp, Meta, Proveedores de Hosting), baneos de números o cambios en políticas de WhatsApp.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente, scripts y arquitectura subyacente son propiedad exclusiva del Prestador.
+
+8. LICENCIA DE CÓDIGO FUENTE
+La adquisición de la propiedad del código fuente y licencia de reventa tiene un costo adicional, negociable por separado.
+
+9. JURISDICCIÓN Y FIRMAS
+... [Anexo Técnico y Firmas]

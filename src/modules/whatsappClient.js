@@ -101,27 +101,55 @@ class WhatsAppClient {
       await this.client.sendMessage(id, texto);
       return true;
     } catch (error) {
-      log.error(`Error enviando mensaje a ${id}`, error);
+      log.error(`Error enviando mensaje a ${log.redact(id)}`, error.message || error);
       return false;
     }
   }
 
-    async reenviarMensaje(msg, id) {
-        if (!this.ready) throw new Error('Cliente no está listo');
-        try {
-            await msg.forward(id);
-            return true;
-        } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
-                return await this.enviarMensaje(id, msg.body);
-            }
-            return false;
+  async reenviarMensaje(msg, id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+        await msg.forward(id);
+        return true;
+    } catch (error) {
+        log.error(`Error reenviando mensaje a ${log.redact(id)}`, error.message || error);
+        if (msg.body) {
+            return await this.enviarMensaje(id, msg.body);
         }
+        return false;
     }
+  }
+
+  async enviarMedia(id, media) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await this.client.sendMessage(id, media);
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${log.redact(id)}`, error.message || error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (!msg.hasMedia) return null;
+      try {
+          return await msg.downloadMedia();
+      } catch(error) {
+          log.error('Error descargando media', error.message || error);
+          return null;
+      }
+  }
 
   estaConectado() {
     return this.ready;
+  }
+
+  async cerrar() {
+      if (this.client) {
+          await this.client.destroy();
+          this.ready = false;
+      }
   }
 }
 
