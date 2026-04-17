@@ -1,39 +1,23 @@
-# Whatsapp Bot Empresarial v1.4.3
+# WhatsApp Bot Empresarial v1.4.3
 
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+Bot de WhatsApp empresarial completo para empresas de servicios. Automatiza la distribución de contenido, captura leads, administra pausas de control humano, envía respuestas automáticas interactivas y notifica al administrador en tiempo real.
 
 ## Características
 
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
-
-## Requisitos
-
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
+- **Distribución de contenido**: Reenvía publicaciones de un canal de difusión a múltiples grupos.
+- **Respuestas automáticas**: Menú interactivo 24/7.
+- **Captura de leads**: Formularios conversacionales paso a paso.
+- **Notificaciones instantáneas**: Alertas al administrador y detección de palabras clave urgentes o de oportunidad.
+- **Control humano**: Pausas automáticas (7 días por defecto) para atender clientes o intervenciones manuales.
+- **Reportes diarios**: Resumen de rendimiento diario enviado por WhatsApp.
+- **Mensajes programados**: Envíos de mensajes programados en el tiempo con soporte recurrente.
 
 ## Instalación
 
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
+1. Instalar dependencias: `npm install`
+2. Configurar `.env` basándote en `.env.example`.
+3. Ejecutar: `npm start` (o usar los scripts `.bat` y `.sh` incluidos).
+4. Escanear el código QR en la terminal.
 
-## Estructura
-
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+Para servidores, revisar `COMANDOS-SERVIDOR.txt`.
+Para clientes y configuración de usuario final, consultar `GUIA-RAPIDA.txt`.

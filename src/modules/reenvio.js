@@ -1,120 +1,116 @@
 import fs from 'fs';
 import path from 'path';
-import whatsappClient from './whatsappClient.js';
-import antiBan from './antiBan.js';
-import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
-
-const DATA_FILE = 'data/reenvio-config.json';
+import { log } from '../utils/logger.js';
+import { antiBan } from './antiBan.js';
+import { estadisticas } from './estadisticas.js';
 
 class ReenvioManager {
   constructor() {
+    this.dataFile = path.resolve('data/reenvio-config.json');
     this.config = {
+      activo: false,
       canalOrigenId: null,
       canalOrigenNombre: null,
-      gruposDestino: [],
-      activo: false
+      gruposDestino: []
     };
-    this.cargarConfiguracion();
     this.colaMensajes = [];
     this.procesando = false;
+    this.whatsappClient = null;
+    this.cargarConfiguracion();
   }
 
   cargarConfiguracion() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.config = JSON.parse(data);
+      if (fs.existsSync(this.dataFile)) {
+        const fileContent = fs.readFileSync(this.dataFile, 'utf-8');
+        this.config = JSON.parse(fileContent);
       }
     } catch (error) {
-      log.error('Error cargando configuración de reenvío', error);
+      log.error('Error cargando configuración de reenvío', error.message);
     }
   }
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      fs.mkdirSync(path.dirname(this.dataFile), { recursive: true });
+      fs.writeFileSync(this.dataFile, JSON.stringify(this.config, null, 2), 'utf-8');
     } catch (error) {
-      log.error('Error guardando configuración de reenvío', error);
+      log.error('Error al guardar configuración de reenvío', error.message);
     }
   }
 
-  setConfig(origenId, origenNombre, grupos) {
-      this.config.canalOrigenId = origenId;
-      this.config.canalOrigenNombre = origenNombre;
-      this.config.gruposDestino = grupos;
-      this.guardarConfiguracion();
-  }
-
-  toggleActivo() {
-      this.config.activo = !this.config.activo;
-      this.guardarConfiguracion();
-      return this.config.activo;
+  setClient(client) {
+    this.whatsappClient = client;
   }
 
   async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
-    if (!this.config.activo) return;
-    if (mensaje.from !== this.config.canalOrigenId) return;
+    if (!this.config.activo || !this.config.canalOrigenId) return;
 
-    log.info(`Nuevo mensaje detectado en canal: ${this.config.canalOrigenNombre}`);
-    this.colaMensajes.push(mensaje);
+    if (mensaje.from === this.config.canalOrigenId) {
+      this.colaMensajes.push(mensaje);
 
-    if (!this.procesando) {
+      if (!this.procesando) {
+        // Run background loop without awaiting it per memory specs
         this.procesarCola();
+      }
     }
   }
 
   async procesarCola() {
-    if (this.colaMensajes.length === 0) {
-        this.procesando = false;
-        return;
-    }
-
     this.procesando = true;
-    const mensaje = this.colaMensajes.shift();
 
-    log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
-    log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
+    while (this.colaMensajes.length > 0) {
+      const msg = this.colaMensajes.shift();
+      const tipoContenido = msg.hasMedia ? '[Media]' : '[Texto]';
 
-    const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
-    log.info(`Tiempo estimado: ~${Math.ceil(tiempoEstimado / 1000 / 60)} minutos`);
+      log.separador(`NUEVO MENSAJE DE ${this.config.canalOrigenNombre || 'CANAL'}`);
+      log.info(`Contenido: ${tipoContenido}`);
 
-    let enviados = 0;
-    let errores = 0;
+      const tiempoEst = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
+      log.info(`⏳ Tiempo estimado de distribución: ~${Math.ceil(tiempoEst / 60000)} minutos`);
 
-    for (let i = 0; i < this.config.gruposDestino.length; i++) {
+      let exitosos = 0;
+      let fallidos = 0;
+
+      for (let i = 0; i < this.config.gruposDestino.length; i++) {
         const grupo = this.config.gruposDestino[i];
 
-        // Anti-ban preparation
-        await antiBan.prepararEnvio();
+        try {
+          await antiBan.prepararEnvio();
 
-        // Send
-        const exito = await whatsappClient.reenviarMensaje(mensaje, grupo.id);
+          const reenviado = await this.whatsappClient.reenviarMensaje(msg, grupo.id);
 
-        if (exito) {
-            enviados++;
-            // estadisticas.registrarReenvio(true);
-        } else {
-            errores++;
-            // estadisticas.registrarReenvio(false);
+          if (reenviado) {
+            log.reenvio(this.config.canalOrigenNombre, grupo.nombre, true);
+            estadisticas.registrarReenvio(true);
+            exitosos++;
+          } else {
+            log.reenvio(this.config.canalOrigenNombre, grupo.nombre, false);
+            estadisticas.registrarReenvio(false);
+            fallidos++;
+          }
+
+          await antiBan.postEnvio();
+        } catch (error) {
+          log.reenvio(this.config.canalOrigenNombre, grupo.nombre, false);
+          estadisticas.registrarReenvio(false);
+          fallidos++;
         }
+      }
 
-        log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
-
-        // Waves logic
-        if ((i + 1) % antiBan.config.gruposPorOleada === 0 && i < this.config.gruposDestino.length - 1) {
-            await antiBan.pausaOleada();
-        }
+      log.separador('RESUMEN DE REENVÍO');
+      log.success(`✅ ${exitosos}/${this.config.gruposDestino.length} enviados`);
+      if (fallidos > 0) log.warn(`❌ ${fallidos} errores`);
     }
 
-    log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
-    log.separador();
+    this.procesando = false;
+  }
 
-    this.procesarCola();
+  toggleActivo() {
+    this.config.activo = !this.config.activo;
+    this.guardarConfiguracion();
+    return this.config.activo;
   }
 }
 
-export default new ReenvioManager();
+export const reenvioManager = new ReenvioManager();

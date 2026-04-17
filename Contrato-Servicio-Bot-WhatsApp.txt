@@ -1,0 +1,42 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS: BOT DE WHATSAPP EMPRESARIAL
+
+1. PARTES INVOLUCRADAS
+El presente contrato se celebra entre [Nombre Desarrollador/Agencia] (en adelante "El Proveedor") y [Nombre Cliente/Empresa] (en adelante "El Cliente").
+
+2. OBJETO DEL CONTRATO
+El Proveedor se compromete a implementar, configurar y mantener un Bot de WhatsApp v1.4.3 para El Cliente.
+
+3. COSTOS Y PAGOS
+- Costo de Creación/Setup: $400 USD (Pago único al iniciar).
+- Costo de Mantenimiento y Hosting: $50 USD / mes.
+
+4. DURACIÓN Y PERMANENCIA
+El contrato tiene una duración mínima de [3/6] meses. En caso de terminación anticipada por parte del Cliente, este deberá abonar los meses restantes de mantenimiento acordados.
+
+5. SERVICIOS INCLUIDOS EN MANTENIMIENTO
+- Hosting del bot 24/7 en servidor privado.
+- Soporte técnico por caídas o errores de código.
+- Ajustes menores en los textos del menú y formularios (1 vez al mes).
+
+6. EXCLUSIONES DE RESPONSABILIDAD
+El Proveedor no se hace responsable por baneos de números o bloqueos por parte de Meta/WhatsApp, dado que las políticas de Meta son externas al software.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente y la arquitectura del Bot son propiedad intelectual exclusiva de El Proveedor. El Cliente paga por el "Software as a Service" (SaaS).
+
+8. LICENCIA DE CÓDIGO (Opcional)
+Si El Cliente desea adquirir la propiedad del código fuente y los derechos de distribución, el costo será acordado en un anexo separado.
+
+9. RESPONSABILIDAD DE SERVIDORES Y CAÍDAS
+El Proveedor hará su mejor esfuerzo por mantener un uptime del 99%. Las caídas por actualizaciones de Meta o de la librería subyacente no implican incumplimiento de contrato.
+
+10. CONFIDENCIALIDAD Y DATOS
+El Proveedor no utilizará, venderá ni compartirá los "Leads" o datos capturados por el Bot. Son propiedad exclusiva de El Cliente.
+
+11. TERMINACIÓN NORMAL
+Al finalizar el período mínimo, el contrato se renueva mes a mes a menos que una de las partes avise con 15 días de anticipación.
+
+12. FIRMAS
+Por El Proveedor: _______________________
+Por El Cliente: _________________________
+Fecha: __________________________________

@@ -1,0 +1,42 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+1. ¿QUÉ ES EL BOT?
+Es un asistente virtual automatizado de WhatsApp que trabaja para su negocio 24/7. Responde consultas, filtra prospectos y le notifica cuando hay un cliente listo para comprar.
+
+2. ¿QUÉ PUEDE HACER? (Funciones Principales)
+- Distribución Masiva: Reenvía noticias desde un Canal de Difusión a todos sus grupos de WhatsApp sin riesgo de baneo por su sistema de retrasos.
+- Atención 24/7: Menú interactivo para clientes frecuentes.
+- Captura de Leads: Formularios que piden Nombre, Teléfono e Interés.
+- Control Humano: Avisa al administrador y pausa el bot por 7 días para no interrumpir su cierre de venta.
+
+3. FUNCIONALIDADES DETALLADAS
+- Detección automática: Si alguien dice "Visa", el bot automáticamente le recomienda al abogado experto en Visas.
+- Alertas Urgentes: Si alguien escribe "Me van a deportar" o "Emergencia", le manda una alerta roja a su teléfono de inmediato.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de teléfono de WhatsApp (preferiblemente WhatsApp Business) dedicado al bot.
+- Definir qué servicios ofrece y qué preguntas hacer en los formularios.
+
+5. PROCESO DE IMPLEMENTACIÓN
+Semana 1: Análisis y redacción de sus textos.
+Semana 2: Configuración técnica y pruebas internas.
+Semana 3: Entrega del código QR y capacitación.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+Usted solo recibe un reporte diario a las 10 PM. Durante el día, recibirá mensajes como: "NUEVO LEAD: Juan Perez - Tel: 555-1234 - Quiere Internet". Usted le da click al link y habla con Juan.
+
+7. LIMITACIONES Y CONSIDERACIONES
+El bot no es una IA tipo ChatGPT (no inventa respuestas, solo sigue los menús y reglas estrictas aprobadas por usted). Esto evita respuestas problemáticas y mantiene el control.
+
+8. AHORRO DE TIEMPO
+Un negocio promedio pasa 1.5 horas al día respondiendo "Hola, ¿precio?". Con el bot, se ahorran ~36 horas al mes, y usted solo habla con los que completaron el formulario.
+
+9. PREGUNTAS FRECUENTES (FAQ)
+Q: ¿Qué pasa si quiero hablar con el cliente y el bot responde?
+R: Al llenarse un formulario o usar palabras clave, el bot "se pausa" para ese usuario por 7 días.
+
+Q: ¿Me bloquearán el número?
+R: El bot incluye un avanzado algoritmo anti-ban de esperas aleatorias entre envíos.
+
+10. SOPORTE Y CONTACTO
+Para dudas y actualizaciones, envíenos un correo o mensaje a los números de la agencia contratada.
