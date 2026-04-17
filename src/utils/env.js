@@ -1,36 +1,24 @@
 import dotenv from 'dotenv';
+
 dotenv.config();
 
-const ENV = {
+export const ENV = {
   horarios: {
-    timezone: process.env.TIMEZONE,
-    horaReporte: parseInt(process.env.HORA_REPORTE || '22'),
-    minutoReporte: parseInt(process.env.MINUTO_REPORTE || '0'),
+    timezone: process.env.TIMEZONE || '',
   },
   admin: {
-    numero: process.env.ADMIN_NUMERO,
-    nombre: process.env.ADMIN_NOMBRE || 'Admin',
+    numero: process.env.ADMIN_NUMERO || '',
+    nombre: process.env.ADMIN_NOMBRE || '',
   },
-  bot: {
-    nodeEnv: process.env.NODE_ENV || 'development',
-    prefijo: process.env.PREFIJO_COMANDO || '!',
-  }
+  reportes: {
+    hora: parseInt(process.env.HORA_REPORTE || '22', 10),
+    minuto: parseInt(process.env.MINUTO_REPORTE || '0', 10),
+  },
+  nodeEnv: process.env.NODE_ENV || 'development',
+  prefijo: process.env.PREFIJO_COMANDO || '!',
 };
 
-const ZONAS_HORARIAS = [
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Phoenix',
-  'America/Los_Angeles',
-  'America/Mexico_City',
-  'America/Bogota',
-  'America/Lima',
-  'America/Buenos_Aires',
-  'Europe/Madrid',
-];
-
-function validarConfiguracion() {
+export function validarConfiguracion() {
   const errores = [];
 
   if (!ENV.horarios.timezone) {
@@ -46,5 +34,3 @@ function validarConfiguracion() {
     errores,
   };
 }
-
-export { ENV, validarConfiguracion, ZONAS_HORARIAS };

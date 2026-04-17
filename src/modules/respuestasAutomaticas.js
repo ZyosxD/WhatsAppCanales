@@ -1,137 +1,155 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
-import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/respuestas.json';
+import path from 'path';
+import { log } from '../utils/logger.js';
+import { formulariosLeads } from './formulariosLeads.js';
 
 class RespuestasAutomaticas {
   constructor() {
+    this.dataFile = path.resolve('data/respuestas.json');
     this.config = {
       activo: true,
-      palabrasActivacion: ["hola", "menu", "info", "buenos dias"],
+      palabrasActivacion: ['hola', 'menu', 'info', 'buenos dias'],
       cooldownMinutos: 2,
       menuPrincipal: {
-        saludo: "¡Hola! 👋 Bienvenido a *[Empresa]*",
+        saludo: '¡Hola! 👋 Bienvenido a *[Empresa]*',
         opciones: [
-          { "numero": 1, "texto": "📋 Información", "respuesta": "Somos una empresa dedicada a..." },
-          { "numero": 2, "texto": "💰 Precios", "respuesta": "Nuestros precios son..." },
-          { "numero": 3, "texto": "📍 Ubicación", "respuesta": "Estamos ubicados en..." },
-          { "numero": 4, "texto": "📞 Contacto", "respuesta": "Contáctanos al..." }
+          { numero: 1, texto: '📋 Información general', respuesta: 'Somos una empresa líder en servicios. ¿En qué podemos ayudarte?' },
+          { numero: 2, texto: '📝 Dejar mis datos (Formularios)', respuesta: 'forms' },
+          { numero: 3, texto: '📞 Hablar con un humano', respuesta: 'Por favor, escribe tu consulta y un asesor te responderá pronto. (Se te pausará el bot).' }
         ]
       },
       deteccionAutomatica: {
-        migracion: ["visa", "papeles", "migra", "indocumentado"],
-        abogados: ["abogado", "legal", "demanda"],
-        accidente: ["accidente", "choque", "lesion"]
+        migracion: ['visa', 'papeles', 'migra', 'indocumentado'],
+        abogados: ['abogado', 'legal', 'demanda'],
+        accidente: ['accidente', 'choque', 'lesion']
       },
       directorio: {
         migracion: [
-          { "nombre": "Abogado X", "telefono": "123", "especialidad": "Visas" }
+          { nombre: 'Abogado X', telefono: '123', especialidad: 'Visas' }
         ]
       }
     };
+
     this.cooldowns = new Map();
-    this.cargarConfiguracion();
+    this.colaEscritura = Promise.resolve();
+    this.cargarDatos();
   }
 
-  cargarConfiguracion() {
+  cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.config = JSON.parse(data);
+      if (fs.existsSync(this.dataFile)) {
+        const fileContent = fs.readFileSync(this.dataFile, 'utf-8');
+        this.config = JSON.parse(fileContent);
       } else {
-        // Save default config if not exists
-        this.guardarConfiguracion();
+        this.guardarDatos();
       }
     } catch (error) {
-      log.error('Error cargando configuración de respuestas', error);
+      log.error('Error cargando respuestas.json', error.message);
     }
   }
 
-  guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de respuestas', error);
-    }
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.mkdir(path.dirname(this.dataFile), { recursive: true });
+        await fs.promises.writeFile(this.dataFile, JSON.stringify(this.config, null, 2), 'utf-8');
+      } catch (error) {
+        log.error('Error al guardar respuestas automáticas:', error.message);
+      }
+    });
+    return this.colaEscritura;
   }
 
-  debeResponder(mensajeBody, from) {
+  debeResponder(texto) {
     if (!this.config.activo) return false;
+    const lower = texto.toLowerCase();
 
-    const body = mensajeBody.toLowerCase().trim();
-
-    // Check if it is a number option
-    if (/^\d+$/.test(body)) {
-        const num = parseInt(body);
-        if (this.config.menuPrincipal.opciones.some(o => o.numero === num)) {
-             return true;
-        }
+    // Check main activation words
+    if (this.config.palabrasActivacion.some(p => lower.includes(p))) {
+      return true;
     }
 
-    // Check cooldown
-    const lastTime = this.cooldowns.get(from);
-    if (lastTime) {
-        const diff = Date.now() - lastTime;
-        if (diff < this.config.cooldownMinutos * 60 * 1000) {
-            return false;
-        }
-    }
-
-    // Check activation words
-    if (this.config.palabrasActivacion.some(p => body.includes(p))) {
+    // Check categories
+    for (const [categoria, palabras] of Object.entries(this.config.deteccionAutomatica)) {
+      if (palabras.some(p => lower.includes(p))) {
         return true;
+      }
     }
 
-    // Check automatic detection
-    for (const key in this.config.deteccionAutomatica) {
-        if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
-            return true;
-        }
+    // Also check if they sent a number to navigate the menu
+    const num = parseInt(texto.trim(), 10);
+    if (!isNaN(num) && num > 0 && num <= this.config.menuPrincipal.opciones.length) {
+      return true;
     }
 
     return false;
   }
 
-  procesarMensaje(mensajeBody, from) {
-      this.cooldowns.set(from, Date.now());
-      const body = mensajeBody.toLowerCase().trim();
+  estaEnCooldown(from) {
+    if (!this.cooldowns.has(from)) return false;
 
-      // Check number option
-      if (/^\d+$/.test(body)) {
-          const num = parseInt(body);
-          const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
-          if (opcion) return opcion.respuesta;
-      }
+    const lastTime = this.cooldowns.get(from);
+    const now = Date.now();
+    const diffMin = (now - lastTime) / (1000 * 60);
 
-      // Check automatic detection first
-      for (const key in this.config.deteccionAutomatica) {
-          if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
-              const contactos = this.config.directorio[key];
-              if (contactos && contactos.length > 0) {
-                  let respuesta = `*Directorio de ${key.toUpperCase()}:*\n\n`;
-                  contactos.forEach(c => {
-                      respuesta += `👤 *${c.nombre}*\n📞 ${c.telefono}\n📝 ${c.especialidad}\n\n`;
-                  });
-                  return respuesta;
-              }
-          }
-      }
-
-      // Default menu
-      let menu = `${this.config.menuPrincipal.saludo}\n\n`;
-      this.config.menuPrincipal.opciones.forEach(op => {
-          menu += `${op.numero}. ${op.texto}\n`;
-      });
-      menu += `\nEscribe el número de la opción deseada.`;
-
-      return menu;
+    return diffMin < this.config.cooldownMinutos;
   }
 
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
+  procesarMensaje(mensaje) {
+    const from = mensaje.from;
+    const body = mensaje.body.toLowerCase().trim();
+
+    // Avoid responding if recently sent menu and just saying hi again
+    if (this.estaEnCooldown(from) && this.config.palabrasActivacion.some(p => body.includes(p))) {
+      return null;
+    }
+
+    // Number navigation
+    const num = parseInt(body, 10);
+    if (!isNaN(num)) {
+      // Are they selecting a form? handled in index.js usually, but if not:
+      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
+      if (opcion) {
+        if (opcion.respuesta === 'forms') {
+          // Instruct index.js to handle forms selection by returning a special payload
+          // Or just return the forms menu here
+          formulariosLeads.sesiones.set(`${from}_selecting_form`, true);
+          let formsMenu = 'Por favor selecciona el formulario que deseas llenar:\n';
+          formulariosLeads.obtenerFormularios().forEach((f, i) => {
+            formsMenu += `${i + 1}. ${f.nombre}\n`;
+          });
+          return formsMenu;
+        }
+        return opcion.respuesta;
+      }
+    }
+
+    // Check Auto Detection categories
+    for (const [categoria, palabras] of Object.entries(this.config.deteccionAutomatica)) {
+      if (palabras.some(p => body.includes(p))) {
+        // Find contacts in directory for this category
+        const contactos = this.config.directorio[categoria] || [];
+        if (contactos.length > 0) {
+          let res = `Parece que buscas información sobre *${categoria}*. Aquí tienes algunos contactos útiles:\n\n`;
+          contactos.forEach(c => {
+            res += `👤 ${c.nombre}\n📞 ${c.telefono}\n⭐ ${c.especialidad}\n\n`;
+          });
+          this.cooldowns.set(from, Date.now());
+          return res;
+        }
+      }
+    }
+
+    // Default: Show Menu
+    this.cooldowns.set(from, Date.now());
+    let menu = `${this.config.menuPrincipal.saludo}\n\n`;
+    this.config.menuPrincipal.opciones.forEach(o => {
+      menu += `${o.numero}. ${o.texto}\n`;
+    });
+    menu += '\nEscribe el número de la opción deseada.';
+
+    return menu;
   }
 }
 
-export default new RespuestasAutomaticas();
+export const respuestasAutomaticas = new RespuestasAutomaticas();

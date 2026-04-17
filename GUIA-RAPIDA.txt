@@ -1,26 +1,30 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+GUÍA RÁPIDA DE USO: BOT DE WHATSAPP EMPRESARIAL
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+1. REQUISITOS PREVIOS
+- Descargar e instalar Node.js (versión 18 o superior).
+- Un celular con WhatsApp para escanear el código QR.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+2. CONFIGURACIÓN INICIAL
+- Copia el archivo ".env.example" y pégalo como ".env".
+- Abre ".env" y asegúrate de configurar tu TIMEZONE (ej. America/Denver o America/Mexico_City).
+- Configura tu número de ADMIN_NUMERO para recibir leads y reportes.
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+3. INICIAR EL BOT
+- En Windows: Haz doble clic en "INICIAR-BOT.bat".
+- En Mac/Linux: Abre una terminal, ve a la carpeta y ejecuta "./iniciar-bot.sh".
+- La primera vez instalará dependencias, luego mostrará un código QR. Escanéalo con tu WhatsApp (Dispositivos vinculados).
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+4. FLUJO DE TRABAJO - CANALES
+- Si administras un canal, elige "Seleccionar canal origen" en el menú.
+- Luego elige los grupos en "Seleccionar grupos destino".
+- Dale "Iniciar reenvío". Cuando publiques en tu canal, el bot reenviará a los grupos simulando ser humano (tarda 15-20 min por seguridad antiban).
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+5. FLUJO DE TRABAJO - LEADS Y RESPUESTAS
+- El bot responde 24/7 a palabras como "hola" mostrando un menú.
+- Cuando un cliente llena un formulario, el bot se "pausará" por 7 días para ese cliente específico y te enviará una alerta.
+- Puedes contactarlo directamente y el bot no interferirá.
+
+6. SOLUCIÓN DE PROBLEMAS
+- "El bot no escribe": Asegúrate de que no haya cerrado la sesión. Puedes borrar la carpeta ".wwebjs_auth" y reiniciar el bot para pedir nuevo QR.
+- "Error Puppeteer / Chrome": Si estás en Linux, revisa COMANDOS-SERVIDOR.txt para instalar librerías.
+- "Mi zona horaria falla": Asegúrate de usar el formato correcto en TIMEZONE (ej. America/Bogota).

@@ -1,20 +1,34 @@
-HISTORIAL DE CAMBIOS
-====================
+HISTORIAL DE VERSIONES
 
-v1.4.3 (Febrero 2026)
-- Nuevo módulo de Control Humano.
-- Pausas automáticas de 7 días tras lead.
-- Notificaciones instantáneas al admin.
-- Link directo wa.me en alertas.
+v1.4.3 - Control Humano (Febrero 2025)
+- Agregada notificación instantánea al capturar un lead.
+- Agregada pausa de contacto de 7 días al capturar un lead para atención humana.
+- Agregado menú CLI para gestionar pausas, reactivar contactos y cambiar días.
+- Mejorada la lógica de alertas admin para detectar emergencias y pausar.
 
-v1.4.2
-- Launchers con efecto Matrix.
-- Mejoras visuales en CLI.
+v1.4.2 - Matrix Update
+- Nuevos launchers `.bat` y `.sh` con efectos visuales.
+- Arte ASCII en CLI y terminal.
 
-v1.4.1
-- Validación estricta de Timezone.
+v1.4.1 - Timezone Update
+- Variable TIMEZONE obligatoria.
+- Correcciones en zona horaria para reportes cron y programados.
 
-v1.4.0
-- Sistema de Formularios y Leads.
-- Alertas de palabras clave.
-- Mensajes programados.
+v1.4.0 - Automatización
+- Formularios interactivos.
+- Mensajes programados y recurrentes en background.
+- Alertas importantes y de oportunidad.
+
+v1.3.0 - Directorio Automático
+- Sistema de directorio en respuestas automáticas según palabras clave.
+
+v1.2.0 - Sistema Anti-Ban Avanzado
+- Algoritmo de oleadas y pausas largas de seguridad.
+
+v1.1.0 - Reportes
+- Reportes diarios programados.
+- Soporte para variables de entorno `.env`.
+
+v1.0.0 - Inicial
+- Sistema base de reenvío de canales a grupos.
+- Puppeteer y WhatsApp-web.js base.

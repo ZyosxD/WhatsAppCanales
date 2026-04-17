@@ -1,29 +1,40 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+GUÍA DE DESPLIEGUE EN SERVIDOR (VPS / Linux)
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+1. REQUISITOS DEL SERVIDOR
+- Memoria RAM: Mínimo 1GB (Recomendado 2GB para Puppeteer/Chrome).
+- Sistema Operativo: Ubuntu 20.04/22.04, Debian 11.
+- Node.js: Versión 18 LTS o superior.
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
+2. INSTALACIÓN DE NODE.JS 18 LTS
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
+3. DEPENDENCIAS DE CHROME / PUPPETEER (Crucial para servidores Linux)
+sudo apt-get update
+sudo apt-get install -y wget gnupg ca-certificates libgconf-2-4 \
+libnss3 libxss1 libasound2 libxtst6 xauth xvfb libgbm-dev \
+libgtk-3-0 libx11-xcb1
 
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
+4. SUBIR EL BOT
+Puedes subir tu código a través de:
+- Git (Recomendado): git clone <tu-repo>
+- SCP: scp -r ./whatsapp-bot root@<ip>:/var/www/
+- FileZilla / WinSCP (SFTP).
 
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
+5. CONFIGURACIÓN
+cd whatsapp-bot
+npm install
+cp .env.example .env
+nano .env (Configura TIMEZONE, ADMIN_NUMERO)
 
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
+6. PM2 (Gestor de Procesos para 24/7)
+sudo npm install -g pm2
+pm2 start ecosystem.config.cjs
+pm2 save
+pm2 startup
 
-7. Ver logs
-   pm2 logs whatsapp-bot
+7. MONITOREO Y LOGS
+- Ver estado: pm2 status
+- Ver logs en vivo: pm2 logs whatsapp-bot
+- Detener bot: pm2 stop whatsapp-bot
+- Reiniciar bot: pm2 restart whatsapp-bot
