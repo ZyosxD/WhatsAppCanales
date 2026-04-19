@@ -1,18 +1,31 @@
 import fs from 'fs';
+import path from 'path';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/estadisticas.json';
 
-class Estadisticas {
+export class Estadisticas {
   constructor() {
     this.datos = {
       mensajesRecibidos: 0,
       mensajesEnviados: 0,
       errores: 0,
       reenviosExitosos: 0,
+      alertas: {
+        urgente: 0,
+        importante: 0,
+        oportunidad: 0
+      },
       porHora: {},
       sesionInicio: new Date().toISOString()
     };
+
+    // Ensure data directory exists
+    const dataDir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
     this.cargarDatos();
   }
 
@@ -21,7 +34,11 @@ class Estadisticas {
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
+        this.datos = {
+            ...this.datos,
+            ...saved,
+            alertas: { ...this.datos.alertas, ...(saved.alertas || {}) }
+        };
       }
     } catch (error) {
       log.error('Error cargando estadísticas', error);
@@ -62,6 +79,13 @@ class Estadisticas {
       this.guardarDatos();
   }
 
+  registrarAlerta(tipo) {
+      if (this.datos.alertas[tipo] !== undefined) {
+          this.datos.alertas[tipo]++;
+          this.guardarDatos();
+      }
+  }
+
   _registrarHora() {
       const hora = new Date().getHours();
       this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
@@ -72,4 +96,4 @@ class Estadisticas {
   }
 }
 
-export default new Estadisticas();
+export const estadisticas = new Estadisticas();

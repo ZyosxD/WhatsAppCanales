@@ -1,11 +1,11 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
-import controlHumano from './controlHumano.js';
+import path from 'path';
+import { controlHumano } from './controlHumano.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/leads.json';
 
-class FormulariosLeads {
+export class FormulariosLeads {
   constructor() {
     this.formularios = [
         {
@@ -20,31 +20,45 @@ class FormulariosLeads {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
-                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto', requerido: true }
+            ]
+        },
+        {
+            id: 'accidente',
+            nombre: '🚗 Formulario de Accidente',
+            campos: [
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
+                 { id: 'telefono', pregunta: '¿Cuál es tu número de teléfono?', tipo: 'texto', validacion: 'telefono', requerido: true }
             ]
         }
     ];
+    this.formulariosMap = new Map(this.formularios.map(f => [f.id, f]));
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
+
+    const dataDir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
     this.cargarDatos();
   }
 
   cargarDatos() {
-      // Load saved leads
       try {
           if (fs.existsSync(DATA_FILE)) {
               this.leads = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
           }
       } catch (e) { log.error('Error cargando leads', e); }
-
-      // Could also load custom forms from file
   }
 
   guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+      this.colaEscritura = this.colaEscritura.then(() => {
+          return fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+      }).catch(e => log.error('Error guardando leads', e));
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -52,8 +66,11 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
+
+      let pushname = 'Desconocido';
+      if (contacto && contacto.pushname) pushname = contacto.pushname;
 
       this.sesiones.set(from, {
           formId,
@@ -61,7 +78,7 @@ class FormulariosLeads {
           respuestas: {},
           contacto: {
               whatsappId: from,
-              nombre: contacto.pushname || 'Desconocido',
+              nombre: pushname,
               numero: from.replace('@c.us', '')
           }
       });
@@ -73,19 +90,42 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
+      // Validate input MAX_LENGTH
       let respuesta = mensajeBody.trim();
+      if (respuesta.length > 500) {
+          respuesta = respuesta.substring(0, 500);
+      }
+
+      // Regex validations
+      if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+          return `El nombre debe tener al menos 3 caracteres. Intenta de nuevo:\n\n${campoActual.pregunta}`;
+      }
+      if (campoActual.validacion === 'telefono' && !/^\+?\d{8,15}$/.test(respuesta.replace(/\s+/g, ''))) {
+          return `El teléfono no parece válido. Intenta de nuevo:\n\n${campoActual.pregunta}`;
+      }
+      if (campoActual.validacion === 'email' && !/^\S+@\S+\.\S+$/.test(respuesta)) {
+          return `El correo no parece válido. Intenta de nuevo:\n\n${campoActual.pregunta}`;
+      }
 
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return `Opción inválida. Selecciona un número válido:\n\n${campoActual.pregunta}`;
               }
+          } else {
+               // Try to match option text loosely
+               const matched = campoActual.opciones.find(o => o.toLowerCase() === respuesta.toLowerCase());
+               if (matched) {
+                   respuesta = matched;
+               } else {
+                   return `Selecciona una de las opciones numéricas:\n\n${campoActual.pregunta}`;
+               }
           }
       }
 
@@ -106,7 +146,7 @@ class FormulariosLeads {
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
           await controlHumano.notificarNuevoLead(lead);
@@ -116,8 +156,8 @@ class FormulariosLeads {
   }
 
   obtenerFormularios() {
-      return this.formularios;
+      return this.formularios; // Keep array compatibility
   }
 }
 
-export default new FormulariosLeads();
+export const formulariosLeads = new FormulariosLeads();

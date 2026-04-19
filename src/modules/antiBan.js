@@ -1,6 +1,6 @@
 import log from '../utils/logger.js';
 
-class AntiBan {
+export class AntiBan {
   constructor() {
     this.config = {
       delayMinimo: 8000,
@@ -37,17 +37,22 @@ class AntiBan {
       await this.esperar(this.config.pausaEntreOleadas);
   }
 
+  async postEnvio() {
+      // Intentionally left blank or can be used for extra logic
+      // Waves logic is usually handled in the main loop
+  }
+
   calcularTiempoEstimado(totalGrupos) {
     const delayPromedio = (this.config.delayMinimo + this.config.delayMaximo) / 2;
     const oleadas = Math.ceil(totalGrupos / this.config.gruposPorOleada);
     const pausasSeguridad = Math.floor(totalGrupos / this.config.mensajesParaPausa);
 
     const tiempoMensajes = totalGrupos * delayPromedio;
-    const tiempoOleadas = (oleadas - 1) * this.config.pausaEntreOleadas;
+    const tiempoOleadas = oleadas > 1 ? (oleadas - 1) * this.config.pausaEntreOleadas : 0;
     const tiempoPausas = pausasSeguridad * this.config.pausaSeguridad;
 
     return tiempoMensajes + tiempoOleadas + tiempoPausas;
   }
 }
 
-export default new AntiBan();
+export const antiBan = new AntiBan();

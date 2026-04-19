@@ -1,0 +1,46 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL - PARA EL CLIENTE
+
+¡Bienvenido a tu nuevo asistente virtual 24/7!
+
+1. ¿QUÉ ES EL BOT?
+Es un sistema automatizado conectado a tu WhatsApp Empresarial diseñado para ahorrarte tiempo, atender clientes al instante y organizar tus prospectos de ventas.
+
+2. ¿QUÉ PUEDE HACER? (Funciones principales)
+- Distribución: Reenvía contenido de tu canal a múltiples grupos.
+- Atención: Responde preguntas frecuentes 24/7.
+- Captura de Datos: Convierte conversaciones en prospectos (Leads).
+- Alertas: Te avisa al instante cuando alguien necesita ayuda urgente o está listo para comprar.
+
+3. FUNCIONALIDADES DETALLADAS
+- Menú Interactivo: Opciones para que el cliente navegue por tus servicios.
+- Formularios: Recopila Nombre, Teléfono y datos relevantes sin intervención humana.
+- Control Humano: Cuando el bot detecta una venta o una urgencia, se pausa automáticamente por 7 días para que tú tomes el control y cierres la venta.
+- Reportes Diarios: Recibe un resumen cada noche con los leads obtenidos y mensajes procesados.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de teléfono exclusivo para WhatsApp.
+- Una computadora o teléfono para escanear el código QR por primera vez.
+- Definir tus preguntas frecuentes y la información que deseas capturar de tus clientes.
+
+5. PROCESO DE IMPLEMENTACIÓN
+- Semana 1: Configuración de servidor y números.
+- Semana 2: Personalización de menús y flujos.
+- Semana 3: Pruebas y lanzamiento en vivo.
+
+6. CÓMO FUNCIONA EL DÍA A DÍA
+El bot trabaja en segundo plano. Solo debes intervenir cuando recibas una notificación de "NUEVO LEAD" o "ALERTA URGENTE" en tu teléfono personal.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- WhatsApp tiene reglas estrictas contra el SPAM. El bot incluye medidas Anti-Ban, pero debes respetar las políticas de Meta.
+- El bot no usa Inteligencia Artificial generativa libre (ChatGPT), utiliza flujos de opciones guiadas para garantizar respuestas siempre correctas.
+
+8. AHORRO DE TIEMPO
+Se estima que el bot puede ahorrarte hasta 36 horas al mes en respuestas repetitivas y organización de contactos.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+- ¿Se puede cambiar el menú luego? Sí, mediante el soporte técnico.
+- ¿El bot responde en grupos? Solo reenvía mensajes si está configurado, la atención es en chat privado.
+- ¿Qué pasa si el cliente quiere hablar con un humano? El bot detecta palabras clave (urgencia) o el usuario puede llenar un formulario para que lo contactes.
+
+10. SOPORTE Y CONTACTO
+Para cualquier incidencia, el soporte está incluido en tu tarifa mensual de mantenimiento de $50 USD. Contáctanos por nuestro canal oficial.

@@ -1,34 +1,30 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
+title WHATSAPP BOT v1.4.3
+mode con:cols=120 lines=35
 color 0a
-mode con: cols=120 lines=35
 chcp 65001 >nul
 
-:check_node
+echo   _      __  __  __   ___   ______  ____   ___    ____   ____    ____  ____  ______
+echo  | | /| / / / / / /  / _ | /_  __/ / __/  / _ |  / __ \ / __ \  / __ )/ __ \/_  __/
+echo  | |/ |/ / / /_/ /  / __ |  / /   _\ \   / __ | / /_/ // /_/ / / __  / / / / / /
+echo  |__/|__/  \____/  /_/ |_| /_/   /___/  /_/ |_|/ .___// .___/ /_/ /_/\____/ /_/
+echo                                                /_/    /_/
+echo.
+
 node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
+    echo [ERROR] Node.js no esta instalado. Por favor instalalo desde nodejs.org
     pause
-    exit
+    exit /b
 )
 
-if not exist node_modules (
+if not exist "node_modules\" (
     echo [INFO] Instalando dependencias...
     call npm install
 )
 
-cls
+echo [INFO] Iniciando Bot...
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
-echo.
+npm start
 
-call npm start
 pause
