@@ -1,10 +1,11 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
+import path from 'path';
+import { whatsappClient } from './whatsappClient.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/respuestas.json';
 
-class RespuestasAutomaticas {
+export class RespuestasAutomaticas {
   constructor() {
     this.config = {
       activo: true,
@@ -31,6 +32,13 @@ class RespuestasAutomaticas {
       }
     };
     this.cooldowns = new Map();
+    this.colaEscritura = Promise.resolve();
+
+    const dataDir = path.dirname(DATA_FILE);
+    if (!fs.existsSync(dataDir)) {
+      fs.mkdirSync(dataDir, { recursive: true });
+    }
+
     this.cargarConfiguracion();
   }
 
@@ -49,11 +57,12 @@ class RespuestasAutomaticas {
   }
 
   guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de respuestas', error);
-    }
+    this.colaEscritura = this.colaEscritura.then(() => {
+        return fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+    }).catch(error => {
+        log.error('Error guardando configuración de respuestas', error);
+    });
+    return this.colaEscritura;
   }
 
   debeResponder(mensajeBody, from) {
@@ -134,4 +143,4 @@ class RespuestasAutomaticas {
   }
 }
 
-export default new RespuestasAutomaticas();
+export const respuestasAutomaticas = new RespuestasAutomaticas();
