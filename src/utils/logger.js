@@ -61,6 +61,30 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+
+    // Redact WhatsApp IDs / Phone numbers (e.g. 1234567890@c.us, +1234567890)
+    // Preserve first 3 chars
+    if (/^\+?\d{8,}/.test(val) || val.includes('@c.us') || val.includes('@g.us')) {
+      const isId = val.includes('@');
+      let base = isId ? val.split('@')[0] : val;
+      const suffix = isId ? '@' + val.split('@')[1] : '';
+
+      if (base.startsWith('+')) base = base.substring(1);
+
+      if (base.length > 3) {
+         return base.substring(0, 3) + '***' + suffix;
+      }
+    }
+
+    // Redact names (length > 2: keep first and last char, *** in middle)
+    if (val.length > 2) {
+      return val.charAt(0) + '***' + val.charAt(val.length - 1);
+    }
+
+    return '***';
   }
 };
 

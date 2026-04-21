@@ -86,16 +86,17 @@ class ControlHumano {
       }
   }
 
-  async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+  async notificarMensajeUrgente(msg) {
+      const contacto = await msg.getContact();
+      await this.pausarContacto(msg.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
                           `👤 ${contacto.pushname || 'Usuario'}\n` +
-                          `📞 ${mensaje.from.replace('@c.us', '')}\n` +
-                          `💬 "${mensaje.body}"\n\n` +
+                          `📞 ${msg.from.replace('@c.us', '')}\n` +
+                          `💬 "${msg.body}"\n\n` +
                           `⏸️ Bot pausado 3 días.\n` +
-                          `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
+                          `👆 https://wa.me/${msg.from.replace('@c.us', '')}`;
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
        }
   }

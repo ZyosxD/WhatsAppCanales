@@ -27,6 +27,7 @@ class FormulariosLeads {
     ];
     this.sesiones = new Map();
     this.leads = [];
+    this.formulariosMap = new Map(this.formularios.map(f => [f.id, f]));
     this.cargarDatos();
   }
 
@@ -48,11 +49,11 @@ class FormulariosLeads {
   }
 
   tieneSesionActiva(from) {
-      return this.sesiones.has(from);
+      return this.sesiones.has(from) && typeof this.sesiones.get(from) === 'object' && this.sesiones.get(from) !== true;
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -71,13 +72,17 @@ class FormulariosLeads {
 
   async procesarRespuesta(from, mensajeBody) {
       const sesion = this.sesiones.get(from);
-      if (!sesion) return null;
+      if (!sesion || sesion === true) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
       let respuesta = mensajeBody.trim();
+
+      // Enforce 500 characters limit
+      if (respuesta.length > 500) {
+         return "❌ Tu respuesta es demasiado larga. Por favor, usa menos de 500 caracteres.";
+      }
 
       if (campoActual.tipo === 'opcion') {
           // Check if number
@@ -85,7 +90,21 @@ class FormulariosLeads {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
                   respuesta = campoActual.opciones[idx];
+              } else {
+                  return "❌ Opción inválida. Intenta nuevamente.";
               }
+          } else if (!campoActual.opciones.includes(respuesta)) {
+              return "❌ Opción inválida. Intenta nuevamente.";
+          }
+      } else if (campoActual.tipo === 'texto') {
+          if (campoActual.validacion === 'nombre' && respuesta.length < 3) {
+              return "❌ El nombre debe tener al menos 3 caracteres.";
+          }
+          if (campoActual.validacion === 'telefono' && !/^\+?\d{8,15}$/.test(respuesta)) {
+              return "❌ Número de teléfono inválido. Usa solo números.";
+          }
+          if (campoActual.validacion === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(respuesta)) {
+              return "❌ Correo electrónico inválido.";
           }
       }
 

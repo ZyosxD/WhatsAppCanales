@@ -71,14 +71,14 @@ class Menu {
         await this.pausa();
         break;
       case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
-        break;
+        log.info('Cerrando menú...');
+        console.clear();
+        return;
       default:
         log.info('Opción en desarrollo...');
         await this.pausa();
     }
-    this.mostrarMenuPrincipal();
+    await this.mostrarMenuPrincipal();
   }
 
   async configurarOrigen() {
