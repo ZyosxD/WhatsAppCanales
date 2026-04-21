@@ -1,0 +1,12 @@
+=== GUIA COMPLETA PARA EL CLIENTE ===
+
+Bienvenido a tu nuevo Bot de WhatsApp Empresarial.
+
+Funcionalidades principales:
+1. Reenvío automático de publicaciones de un canal a múltiples grupos.
+2. Menú interactivo 24/7.
+3. Captura conversacional de Leads.
+4. Notificaciones directas a tu WhatsApp cuando un cliente solicita atención urgente o completa un formulario.
+
+Cómo usar el control humano:
+Cuando se captura un lead o hay una alerta, el bot se pausa por 7 o 3 días. Puedes reactivarlo desde el menú interactivo en el servidor si lo necesitas antes.

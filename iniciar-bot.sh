@@ -1,29 +1,29 @@
 #!/bin/bash
+# WHATSAPP BOT EMPRESARIAL
 
-# Colores
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+# matrix effect
+matrix_effect() {
+    echo -e "\e[32m"
+    for i in {1..5}; do
+        echo -n "01010111 01001000 01000001 01010100 01010011 01000001 01010000 01010000 "
+        sleep 0.1
+        echo ""
+    done
+    echo -e "\e[0m"
+}
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
-    exit 1
+if ! command -v node &> /dev/null
+then
+    echo "[ERROR] Node.js no esta instalado."
+    return 1
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo "[INFO] Instalando dependencias..."
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
-npm start
+echo "[INFO] Ejecutando el bot..."
+node src/index.js

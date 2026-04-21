@@ -95,6 +95,18 @@ class WhatsAppClient {
     return grupos;
   }
 
+  async obtenerInfoGrupo(id) {
+    if (!this.ready) throw new Error('Cliente no está listo');
+    try {
+        const chat = await this.client.getChatById(id);
+        if (!chat || !chat.isGroup) return null;
+        return chat;
+    } catch (error) {
+        log.error(`Error obteniendo info de grupo ${id}`, error);
+        return null;
+    }
+  }
+
   async enviarMensaje(id, texto) {
     if (!this.ready) throw new Error('Cliente no está listo');
     try {
@@ -106,19 +118,43 @@ class WhatsAppClient {
     }
   }
 
-    async reenviarMensaje(msg, id) {
-        if (!this.ready) throw new Error('Cliente no está listo');
-        try {
-            await msg.forward(id);
-            return true;
-        } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
-            if(msg.body) {
-                return await this.enviarMensaje(id, msg.body);
-            }
-            return false;
-        }
-    }
+  async reenviarMensaje(msg, id) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await msg.forward(id);
+          return true;
+      } catch (error) {
+          log.error(`Error reenviando mensaje a ${id}`, error);
+          if (msg.body) {
+              return await this.enviarMensaje(id, msg.body);
+          }
+          return false;
+      }
+  }
+
+  async enviarMedia(id, media) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          await this.client.sendMessage(id, media);
+          return true;
+      } catch (error) {
+          log.error(`Error enviando media a ${id}`, error);
+          return false;
+      }
+  }
+
+  async descargarMedia(msg) {
+      if (!this.ready) throw new Error('Cliente no está listo');
+      try {
+          if (msg.hasMedia) {
+              return await msg.downloadMedia();
+          }
+          return null;
+      } catch (error) {
+          log.error('Error descargando media', error);
+          return null;
+      }
+  }
 
   estaConectado() {
     return this.ready;

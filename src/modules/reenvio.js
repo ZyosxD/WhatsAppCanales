@@ -53,7 +53,7 @@ class ReenvioManager {
       return this.config.activo;
   }
 
-  async procesarMensaje(mensaje) {
+  procesarMensaje(mensaje) {
     // Check if reenvio is active and message is from source channel
     if (!this.config.activo) return;
     if (mensaje.from !== this.config.canalOrigenId) return;
@@ -76,7 +76,9 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    // Ensure generic labels are used for PII safety, although channel messages might not have it, it's a good practice.
+    // The previous prompt mentions: "generic labels like '[Texto]' or '[Media]' instead of the actual content"
+    log.info(`Mensaje: ${mensaje.body ? '[Texto]' : '[Media]'}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
