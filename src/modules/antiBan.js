@@ -26,7 +26,10 @@ class AntiBan {
     await this.esperar(delay);
 
     this.contadorMensajes++;
-    if (this.contadorMensajes % this.config.mensajesParaPausa === 0) {
+  }
+
+  async postEnvio() {
+    if (this.contadorMensajes > 0 && this.contadorMensajes % this.config.mensajesParaPausa === 0) {
         log.warn(`Pausa de seguridad de ${this.config.pausaSeguridad / 1000}s activada...`);
         await this.esperar(this.config.pausaSeguridad);
     }

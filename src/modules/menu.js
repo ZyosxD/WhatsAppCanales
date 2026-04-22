@@ -43,6 +43,7 @@ class Menu {
   }
 
   async procesarOpcion(opcion) {
+    let salir = false;
     switch (opcion) {
       case 'config_origen':
         await this.configurarOrigen();
@@ -56,8 +57,7 @@ class Menu {
         await this.pausa();
         break;
       case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
+          await this.menuLeads();
           break;
       case 'control_humano':
           await this.menuControlHumano();
@@ -71,14 +71,50 @@ class Menu {
         await this.pausa();
         break;
       case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
+        log.info('Saliendo del menú interactivo...');
+        salir = true;
         break;
       default:
         log.info('Opción en desarrollo...');
         await this.pausa();
     }
-    this.mostrarMenuPrincipal();
+    if (!salir) {
+        this.mostrarMenuPrincipal();
+    }
+  }
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Leads Capturados:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '📤 Exportar leads (CSV)', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          try {
+              const fs = await import('fs');
+              const path = await import('path');
+              let csv = 'ID,Formulario,Contacto Nombre,Contacto Numero,Fecha Captura\n';
+              formulariosLeads.leads.forEach(l => {
+                  csv += `${l.id},${l.formulario},${l.contacto.nombre},${l.contacto.numero},${l.fechaCaptura}\n`;
+              });
+              fs.writeFileSync('data/leads_export.csv', csv);
+              log.success('Leads exportados a data/leads_export.csv');
+          } catch (e) {
+              log.error('Error exportando leads', e);
+          }
+          await this.pausa();
+      }
   }
 
   async configurarOrigen() {

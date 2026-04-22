@@ -1,7 +1,8 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
-const ENV = {
+// Make ENV mutable (let instead of const) for unit testing purposes
+let ENV = {
   horarios: {
     timezone: process.env.TIMEZONE,
     horaReporte: parseInt(process.env.HORA_REPORTE || '22'),

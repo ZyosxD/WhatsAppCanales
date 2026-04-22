@@ -1,0 +1,18 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL - CLIENTE
+
+1. ¿QUÉ ES EL BOT? Un asistente virtual disponible 24/7 en WhatsApp, optimizado para empresas de servicios.
+2. ¿QUÉ PUEDE HACER? (4 funciones principales):
+   - Respuestas automáticas a consultas comunes.
+   - Reenvío automático de contenido a grupos.
+   - Captura de clientes potenciales (leads) mediante formularios.
+   - Notificaciones inmediatas de clientes con oportunidad de venta.
+3. FUNCIONALIDADES DETALLADAS: Integración de horarios de silencio, alertas urgentes, y pausas humanas para que los agentes asuman la conversación.
+4. ¿QUÉ NECESITAS PARA EMPEZAR? Cuenta activa de WhatsApp Business y Node.js v18+.
+5. PROCESO DE IMPLEMENTACIÓN: Aproximadamente 3 semanas, desde la recolección de requerimientos hasta el lanzamiento.
+6. CÓMO FUNCIONA DÍA A DÍA: El sistema se encarga de cualificar a los prospectos y envía reportes automáticos al final del día.
+7. LIMITACIONES Y CONSIDERACIONES: Es susceptible a baneos de WhatsApp si no se utilizan los métodos de antiban implementados (esperas y oleadas).
+8. AHORRO DE TIEMPO: El bot puede ahorrar aproximadamente 36 horas mensuales de atención al cliente.
+9. PREGUNTAS FRECUENTES (FAQs):
+   - ¿Qué pasa si quiero que hable un humano? (El bot puede pausarse hasta por 7 días).
+   - ¿Qué información guarda? (Solo la necesaria para el formulario).
+10. SOPORTE Y CONTACTO: Enviar correo al equipo de desarrollo (ZyosDigital).
