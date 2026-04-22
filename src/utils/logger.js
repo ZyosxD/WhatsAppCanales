@@ -61,6 +61,25 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+    // Phone numbers/WhatsApp IDs (e.g. 1234567890@c.us or 1234567890)
+    // Numbers: preserve first 3 digits
+    if (/^\d/.test(val)) {
+        const parts = val.split('@');
+        const num = parts[0];
+        if (num.length > 3) {
+            const maskedNum = num.substring(0, 3) + '***';
+            return parts.length > 1 ? `${maskedNum}@${parts[1]}` : maskedNum;
+        }
+    } else {
+        // Names: preserve first and last chars (if length > 2)
+        if (val.length > 2) {
+            return val.charAt(0) + '***' + val.charAt(val.length - 1);
+        }
+    }
+    return '***';
   }
 };
 
