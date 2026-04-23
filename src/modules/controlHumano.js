@@ -13,6 +13,7 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -30,14 +31,17 @@ class ControlHumano {
   }
 
   guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+    this.colaEscritura = this.colaEscritura.then(async () => {
+        try {
+          await fs.promises.writeFile(DATA_FILE, JSON.stringify({
+              config: this.config,
+              contactosEnPausa: this.contactosEnPausa
+          }, null, 2));
+        } catch (error) {
+          log.error('Error guardando control humano', error);
+        }
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -67,7 +71,7 @@ class ControlHumano {
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -87,12 +91,15 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
+      if (!contacto) {
+          contacto = await mensaje.getContact();
+      }
       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
-                          `👤 ${contacto.pushname || 'Usuario'}\n` +
-                          `📞 ${mensaje.from.replace('@c.us', '')}\n` +
+                          `👤 ${log.redact(contacto.pushname || 'Usuario')}\n` +
+                          `📞 ${log.redact(mensaje.from.replace('@c.us', ''))}\n` +
                           `💬 "${mensaje.body}"\n\n` +
                           `⏸️ Bot pausado 3 días.\n` +
                           `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;

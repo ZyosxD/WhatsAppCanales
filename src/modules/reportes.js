@@ -6,45 +6,44 @@ import log from '../utils/logger.js';
 
 class Reportes {
   constructor() {
-    this.iniciarCron();
+    this.iniciarProgramacion();
   }
 
-  iniciarCron() {
-    const { horaReporte, minutoReporte } = ENV.horarios;
-    const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
+  iniciarProgramacion() {
+    const hora = ENV.horarios.horaReporte || 22;
+    const minuto = ENV.horarios.minutoReporte || 0;
 
-    cron.schedule(cronExpression, () => {
-        this.generarYEnviarReporte();
+    cron.schedule(`${minuto} ${hora} * * *`, async () => {
+      await this.generarYEnviarReporte();
     });
-
-    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
+    log.info(`Reportes programados para las ${hora}:${minuto === 0 ? '00' : minuto}`);
   }
 
   async generarYEnviarReporte() {
-      log.info('Generando reporte diario...');
       const stats = estadisticas.obtenerEstadisticas();
+      const fecha = new Date().toLocaleDateString();
 
-      let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
-      reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
-      reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
-      reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
+      let mensaje = `📊 *REPORTE DIARIO - ${fecha}*\n\n`;
+      mensaje += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
+      mensaje += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
+      mensaje += `✅ Reenvíos exitosos: ${stats.reenviosExitosos}\n`;
+      mensaje += `❌ Errores: ${stats.errores}\n\n`;
 
-      reporte += `⏱️ *Actividad por hora:*\n`;
+      mensaje += `⏱️ *Actividad por hora:*\n`;
       for (const hora in stats.porHora) {
-          const count = stats.porHora[hora];
-          const bar = '█'.repeat(Math.min(count, 10));
-          reporte += `  ${hora}:00 ${bar} ${count}\n`;
+          const barras = '█'.repeat(Math.min(stats.porHora[hora], 10));
+          mensaje += `${hora}:00 ${barras} ${stats.porHora[hora]}\n`;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      mensaje += `\n✅ Estado: Activo\n`;
+      mensaje += `🤖 WhatsApp Bot v1.4.3`;
 
       if (ENV.admin.numero) {
-           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-           await whatsappClient.enviarMensaje(numeroAdmin, reporte);
-           log.success('Reporte enviado al admin');
+          const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+          await whatsappClient.enviarMensaje(numeroAdmin, mensaje);
+          log.success('Reporte diario enviado al administrador');
       } else {
-          log.warn('No se pudo enviar reporte: ADMIN_NUMERO no configurado');
+          log.warn('No se pudo enviar el reporte, número de admin no configurado');
       }
   }
 }

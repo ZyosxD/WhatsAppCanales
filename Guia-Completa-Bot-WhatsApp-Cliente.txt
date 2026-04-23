@@ -1,0 +1,31 @@
+# GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL
+
+Bienvenido a tu nuevo Bot de WhatsApp Empresarial.
+
+## ¿Qué es el Bot?
+Es un asistente virtual que atiende a tus clientes 24/7 y automatiza la distribución de contenido.
+
+## ¿Qué puede hacer?
+1. Distribución de contenido en grupos.
+2. Respuestas automáticas con menú.
+3. Captura de leads.
+4. Notificaciones instantáneas al admin.
+
+## Implementación
+El proceso toma aproximadamente 3 semanas.
+
+## Día a Día
+El bot trabajará en segundo plano, notificándote solo cuando alguien necesite tu atención (leads o alertas urgentes).
+
+## Limitaciones
+- WhatsApp prohíbe el spam. No abuses de los mensajes masivos.
+- Las respuestas complejas requerirán tu atención (el bot te notificará).
+
+## Ahorro
+Calculamos que ahorrarás unas 36 horas mensuales en atención repetitiva.
+
+## FAQs
+- ¿El bot puede usar mi número personal? Recomendamos usar un número dedicado a la empresa.
+- ¿Me pueden banear? El bot tiene protección, pero debes seguir las reglas de WhatsApp.
+
+[Soporte y contacto]

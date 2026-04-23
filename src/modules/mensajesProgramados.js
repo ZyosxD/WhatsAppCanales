@@ -8,6 +8,7 @@ const DATA_FILE = 'data/mensajes-programados.json';
 class MensajesProgramados {
   constructor() {
     this.programaciones = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
     this.iniciarChecker();
   }
@@ -24,11 +25,14 @@ class MensajesProgramados {
   }
 
   guardarDatos() {
-      try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
-      } catch (error) {
-        log.error('Error guardando mensajes programados', error);
-      }
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+            await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+          } catch (error) {
+            log.error('Error guardando mensajes programados', error);
+          }
+      });
+      return this.colaEscritura;
   }
 
   iniciarChecker() {
@@ -39,8 +43,37 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      const tz = process.env.TIMEZONE || '';
+      let dateParts = [];
+      try {
+          const options = {
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hour12: false
+          };
+          if (tz) options.timeZone = tz;
+          const formatter = new Intl.DateTimeFormat('en-CA', options);
+          dateParts = formatter.formatToParts(now);
+      } catch (e) {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hour12: false
+          });
+          dateParts = formatter.formatToParts(now);
+      }
+      const parts = {};
+      dateParts.forEach(p => parts[p.type] = p.value);
+      if (parts.hour === '24') parts.hour = '00';
+      const dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+      const timeStr = `${parts.hour}:${parts.minute}`;
+      return { now, dateStr, timeStr };
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { now, timeStr } = this._getNowZoned();
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -49,8 +82,7 @@ class MensajesProgramados {
 
           if (prog.recurrente) {
               // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+              if (prog.horaRecurrente === timeStr) {
                   enviar = true;
               }
           } else {
@@ -58,7 +90,7 @@ class MensajesProgramados {
               const fechaProg = new Date(prog.fechaHora);
               // Check if time is passed or is now (within 1 minute tolerance or just passed)
               // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (now >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }
