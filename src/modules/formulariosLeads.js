@@ -25,8 +25,11 @@ class FormulariosLeads {
             ]
         }
     ];
+    this.formulariosMap = new Map();
+    this.formularios.forEach(f => this.formulariosMap.set(f.id, f));
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -42,9 +45,12 @@ class FormulariosLeads {
   }
 
   guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          try {
+              await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) { log.error('Error guardando leads', e); }
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -52,7 +58,7 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -73,7 +79,7 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
       // Validate input (Basic)

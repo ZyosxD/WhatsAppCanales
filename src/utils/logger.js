@@ -61,6 +61,30 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val) return val;
+    const str = String(val);
+    // WhatsApp IDs typically look like 5551234567@c.us
+    if (str.includes('@')) {
+        const [num, domain] = str.split('@');
+        if (num.length > 3) {
+            return `${num.substring(0, 3)}***@${domain}`;
+        }
+        return `***@${domain}`;
+    }
+    // Only digits (like a pure phone number)
+    if (/^\d+$/.test(str)) {
+        if (str.length > 3) {
+            return `${str.substring(0, 3)}***`;
+        }
+        return '***';
+    }
+    // Names
+    if (str.length > 2) {
+        return `${str[0]}***${str[str.length - 1]}`;
+    }
+    return '***';
   }
 };
 

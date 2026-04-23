@@ -16,6 +16,34 @@ class AlertasAdmin {
     ];
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      const tz = process.env.TIMEZONE || 'UTC';
+      let dateParts = [];
+      try {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+              timeZone: tz,
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hour12: false
+          });
+          dateParts = formatter.formatToParts(now);
+      } catch (e) {
+          const formatter = new Intl.DateTimeFormat('en-CA', {
+              year: 'numeric', month: '2-digit', day: '2-digit',
+              hour: '2-digit', minute: '2-digit', second: '2-digit',
+              hour12: false
+          });
+          dateParts = formatter.formatToParts(now);
+      }
+      const parts = {};
+      dateParts.forEach(p => parts[p.type] = p.value);
+      if (parts.hour === '24') parts.hour = '00';
+      const dateStr = `${parts.year}-${parts.month}-${parts.day}`;
+      const timeStr = `${parts.hour}:${parts.minute}`;
+      return { now, dateStr, timeStr };
+  }
+
   // Need to inject controlHumano dependency or use it
   setControlHumano(ch) {
       this.controlHumano = ch;
@@ -46,7 +74,7 @@ class AlertasAdmin {
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
 
           return { tipo, palabras: palabrasEncontradas };
       }
