@@ -1,10 +1,8 @@
 import fs from 'fs';
-import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -28,7 +26,7 @@ class ReenvioManager {
         this.config = JSON.parse(data);
       }
     } catch (error) {
-      log.error('Error cargando configuración de reenvío', error);
+      log.error('Error cargando configuracion de reenvio', error);
     }
   }
 
@@ -36,84 +34,63 @@ class ReenvioManager {
     try {
       fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
-      log.error('Error guardando configuración de reenvío', error);
+      log.error('Error guardando configuracion de reenvio', error);
     }
   }
 
-  setConfig(origenId, origenNombre, grupos) {
-      this.config.canalOrigenId = origenId;
-      this.config.canalOrigenNombre = origenNombre;
-      this.config.gruposDestino = grupos;
-      this.guardarConfiguracion();
-  }
-
   toggleActivo() {
-      this.config.activo = !this.config.activo;
-      this.guardarConfiguracion();
-      return this.config.activo;
+    this.config.activo = !this.config.activo;
+    this.guardarConfiguracion();
+    return this.config.activo;
   }
 
   async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
     if (!this.config.activo) return;
+
+    // Only process if it comes from the configured source channel
     if (mensaje.from !== this.config.canalOrigenId) return;
 
-    log.info(`Nuevo mensaje detectado en canal: ${this.config.canalOrigenNombre}`);
     this.colaMensajes.push(mensaje);
 
     if (!this.procesando) {
-        this.procesarCola();
+      this.procesarCola(); // Fire and forget
     }
   }
 
   async procesarCola() {
-    if (this.colaMensajes.length === 0) {
-        this.procesando = false;
-        return;
-    }
-
     this.procesando = true;
-    const mensaje = this.colaMensajes.shift();
+    while (this.colaMensajes.length > 0) {
+      const msg = this.colaMensajes.shift();
+      const tipoContenido = msg.hasMedia ? '[Media]' : '[Texto]';
+      log.info(`Procesando mensaje ${tipoContenido} del canal origen...`);
 
-    log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
-    log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
+      let exitosos = 0;
+      let fallidos = 0;
 
-    const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
-    log.info(`Tiempo estimado: ~${Math.ceil(tiempoEstimado / 1000 / 60)} minutos`);
-
-    let enviados = 0;
-    let errores = 0;
-
-    for (let i = 0; i < this.config.gruposDestino.length; i++) {
-        const grupo = this.config.gruposDestino[i];
-
-        // Anti-ban preparation
-        await antiBan.prepararEnvio();
-
-        // Send
-        const exito = await whatsappClient.reenviarMensaje(mensaje, grupo.id);
-
-        if (exito) {
-            enviados++;
-            // estadisticas.registrarReenvio(true);
-        } else {
-            errores++;
-            // estadisticas.registrarReenvio(false);
+      for (const grupo of this.config.gruposDestino) {
+        try {
+          await antiBan.prepararEnvio();
+          const ok = await whatsappClient.reenviarMensaje(msg, grupo.id);
+          if (ok) {
+            exitosos++;
+            estadisticas.registrarReenvio(true);
+            log.reenvio(this.config.canalOrigenNombre || this.config.canalOrigenId, grupo.nombre, true);
+          } else {
+            fallidos++;
+            estadisticas.registrarReenvio(false);
+            log.reenvio(this.config.canalOrigenNombre || this.config.canalOrigenId, grupo.nombre, false);
+          }
+          await antiBan.postEnvio();
+        } catch (error) {
+          fallidos++;
+          estadisticas.registrarReenvio(false);
+          log.error(`Error reenviando a grupo ${grupo.nombre}`, error);
         }
+      }
 
-        log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
-
-        // Waves logic
-        if ((i + 1) % antiBan.config.gruposPorOleada === 0 && i < this.config.gruposDestino.length - 1) {
-            await antiBan.pausaOleada();
-        }
+      log.success(`Resumen de reenvío: ✅ ${exitosos} enviados, ❌ ${fallidos} errores`);
     }
-
-    log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
-    log.separador();
-
-    this.procesarCola();
+    this.procesando = false;
   }
 }
 

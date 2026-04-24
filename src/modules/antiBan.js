@@ -11,30 +11,38 @@ class AntiBan {
       mensajesParaPausa: 15,
     };
     this.contadorMensajes = 0;
+    this.contadorOleada = 0;
   }
 
-  async esperar(ms) {
+  _esperar(ms) {
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
-  obtenerDelayAleatorio() {
-    return Math.floor(Math.random() * (this.config.delayMaximo - this.config.delayMinimo + 1)) + this.config.delayMinimo;
-  }
-
   async prepararEnvio() {
-    const delay = this.obtenerDelayAleatorio();
-    await this.esperar(delay);
-
-    this.contadorMensajes++;
-    if (this.contadorMensajes % this.config.mensajesParaPausa === 0) {
-        log.warn(`Pausa de seguridad de ${this.config.pausaSeguridad / 1000}s activada...`);
-        await this.esperar(this.config.pausaSeguridad);
-    }
+    // Delay aleatorio entre mensajes
+    const delay = Math.floor(Math.random() * (this.config.delayMaximo - this.config.delayMinimo + 1)) + this.config.delayMinimo;
+    await this._esperar(delay);
   }
 
-  async pausaOleada() {
-      log.info(`Pausa entre oleadas de ${this.config.pausaEntreOleadas / 1000}s...`);
-      await this.esperar(this.config.pausaEntreOleadas);
+  async postEnvio() {
+    this.contadorMensajes++;
+    this.contadorOleada++;
+
+    // Pausa de seguridad cada 15 mensajes
+    if (this.contadorMensajes >= this.config.mensajesParaPausa) {
+      log.info(`[Anti-Ban] Pausa de seguridad de ${this.config.pausaSeguridad/1000}s iniciada...`);
+      await this._esperar(this.config.pausaSeguridad);
+      this.contadorMensajes = 0; // Reset
+      this.contadorOleada = 0; // Reset oleada as well to avoid double pauses
+      return;
+    }
+
+    // Pausa entre oleadas
+    if (this.contadorOleada >= this.config.gruposPorOleada) {
+      log.info(`[Anti-Ban] Pausa entre oleadas de ${this.config.pausaEntreOleadas/1000}s iniciada...`);
+      await this._esperar(this.config.pausaEntreOleadas);
+      this.contadorOleada = 0;
+    }
   }
 
   calcularTiempoEstimado(totalGrupos) {
@@ -43,10 +51,11 @@ class AntiBan {
     const pausasSeguridad = Math.floor(totalGrupos / this.config.mensajesParaPausa);
 
     const tiempoMensajes = totalGrupos * delayPromedio;
-    const tiempoOleadas = (oleadas - 1) * this.config.pausaEntreOleadas;
+    const tiempoOleadas = Math.max(0, oleadas - 1) * this.config.pausaEntreOleadas;
     const tiempoPausas = pausasSeguridad * this.config.pausaSeguridad;
 
-    return tiempoMensajes + tiempoOleadas + tiempoPausas;
+    const totalMs = tiempoMensajes + tiempoOleadas + tiempoPausas;
+    return totalMs;
   }
 }
 

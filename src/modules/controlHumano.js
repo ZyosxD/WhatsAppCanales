@@ -1,28 +1,29 @@
 import fs from 'fs';
+import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
-import log from '../utils/logger.js';
-
-const DATA_FILE = 'data/control-humano.json';
 
 class ControlHumano {
-  constructor() {
-    this.config = {
-      diasPausaDefault: 7,
-      notificarInstantaneo: true,
-      incluirLinkDirecto: true
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
+    this.estado = {
+      config: {
+        diasPausaDefault: 7,
+        notificarInstantaneo: true,
+        incluirLinkDirecto: true
+      },
+      contactosEnPausa: {}
     };
-    this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const json = JSON.parse(data);
-        this.config = json.config || this.config;
-        this.contactosEnPausa = json.contactosEnPausa || {};
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
+        const parsed = JSON.parse(data);
+        this.estado = { ...this.estado, ...parsed, config: { ...this.estado.config, ...(parsed.config || {}) } };
       }
     } catch (error) {
       log.error('Error cargando control humano', error);
@@ -30,74 +31,133 @@ class ControlHumano {
   }
 
   guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+    this.colaEscritura = this.colaEscritura.then(() => {
+      return fs.promises.writeFile(this.dataFile, JSON.stringify(this.estado, null, 2))
+        .catch(err => log.error('Error guardando control humano', err));
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
-      const pausa = this.contactosEnPausa[from];
-      if (!pausa) return false;
+    const contacto = this.estado.contactosEnPausa[from];
+    if (!contacto) return false;
 
-      const hasta = new Date(pausa.hasta);
-      if (new Date() > hasta) {
-          delete this.contactosEnPausa[from];
-          this.guardarDatos();
-          return false;
-      }
+    const ahora = new Date();
+    const hasta = new Date(contacto.hasta);
+
+    if (ahora < hasta) {
       return true;
+    } else {
+      delete this.estado.contactosEnPausa[from];
+      this.guardarDatos();
+      return false;
+    }
   }
 
   async pausarContacto(from, nombre, motivo, dias = null) {
-      const diasPausa = dias || this.config.diasPausaDefault;
-      const hasta = new Date();
-      hasta.setDate(hasta.getDate() + diasPausa);
+    const diasPausa = dias !== null ? dias : this.estado.config.diasPausaDefault;
+    const ahora = new Date();
+    const hasta = new Date(ahora.getTime() + diasPausa * 24 * 60 * 60 * 1000);
 
-      this.contactosEnPausa[from] = {
-          id: from,
-          nombre,
-          motivo,
-          fechaInicio: new Date().toISOString(),
-          hasta: hasta.toISOString(),
-          diasPausa
-      };
-      this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+    this.estado.contactosEnPausa[from] = {
+      oderId: from,
+      nombre: nombre || 'Desconocido',
+      telefono: from.split('@')[0],
+      motivo,
+      fechaInicio: ahora.toISOString(),
+      hasta: hasta.toISOString(),
+      diasPausa
+    };
+
+    await this.guardarDatos();
+    log.info(`Contacto ${log.redact(from)} pausado por ${diasPausa} días. Motivo: ${motivo}`);
+  }
+
+  async reactivarContacto(from) {
+    if (this.estado.contactosEnPausa[from]) {
+      delete this.estado.contactosEnPausa[from];
+      await this.guardarDatos();
+      log.success(`Contacto ${log.redact(from)} reactivado.`);
+      return true;
+    }
+    return false;
+  }
+
+  async extenderPausa(from, diasExtra) {
+    const contacto = this.estado.contactosEnPausa[from];
+    if (contacto) {
+      const hasta = new Date(contacto.hasta);
+      hasta.setDate(hasta.getDate() + diasExtra);
+      contacto.hasta = hasta.toISOString();
+      contacto.diasPausa += diasExtra;
+      await this.guardarDatos();
+      return true;
+    }
+    return false;
   }
 
   async notificarNuevoLead(lead) {
-      await this.pausarContacto(lead.contacto.whatsappId, lead.contacto.nombre, `Lead: ${lead.formulario}`);
+    if (!this.estado.config.notificarInstantaneo) return;
 
-      if (this.config.notificarInstantaneo && ENV.admin.numero) {
-          const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-          const mensaje = `🔔 *NUEVO LEAD - ACCIÓN REQUERIDA*\n\n` +
-                          `👤 ${lead.contacto.nombre}\n` +
-                          `📞 ${lead.contacto.numero}\n` +
-                          `📋 Formulario: ${lead.formulario}\n` +
-                          `⏸️ Bot pausado ${this.config.diasPausaDefault} días\n` +
-                          (this.config.incluirLinkDirecto ? `👆 https://wa.me/${lead.contacto.numero}` : '');
+    await this.pausarContacto(
+      lead.contacto.whatsappId,
+      lead.contacto.nombre,
+      `Lead: ${lead.formulario}`,
+      this.estado.config.diasPausaDefault
+    );
 
-          await whatsappClient.enviarMensaje(numeroAdmin, mensaje);
+    if (ENV.admin.numero) {
+      let msg = `🔔 *NUEVO LEAD - ACCIÓN REQUERIDA*\n\n`;
+      msg += `👤 *Nombre:* ${lead.contacto.nombre}\n`;
+      msg += `📞 *Teléfono:* ${lead.contacto.numero}\n`;
+      msg += `📋 *Formulario:* ${lead.formulario}\n\n`;
+      msg += `📝 *Datos:*\n`;
+      for (const [key, value] of Object.entries(lead.datos)) {
+        msg += `- ${key}: ${value}\n`;
       }
+      msg += `\n⏸️ Bot pausado por ${this.estado.config.diasPausaDefault} días.\n`;
+      if (this.estado.config.incluirLinkDirecto) {
+        msg += `👆 wa.me/${lead.contacto.numero}`;
+      }
+
+      await whatsappClient.enviarMensaje(`${ENV.admin.numero}@c.us`, msg);
+    }
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
-       if (ENV.admin.numero) {
-           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-            const aviso = `🚨 *ALERTA URGENTE*\n\n` +
-                          `👤 ${contacto.pushname || 'Usuario'}\n` +
-                          `📞 ${mensaje.from.replace('@c.us', '')}\n` +
-                          `💬 "${mensaje.body}"\n\n` +
-                          `⏸️ Bot pausado 3 días.\n` +
-                          `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
-            await whatsappClient.enviarMensaje(numeroAdmin, aviso);
-       }
+    if (!contacto && mensaje.getContact) {
+      contacto = await mensaje.getContact();
+    }
+
+    const nombre = contacto?.pushname || contacto?.name || 'Desconocido';
+    const numero = mensaje.from.replace('@c.us', '');
+
+    await this.pausarContacto(mensaje.from, nombre, 'Mensaje Urgente', 3);
+
+    if (ENV.admin.numero) {
+      let msg = `🚨 *ALERTA URGENTE*\n\n`;
+      msg += `👤 *De:* ${nombre}\n`;
+      msg += `📞 *Teléfono:* ${numero}\n\n`;
+      msg += `💬 *Mensaje:*\n_${mensaje.body}_\n\n`;
+      msg += `⏸️ Bot pausado por 3 días.\n`;
+      msg += `👆 wa.me/${numero}`;
+
+      await whatsappClient.enviarMensaje(`${ENV.admin.numero}@c.us`, msg);
+    }
+  }
+
+  listarContactosEnPausa() {
+    return Object.values(this.estado.contactosEnPausa);
+  }
+
+  setDiasPausa(dias) {
+    this.estado.config.diasPausaDefault = dias;
+    this.guardarDatos();
+  }
+
+  setNotificacionInstantanea(bool) {
+    this.estado.config.notificarInstantaneo = bool;
+    this.guardarDatos();
   }
 }
 
