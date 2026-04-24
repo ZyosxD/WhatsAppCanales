@@ -1,36 +1,32 @@
 import dotenv from 'dotenv';
-dotenv.config();
+import fs from 'fs';
 
-const ENV = {
-  horarios: {
-    timezone: process.env.TIMEZONE,
-    horaReporte: parseInt(process.env.HORA_REPORTE || '22'),
-    minutoReporte: parseInt(process.env.MINUTO_REPORTE || '0'),
-  },
-  admin: {
-    numero: process.env.ADMIN_NUMERO,
-    nombre: process.env.ADMIN_NOMBRE || 'Admin',
-  },
-  bot: {
-    nodeEnv: process.env.NODE_ENV || 'development',
-    prefijo: process.env.PREFIJO_COMANDO || '!',
+// Cargar .env si existe
+if (fs.existsSync('.env')) {
+  dotenv.config();
+}
+
+class Environment {
+  constructor() {
+    this.horarios = {
+      timezone: process.env.TIMEZONE,
+      horaReporte: process.env.HORA_REPORTE || '22',
+      minutoReporte: process.env.MINUTO_REPORTE || '0',
+    };
+    this.admin = {
+      numero: process.env.ADMIN_NUMERO,
+      nombre: process.env.ADMIN_NOMBRE || 'Admin',
+    };
+    this.sistema = {
+      entorno: process.env.NODE_ENV || 'development',
+      prefijo: process.env.PREFIJO_COMANDO || '!',
+    };
   }
-};
+}
 
-const ZONAS_HORARIAS = [
-  'America/New_York',
-  'America/Chicago',
-  'America/Denver',
-  'America/Phoenix',
-  'America/Los_Angeles',
-  'America/Mexico_City',
-  'America/Bogota',
-  'America/Lima',
-  'America/Buenos_Aires',
-  'Europe/Madrid',
-];
+export const ENV = new Environment();
 
-function validarConfiguracion() {
+export function validarConfiguracion() {
   const errores = [];
 
   if (!ENV.horarios.timezone) {
@@ -46,5 +42,3 @@ function validarConfiguracion() {
     errores,
   };
 }
-
-export { ENV, validarConfiguracion, ZONAS_HORARIAS };

@@ -1,29 +1,27 @@
 #!/bin/bash
+# Script de inicio para Linux/Mac
 
-# Colores
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+# Matrix effect simplified
+matrix_effect() {
+    echo -e "\033[32m"
+    echo "    WHATSAPP BOT EMPRESARIAL"
+    echo "    ------------------------"
+    echo -e "\033[0m"
+}
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+matrix_effect
+echo "Iniciando sistema..."
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
-    exit 1
+if ! command -v node &> /dev/null
+then
+    echo "Node.js no esta instalado. Por favor instale usando apt/brew."
+    return 1 2>/dev/null || true
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo "Instalando dependencias..."
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
-npm start
+echo "Lanzando Bot..."
+node src/index.js

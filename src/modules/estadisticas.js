@@ -19,9 +19,12 @@ class Estadisticas {
   cargarDatos() {
     try {
       if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
+        const fileData = fs.readFileSync(DATA_FILE, 'utf8');
+        const parsed = JSON.parse(fileData);
+        // We might want to keep the current session start
+        this.datos = { ...this.datos, ...parsed, sesionInicio: this.datos.sesionInicio };
+      } else {
+        this.guardarDatos();
       }
     } catch (error) {
       log.error('Error cargando estadísticas', error);
@@ -38,7 +41,7 @@ class Estadisticas {
 
   registrarMensajeRecibido() {
     this.datos.mensajesRecibidos++;
-    this._registrarHora();
+    this._registrarActividadPorHora();
     this.guardarDatos();
   }
 
@@ -47,28 +50,25 @@ class Estadisticas {
     this.guardarDatos();
   }
 
-  registrarError() {
-    this.datos.errores++;
+  registrarReenvio(exito) {
+    if (exito) {
+      this.datos.reenviosExitosos++;
+    } else {
+      this.datos.errores++;
+    }
     this.guardarDatos();
   }
 
-  registrarReenvio(exito) {
-      if (exito) {
-          this.datos.reenviosExitosos++;
-          this.datos.mensajesEnviados++;
-      } else {
-          this.datos.errores++;
-      }
-      this.guardarDatos();
+  _registrarActividadPorHora() {
+    const hora = new Date().getHours().toString();
+    if (!this.datos.porHora[hora]) {
+      this.datos.porHora[hora] = 0;
+    }
+    this.datos.porHora[hora]++;
   }
 
-  _registrarHora() {
-      const hora = new Date().getHours();
-      this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
-  }
-
-  obtenerEstadisticas() {
-      return this.datos;
+  obtenerResumen() {
+    return { ...this.datos };
   }
 }
 

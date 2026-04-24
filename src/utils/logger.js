@@ -61,6 +61,25 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+      if (!val) return val;
+      const str = String(val);
+      // If it looks like a phone number/whatsapp ID
+      if (str.includes('@')) {
+          const parts = str.split('@');
+          const id = parts[0];
+          if (id.length > 3) {
+              return `${id.substring(0, 3)}***@${parts[1]}`;
+          }
+          return `***@${parts[1]}`;
+      } else if (/^\d+$/.test(str) && str.length > 3) {
+          return `${str.substring(0, 3)}***`;
+      } else if (str.length > 2) {
+          // It's a name or other string
+          return `${str.charAt(0)}***${str.charAt(str.length - 1)}`;
+      }
+      return '***';
   }
 };
 
