@@ -1,89 +1,138 @@
 import fs from 'fs';
-import cron from 'node-cron';
-import whatsappClient from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
+import whatsappClient from './whatsappClient.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
 class MensajesProgramados {
   constructor() {
-    this.programaciones = [];
+    this.mensajes = [];
+    this.intervalId = null;
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
-    this.iniciarChecker();
   }
 
   cargarDatos() {
     try {
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.programaciones = JSON.parse(data);
+        this.mensajes = JSON.parse(data);
+      } else {
+        this.guardarDatos();
       }
     } catch (error) {
       log.error('Error cargando mensajes programados', error);
     }
   }
 
-  guardarDatos() {
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
       try {
-        fs.writeFileSync(DATA_FILE, JSON.stringify(this.programaciones, null, 2));
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.mensajes, null, 2));
       } catch (error) {
         log.error('Error guardando mensajes programados', error);
       }
+    });
+    return this.colaEscritura;
   }
 
-  iniciarChecker() {
-      // Check every minute
-      cron.schedule('* * * * *', () => {
-          this.verificarMensajes();
-      });
-      log.info('Sistema de mensajes programados iniciado');
+  iniciar() {
+    if (this.intervalId) clearInterval(this.intervalId);
+
+    // Revisar cada minuto
+    this.intervalId = setInterval(() => this.revisarMensajes(), 60000);
+    log.info('Sistema de mensajes programados iniciado');
   }
 
-  async verificarMensajes() {
-      const ahora = new Date();
+  _getNowZoned() {
+      const now = new Date();
+      let dateStr, timeStr;
 
-      for (const prog of this.programaciones) {
-          if (!prog.activo) continue;
+      try {
+          const tz = ENV.horarios.timezone || 'UTC';
+          dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+          const timeParts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hour12: false, hour: '2-digit', minute: '2-digit' }).formatToParts(now);
 
-          let enviar = false;
+          let h = timeParts.find(p => p.type === 'hour').value;
+          const m = timeParts.find(p => p.type === 'minute').value;
+          if (h === '24') h = '00';
+          timeStr = `${h}:${m}`;
+      } catch (e) {
+          // Fallback if timezone config fails
+          dateStr = now.toISOString().split('T')[0];
+          timeStr = now.toISOString().split('T')[1].substring(0, 5);
+      }
 
-          if (prog.recurrente) {
-              // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
-              }
-          } else {
-              // Specific date/time
-              const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
-                  enviar = true;
-              }
+      return { now, dateStr, timeStr };
+  }
+
+  async revisarMensajes() {
+    if (!whatsappClient.estaConectado()) return;
+
+    const { now, dateStr, timeStr } = this._getNowZoned();
+
+    for (const msg of this.mensajes) {
+      if (!msg.activo) continue;
+
+      let debeEnviar = false;
+
+      if (msg.recurrente && msg.horaRecurrente === timeStr) {
+          // Verify it wasn't sent today already
+          const lastSent = msg.ultimoEnvio ? msg.ultimoEnvio.split('T')[0] : null;
+          if (lastSent !== dateStr) {
+              debeEnviar = true;
           }
-
-          if (enviar) {
-              await this.ejecutarEnvio(prog);
+      } else if (!msg.recurrente && msg.fechaHora) {
+          const msgDate = new Date(msg.fechaHora);
+          if (now >= msgDate && !msg.enviado) {
+              debeEnviar = true;
           }
       }
+
+      if (debeEnviar) {
+         await this.ejecutarEnvio(msg);
+      }
+    }
   }
 
-  async ejecutarEnvio(prog) {
-      log.info(`Ejecutando mensaje programado: ${prog.id}`);
+  async ejecutarEnvio(msg) {
+      log.info(`Enviando mensaje programado: ${msg.id}`);
 
-      for (const destino of prog.destinos) {
-          await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
-          await new Promise(r => setTimeout(r, 1000));
+      // Send in chunks of 3
+      const chunkSize = 3;
+      for (let i = 0; i < msg.destinos.length; i += chunkSize) {
+          const chunk = msg.destinos.slice(i, i + chunkSize);
+          await Promise.all(chunk.map(async destino => {
+              await whatsappClient.enviarMensaje(destino, msg.mensaje);
+          }));
+          if (i + chunkSize < msg.destinos.length) {
+              await new Promise(resolve => setTimeout(resolve, 1000));
+          }
       }
 
-      if (!prog.recurrente) {
-          prog.enviado = true;
-          prog.activo = false;
-          this.guardarDatos();
+      // Actualizar estado
+      msg.ultimoEnvio = new Date().toISOString();
+      if (!msg.recurrente) {
+          msg.enviado = true;
+          msg.activo = false;
       }
+
+      await this.guardarDatos();
+  }
+
+  async agregarMensaje(data) {
+      const msg = {
+          id: `prog_${Date.now()}`,
+          ...data,
+          activo: true
+      };
+      this.mensajes.push(msg);
+      await this.guardarDatos();
+      return msg.id;
   }
 }
 
-export default new MensajesProgramados();
+const mensajesProgramados = new MensajesProgramados();
+mensajesProgramados.iniciar();
+export default mensajesProgramados;

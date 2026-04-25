@@ -31,6 +31,7 @@ class RespuestasAutomaticas {
       }
     };
     this.cooldowns = new Map();
+    this.colaEscritura = Promise.resolve();
     this.cargarConfiguracion();
   }
 
@@ -48,16 +49,22 @@ class RespuestasAutomaticas {
     }
   }
 
-  guardarConfiguracion() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
-    } catch (error) {
-      log.error('Error guardando configuración de respuestas', error);
-    }
+  async guardarConfiguracion() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2));
+      } catch (error) {
+        log.error('Error guardando configuración de respuestas', error);
+      }
+    });
+    return this.colaEscritura;
   }
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+
+    // Explicit type guard for DoS prevention
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,6 +101,8 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null;
+
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 

@@ -50,6 +50,7 @@ async function procesarMensajeEntrante(mensaje) {
   estadisticas.registrarMensajeRecibido();
 
   // 1. Reenvío de canales
+  // Only process group messages if they are explicitly the configured canalOrigenId
   if (esCanal || (esGrupo && reenvioManager.config.canalOrigenId === mensaje.from)) {
     await reenvioManager.procesarMensaje(mensaje);
   }
@@ -58,12 +59,27 @@ async function procesarMensajeEntrante(mensaje) {
   if (!esGrupo && !esCanal) {
     const contacto = await mensaje.getContact();
 
-    // Verificar pausa (control humano)
+    // 1) Verificar pausa (control humano)
     if (controlHumano.estaEnPausa(mensaje.from)) {
       return;
     }
 
-    // Verificar formulario activo
+    // 2) Check if user is in the middle of selecting a form by number (temp state)
+    // We check this before tieneSesionActiva because they don't have a session yet
+    const selectionStateKey = `${mensaje.from}_selecting_form`;
+    if (formulariosLeads.sesiones && formulariosLeads.sesiones.get(selectionStateKey) && typeof mensaje.body === 'string' && /^\d+$/.test(mensaje.body.trim())) {
+        const idx = parseInt(mensaje.body.trim()) - 1;
+        const forms = formulariosLeads.obtenerFormularios();
+        if (idx >= 0 && idx < forms.length) {
+             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
+             formulariosLeads.sesiones.delete(selectionStateKey);
+             await whatsappClient.enviarMensaje(mensaje.from, init);
+             estadisticas.registrarMensajeEnviado();
+             return;
+        }
+    }
+
+    // 3) Verificar formulario activo
     if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
       const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, mensaje.body);
       if (respuesta) await whatsappClient.enviarMensaje(mensaje.from, respuesta);
@@ -71,14 +87,25 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // 4) Verificar alertas urgentes
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
     if (alerta?.tipo === 'urgente') {
       await controlHumano.notificarMensajeUrgente(mensaje, contacto);
       return;
     }
 
-    // Respuestas automáticas
+    // 5) Auto-detect form intention if not handled by auto-responses
+    if (typeof mensaje.body === 'string' && mensaje.body.toLowerCase().includes('formulario')) {
+         const forms = formulariosLeads.obtenerFormularios();
+         let txt = "Selecciona un formulario:\n";
+         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
+         formulariosLeads.sesiones.set(selectionStateKey, true); // set temporary state
+         await whatsappClient.enviarMensaje(mensaje.from, txt);
+         estadisticas.registrarMensajeEnviado();
+         return;
+    }
+
+    // 6) Respuestas automáticas
     if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
       const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
       if (respuesta) {
@@ -86,28 +113,6 @@ async function procesarMensajeEntrante(mensaje) {
           estadisticas.registrarMensajeEnviado();
           return;
       }
-    }
-
-    // Auto-detect form intention if not handled by auto-responses
-    if (mensaje.body.toLowerCase().includes('formulario')) {
-         const forms = formulariosLeads.obtenerFormularios();
-         let txt = "Selecciona un formulario:\n";
-         forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
-         await whatsappClient.enviarMensaje(mensaje.from, txt);
-         estadisticas.registrarMensajeEnviado();
-         return;
-    }
-
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
-        const forms = formulariosLeads.obtenerFormularios();
-        if (idx >= 0 && idx < forms.length) {
-             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
-             await whatsappClient.enviarMensaje(mensaje.from, init);
-             estadisticas.registrarMensajeEnviado();
-             return;
-        }
     }
   }
 }

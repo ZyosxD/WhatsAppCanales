@@ -61,6 +61,21 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+    // PII masking logic as specified
+    if (/^\+?\d/.test(val)) {
+        // Assume phone number or WhatsApp ID
+        const match = val.match(/^(\+?\d{3})(.*?)((@c\.us|@g\.us|@newsletter)?)$/);
+        if (match && match[2].length > 0) {
+            return match[1] + '***' + match[3];
+        }
+    } else if (val.length > 2) {
+        // Name
+        return val[0] + '***' + val[val.length - 1];
+    }
+    return val;
   }
 };
 
