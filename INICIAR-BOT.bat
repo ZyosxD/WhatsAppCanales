@@ -1,34 +1,32 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
-color 0a
-mode con: cols=120 lines=35
 chcp 65001 >nul
+color 0a
+title WHATSAPP BOT EMPRESARIAL v1.4.3
+mode con: cols=120 lines=35
 
-:check_node
+echo.
+echo ==============================================================================
+echo                      WHATSAPP BOT EMPRESARIAL v1.4.3
+echo ==============================================================================
+echo.
+echo Verificando dependencias...
 node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
+    echo [ERROR] Node.js no está instalado. Por favor instálalo desde nodejs.org
     pause
-    exit
+    goto end
 )
 
 if not exist node_modules (
-    echo [INFO] Instalando dependencias...
-    call npm install
+    echo [INFO] Instalando dependencias de npm...
+    npm install
 )
 
-cls
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
+echo [INFO] Iniciando el bot...
+echo ==============================================================================
 echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
-echo.
-
-call npm start
+npm start
 pause
+
+:end

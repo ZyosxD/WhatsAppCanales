@@ -41,8 +41,11 @@ function validarConfiguracion() {
     errores.push('⚠️ ADMIN_NUMERO no configurado');
   }
 
+  // Validity is true if NO errors starting with '❌' exist
+  const valido = !errores.some(e => e.startsWith('❌'));
+
   return {
-    valido: !errores.some(e => e.startsWith('❌')),
+    valido,
     errores,
   };
 }

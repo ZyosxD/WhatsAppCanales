@@ -101,7 +101,7 @@ class WhatsAppClient {
       await this.client.sendMessage(id, texto);
       return true;
     } catch (error) {
-      log.error(`Error enviando mensaje a ${id}`, error);
+      log.error(`Error enviando mensaje a ${log.redact(id)}`, error);
       return false;
     }
   }
@@ -112,7 +112,7 @@ class WhatsAppClient {
             await msg.forward(id);
             return true;
         } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
+            log.error(`Error reenviando mensaje a ${log.redact(id)}`, error);
             if(msg.body) {
                 return await this.enviarMensaje(id, msg.body);
             }

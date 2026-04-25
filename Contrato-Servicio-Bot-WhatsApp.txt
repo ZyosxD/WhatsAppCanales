@@ -1,0 +1,29 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+
+1. OBJETO
+El desarrollador (Zyos Matt) se compromete a proveer, configurar y mantener un Bot de WhatsApp para el cliente.
+
+2. PRECIO
+Creación: $400 USD
+Mantenimiento: $50 USD/mes
+
+3. DURACIÓN
+Duración mínima de 3 a 6 meses.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de terminar antes del plazo, el cliente debe pagar los meses restantes.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El desarrollador no se hace responsable por caídas del servidor o bloqueos de WhatsApp.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente es propiedad exclusiva del desarrollador.
+
+7. LICENCIA DE CÓDIGO
+Si el cliente desea el código, tiene un precio aparte.
+
+8. FIRMAS
+...
+
+9. ANEXO TÉCNICO
+...

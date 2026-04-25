@@ -1,50 +1,73 @@
 import cron from 'node-cron';
-import whatsappClient from './whatsappClient.js';
-import estadisticas from './estadisticas.js';
-import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
+import estadisticas from './estadisticas.js';
+import whatsappClient from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
+import alertasAdmin from './alertasAdmin.js';
+import formulariosLeads from './formulariosLeads.js';
 
 class Reportes {
   constructor() {
-    this.iniciarCron();
+    this.iniciarJob();
   }
 
-  iniciarCron() {
-    const { horaReporte, minutoReporte } = ENV.horarios;
-    const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
+  iniciarJob() {
+    const { horaReporte, minutoReporte, timezone } = ENV.horarios;
 
-    cron.schedule(cronExpression, () => {
-        this.generarYEnviarReporte();
+    // cron string: "minuto hora * * *"
+    const cronStr = `${minutoReporte} ${horaReporte} * * *`;
+
+    cron.schedule(cronStr, () => {
+      this.enviarReporteDiario();
+    }, {
+      scheduled: true,
+      timezone: timezone || 'UTC'
     });
 
-    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
+    log.info(`Sistema de reportes programado a las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')} (${timezone})`);
   }
 
-  async generarYEnviarReporte() {
-      log.info('Generando reporte diario...');
-      const stats = estadisticas.obtenerEstadisticas();
-
-      let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
-      reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
-      reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
-      reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
-
-      reporte += `⏱️ *Actividad por hora:*\n`;
-      for (const hora in stats.porHora) {
-          const count = stats.porHora[hora];
-          const bar = '█'.repeat(Math.min(count, 10));
-          reporte += `  ${hora}:00 ${bar} ${count}\n`;
+  async enviarReporteDiario() {
+      if (!ENV.admin.numero) {
+          log.warn('No se puede enviar reporte diario: ADMIN_NUMERO no configurado');
+          return;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      if (!whatsappClient.estaConectado()) {
+          log.error('No se pudo enviar reporte: Cliente desconectado');
+          return;
+      }
 
-      if (ENV.admin.numero) {
-           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-           await whatsappClient.enviarMensaje(numeroAdmin, reporte);
-           log.success('Reporte enviado al admin');
-      } else {
-          log.warn('No se pudo enviar reporte: ADMIN_NUMERO no configurado');
+      log.info('Generando reporte diario...');
+      const stats = estadisticas.obtenerResumen();
+      const fecha = new Date().toLocaleDateString('es-ES', {
+          day: 'numeric', month: 'short', year: 'numeric',
+          timeZone: ENV.horarios.timezone
+      });
+
+      let texto = `📊 *REPORTE DIARIO* - ${fecha}\n\n`;
+      texto += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
+      texto += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
+      texto += `👥 Leads capturados: ${formulariosLeads.leads ? formulariosLeads.leads.length : 0}\n`;
+      texto += `✅ Reenvíos exitosos: ${stats.reenviosExitosos}\n`;
+      texto += `❌ Errores: ${stats.errores}\n\n`;
+
+      texto += `⏱️ *Actividad por hora:*\n`;
+      const horasObj = stats.porHora || {};
+      for (let i = 0; i < 24; i++) {
+          const count = horasObj[i] || 0;
+          if (count > 0) {
+              const barra = '█'.repeat(Math.min(Math.ceil(count / 5), 15));
+              texto += `  ${i}h: ${barra} ${count}\n`;
+          }
+      }
+
+      texto += `\n🤖 WhatsApp Bot v1.4.3\n`;
+      texto += `✅ Estado: Activo`;
+
+      const exito = await whatsappClient.enviarMensaje(`${ENV.admin.numero}@c.us`, texto);
+      if (exito) {
+          log.success('Reporte diario enviado al administrador');
       }
   }
 }
