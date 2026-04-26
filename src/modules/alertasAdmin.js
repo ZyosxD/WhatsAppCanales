@@ -1,4 +1,5 @@
-import log from '../utils/logger.js';
+import { log } from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class AlertasAdmin {
   constructor() {
@@ -14,45 +15,32 @@ class AlertasAdmin {
       'quiero contratar', 'me interesa', 'cuanto cuesta',
       'precio', 'cotizacion', 'presupuesto'
     ];
-  }
-
-  // Need to inject controlHumano dependency or use it
-  setControlHumano(ch) {
-      this.controlHumano = ch;
+    // Enviar alertas al administrador configurado en .env, formato: numero@c.us
+    this.adminId = ENV.admin.numero ? `${ENV.admin.numero}@c.us` : null;
   }
 
   async procesarMensaje(mensaje, contacto) {
-      if (!mensaje.body) return null;
-      const body = mensaje.body.toLowerCase();
+    if (!mensaje || !mensaje.body || typeof mensaje.body !== 'string') return null;
 
-      let tipo = null;
-      let palabrasEncontradas = [];
+    const bodyLower = mensaje.body.toLowerCase();
 
-      // Check Urgent
-      const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
-      if (urgentes.length > 0) {
-          tipo = 'urgente';
-          palabrasEncontradas = urgentes;
-      }
-      // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
-      }
+    // Urgentes -> controlHumano las maneja y pausa (tipo: urgente)
+    if (this.palabrasUrgentes.some(p => bodyLower.includes(p))) {
+      return { tipo: 'urgente', palabra: this.palabrasUrgentes.find(p => bodyLower.includes(p)) };
+    }
 
-      if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+    // Oportunidad -> Notificar (no pausa)
+    if (this.palabrasOportunidad.some(p => bodyLower.includes(p))) {
+      return { tipo: 'oportunidad', palabra: this.palabrasOportunidad.find(p => bodyLower.includes(p)) };
+    }
 
-          return { tipo, palabras: palabrasEncontradas };
-      }
+    // Importante -> Notificar (no pausa)
+    if (this.palabrasImportantes.some(p => bodyLower.includes(p))) {
+      return { tipo: 'importante', palabra: this.palabrasImportantes.find(p => bodyLower.includes(p)) };
+    }
 
-      return null;
+    return null;
   }
 }
 
-export default new AlertasAdmin();
+export const alertasAdmin = new AlertasAdmin();

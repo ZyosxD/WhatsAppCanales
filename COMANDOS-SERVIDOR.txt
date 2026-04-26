@@ -1,29 +1,41 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+# COMANDOS PARA SERVIDORES (Ubuntu/Debian)
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+## 1. REQUISITOS DEL SERVIDOR
+- Servidor VPS (DigitalOcean, AWS, Linode, etc.)
+- Al menos 1GB de RAM (Recomendado 2GB).
+- Sistema Operativo: Ubuntu 22.04 LTS.
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
+## 2. INSTALACIÓN DE DEPENDENCIAS
+```bash
+# Actualizar sistema
+sudo apt update && sudo apt upgrade -y
 
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
+# Instalar Node.js 18 LTS
+curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
+sudo apt-get install -y nodejs
 
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
+# Instalar dependencias de Puppeteer (Chrome headless)
+sudo apt-get install -y libgbm-dev wget gnupg ca-certificates apt-transport-https libnss3 libxss1 libasound2 libatk-bridge2.0-0 libgtk-3-0
+```
 
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
+## 3. CONFIGURACIÓN DEL PROYECTO
+1. Sube los archivos al servidor (usando SCP, FTP, o Git).
+2. Navega al directorio del proyecto.
+3. Ejecuta `npm install`.
+4. Configura el `.env` con `nano .env`.
 
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
+## 4. USO DE PM2 (Para mantener el bot 24/7)
+```bash
+# Instalar PM2 globalmente
+sudo npm install -g pm2
 
-7. Ver logs
-   pm2 logs whatsapp-bot
+# Iniciar el bot
+npm run pm2:start
+
+# Ver los logs del bot (Aquí verás el código QR)
+npm run pm2:logs
+
+# Configurar PM2 para iniciar con el sistema
+pm2 startup
+pm2 save
+```

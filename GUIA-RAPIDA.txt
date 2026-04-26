@@ -1,26 +1,27 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+# GUIA RÁPIDA - BOT DE WHATSAPP EMPRESARIAL v1.4.3
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+## 1. REQUISITOS
+- Node.js versión 18 o superior.
+- Google Chrome instalado en el sistema.
+- Un número de WhatsApp (preferiblemente Business) escaneado en el bot.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+## 2. CONFIGURACIÓN INICIAL
+1. Copia el archivo `.env.example` y renómbralo a `.env`.
+2. Edita `.env` y configura tus datos:
+   - `TIMEZONE`: Tu zona horaria (ej. America/Denver). OBLIGATORIO.
+   - `ADMIN_NUMERO`: Tu número de WhatsApp con código de país (ej. 13851234567).
+   - `ADMIN_NOMBRE`: Tu nombre.
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+## 3. CÓMO EJECUTAR
+- En Windows: Haz doble clic en `INICIAR-BOT.bat`
+- En Linux/Mac: Ejecuta `./iniciar-bot.sh` o `npm start` en la terminal.
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+## 4. FUNCIONALIDADES
+- **Reenvío**: Selecciona un canal y grupos desde el menú para automatizar la distribución.
+- **Formularios/Leads**: Los usuarios pueden interactuar con "quiero información".
+- **Control Humano**: Cuando se captura un lead o una emergencia, el bot avisa al admin y pausa el chat por defecto 7 días.
+- **Reportes**: Cada día a la hora configurada, el admin recibe un resumen.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+## 5. SOLUCIÓN DE PROBLEMAS
+- Si falla al conectar: Elimina la carpeta `.wwebjs_auth` y vuelve a escanear el QR.
+- Si no reenvía: Asegúrate de tener permisos de administrador en los grupos de destino.

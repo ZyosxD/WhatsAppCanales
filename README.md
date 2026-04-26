@@ -1,39 +1,23 @@
-# Whatsapp Bot Empresarial v1.4.3
+# WhatsApp Bot Empresarial v1.4.3
 
-Bot de WhatsApp completo para automatización, reenvío de canales, captación de leads y atención al cliente.
+Bot de WhatsApp diseñado para empresas de servicios, capaz de automatizar tareas repetitivas, captura de leads, envío de contenido y atención al cliente.
 
-## Características
+## Funcionalidades Principales
+1. **Distribución de contenido**: Reenvía publicaciones de un canal de difusión a múltiples grupos de manera automática, evadiendo baneos con delays inteligentes.
+2. **Respuestas Automáticas**: Menú interactivo configurable que detecta intenciones y categorías.
+3. **Captura de Leads**: Formularios conversacionales que recolectan nombre, teléfono y datos específicos del cliente.
+4. **Notificaciones Instantáneas**: Alertas en tiempo real al administrador cuando se detectan urgencias o se completan leads.
+5. **Control Humano**: Pausa automáticamente al bot para permitir que un humano tome el control de la conversación.
+6. **Reportes Automáticos**: Envía resúmenes diarios de la actividad.
+7. **Mensajes Programados**: Capacidad para planificar mensajes recurrentes o en fechas específicas.
 
-- **Distribución de contenido**: Reenvío automático de canales a grupos.
-- **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
-- **Captura de Leads**: Formularios conversacionales.
-- **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
-- **Reportes**: Estadísticas diarias automáticas.
+## Guías Rápidas
+- Para instalación local: Lee `GUIA-RAPIDA.txt`
+- Para instalación en VPS: Lee `COMANDOS-SERVIDOR.txt`
+- Para el cliente: Lee `Guia-Completa-Bot-WhatsApp-Cliente.txt` y `Contrato-Servicio-Bot-WhatsApp.txt`
 
-## Requisitos
-
-- Node.js v18 o superior.
-- Una cuenta de WhatsApp vinculada.
-
-## Instalación
-
-1. Clonar o descargar el repositorio.
-2. Copiar `.env.example` a `.env` y configurar:
-   ```bash
-   cp .env.example .env
-   ```
-3. Editar `.env` con tu zona horaria y número de admin.
-4. Ejecutar el launcher:
-   - Windows: Doble clic en `INICIAR-BOT.bat`
-   - Linux/Mac: `./iniciar-bot.sh`
-
-## Estructura
-
-- `src/`: Código fuente.
-- `data/`: Datos persistentes (JSON).
-- `logs/`: Registros de actividad.
-
-## Soporte
-
-Desarrollado por Zyos Matt (www.ZyosDigital.com).
+## Tecnologías Utilizadas
+- [Node.js](https://nodejs.org) >= 18
+- [whatsapp-web.js](https://github.com/pedroslopez/whatsapp-web.js)
+- [Puppeteer](https://pptr.dev/)
+- [Inquirer.js](https://github.com/SBoudrias/Inquirer.js)

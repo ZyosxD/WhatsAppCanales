@@ -1,29 +1,37 @@
 #!/bin/bash
+# Launcher para Linux/Mac
 
-# Colores
-GREEN='\033[0;32m'
-CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+# Efecto Matrix simple
+matrix_effect() {
+    echo -e "\e[32m"
+    echo "   ██╗    ██╗██╗  ██╗ █████╗ ████████╗███████╗ █████╗ ██████╗ ██████╗ "
+    echo "   ██║    ██║██║  ██║██╔══██╗╚══██╔══╝██╔════╝██╔══██╗██╔══██╗██╔══██╗"
+    echo "   ██║ █╗ ██║███████║███████║   ██║   ███████╗███████║██████╔╝██████╔╝"
+    echo "   ██║███╗██║██╔══██║██╔══██║   ██║   ╚════██║██╔══██║██╔═══╝ ██╔═══╝ "
+    echo "   ╚███╔███╔╝██║  ██║██║  ██║   ██║   ███████║██║  ██║██║     ██║     "
+    echo "    ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝     "
+    echo -e "\e[0m"
+}
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+clear
+matrix_effect
+echo -e "\e[36m======================================================================\e[0m"
+echo -e "\e[36m                 BOT EMPRESARIAL - INICIANDO SISTEMA                  \e[0m"
+echo -e "\e[36m======================================================================\e[0m"
+echo ""
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
-    exit 1
+if ! command -v node &> /dev/null
+then
+    echo -e "\e[31m[X] ERROR: Node.js no esta instalado.\e[0m"
+    echo "Instalalo con: sudo apt install nodejs o via nvm"
+    exit
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo -e "\e[33m[*] Instalando dependencias por primera vez...\e[0m"
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
+echo -e "\e[32m[*] Iniciando el Bot de WhatsApp...\e[0m"
+echo ""
 npm start

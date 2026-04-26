@@ -1,185 +1,205 @@
 import inquirer from 'inquirer';
+import ora from 'ora';
 import chalk from 'chalk';
-import log from '../utils/logger.js';
-import whatsappClient from './whatsappClient.js';
-import reenvioManager from './reenvio.js';
-import estadisticas from './estadisticas.js';
-import reportes from './reportes.js';
-import controlHumano from './controlHumano.js';
-import formulariosLeads from './formulariosLeads.js';
+import { whatsappClient } from './whatsappClient.js';
+import { reenvioManager } from './reenvio.js';
+import { controlHumano } from './controlHumano.js';
+import { formulariosLeads } from './formulariosLeads.js';
+import { reportes } from './reportes.js';
+import { estadisticas } from './estadisticas.js';
+import fs from 'fs';
+import path from 'path';
 
-class Menu {
+class MenuInteractvo {
   async mostrarMenuPrincipal() {
-    console.clear();
-    log.banner();
-
-    const respuesta = await inquirer.prompt([
+    console.log('');
+    const { opcion } = await inquirer.prompt([
       {
         type: 'list',
         name: 'opcion',
         message: 'Seleccione una opción:',
         choices: [
           new inquirer.Separator('─── REENVÍO DE CANALES ───'),
-          { name: '📺 Seleccionar canal origen', value: 'config_origen' },
-          { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
-          { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
-
+          { name: '📺 Seleccionar canal origen', value: 'canal' },
+          { name: '👥 Seleccionar grupos destino', value: 'grupos' },
+          { name: '▶️  Iniciar/Detener reenvío', value: 'toggle_reenvio' },
           new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
-          { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
-          { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
-
+          { name: '🎛️  Control humano / Pausas', value: 'control' },
+          { name: '📝 Formularios / Leads', value: 'leads' },
           new inquirer.Separator('─── INFORMACIÓN ───'),
-          { name: '📊 Ver estadísticas', value: 'ver_stats' },
-          { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
-
-          new inquirer.Separator('─── SISTEMA ───'),
-          { name: '❌ Salir', value: 'salir' }
-        ]
-      }
+          { name: '📊 Ver estadísticas', value: 'stats' },
+          { name: '📨 Enviar reporte ahora', value: 'reporte' },
+          new inquirer.Separator(),
+          { name: '❌ Salir', value: 'salir' },
+        ],
+      },
     ]);
 
-    await this.procesarOpcion(respuesta.opcion);
-  }
-
-  async procesarOpcion(opcion) {
     switch (opcion) {
-      case 'config_origen':
-        await this.configurarOrigen();
+      case 'canal':
+        await this.seleccionarCanal();
         break;
-      case 'config_destino':
-        await this.configurarDestino();
+      case 'grupos':
+        await this.seleccionarGrupos();
         break;
       case 'toggle_reenvio':
-        const estado = reenvioManager.toggleActivo();
-        log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
-        await this.pausa();
+        reenvioManager.toggleActivo(!reenvioManager.config.activo);
+        console.log(chalk.green(`Reenvío ${reenvioManager.config.activo ? 'ACTIVADO' : 'DESACTIVADO'}`));
         break;
-      case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
-          break;
-      case 'control_humano':
-          await this.menuControlHumano();
-          break;
-      case 'ver_stats':
-        log.estado(estadisticas.obtenerEstadisticas());
-        await this.pausa();
+      case 'control':
+        await this.menuControlHumano();
         break;
-      case 'enviar_reporte':
-        await reportes.generarYEnviarReporte();
-        await this.pausa();
+      case 'leads':
+        await this.menuLeads();
+        break;
+      case 'stats':
+        console.log(estadisticas.obtenerResumen());
+        break;
+      case 'reporte':
+        await reportes.enviarReporte();
         break;
       case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
-        break;
-      default:
-        log.info('Opción en desarrollo...');
-        await this.pausa();
+        console.clear();
+        return; // Break loop
     }
-    this.mostrarMenuPrincipal();
+
+    // Loop
+    await this.mostrarMenuPrincipal();
   }
 
-  async configurarOrigen() {
-      log.info('Cargando canales...');
+  async seleccionarCanal() {
+      const spinner = ora('Obteniendo canales...').start();
       const canales = await whatsappClient.obtenerCanales();
+      spinner.stop();
 
       if (canales.length === 0) {
-          log.warn('No se encontraron canales (newsletters).');
-          await this.pausa();
+          console.log(chalk.yellow('No se encontraron canales.'));
           return;
       }
 
-      const respuesta = await inquirer.prompt([
-          {
-              type: 'list',
-              name: 'canal',
-              message: 'Seleccione el canal origen:',
-              choices: canales.map(c => ({ name: c.name, value: { id: c.id._serialized, name: c.name } }))
-          }
-      ]);
+      const { canal } = await inquirer.prompt([{
+          type: 'list',
+          name: 'canal',
+          message: 'Selecciona el canal de origen:',
+          choices: canales.map(c => ({ name: c.nombre, value: c }))
+      }]);
 
-      reenvioManager.config.canalOrigenId = respuesta.canal.id;
-      reenvioManager.config.canalOrigenNombre = respuesta.canal.name;
-      reenvioManager.guardarConfiguracion();
-      log.success(`Origen configurado: ${respuesta.canal.name}`);
-      await this.pausa();
+      reenvioManager.setCanalOrigen(canal.id, canal.nombre);
+      console.log(chalk.green(`Canal origen configurado: ${canal.nombre}`));
   }
 
-  async configurarDestino() {
-      log.info('Cargando grupos...');
+  async seleccionarGrupos() {
+      const spinner = ora('Obteniendo grupos...').start();
       const grupos = await whatsappClient.obtenerGrupos();
+      spinner.stop();
 
-      if (grupos.length === 0) {
-          log.warn('No se encontraron grupos.');
-          await this.pausa();
+      const gruposEscribibles = grupos.filter(g => g.puedoEscribir);
+      if (gruposEscribibles.length === 0) {
+          console.log(chalk.yellow('No hay grupos en los que puedas escribir.'));
           return;
       }
 
-      const respuesta = await inquirer.prompt([
-          {
-              type: 'checkbox',
-              name: 'grupos',
-              message: 'Seleccione los grupos destino:',
-              choices: grupos.map(g => ({
-                  name: `[${g.participantes}] ${g.nombre} ${g.puedoEscribir ? '' : '(Solo Admins)'}`,
-                  value: { id: g.id, nombre: g.nombre },
-                  checked: reenvioManager.config.gruposDestino.some(d => d.id === g.id)
-              }))
-          }
-      ]);
+      const preseleccionados = reenvioManager.config.gruposDestino.map(g => g.id);
 
-      reenvioManager.config.gruposDestino = respuesta.grupos;
-      reenvioManager.guardarConfiguracion();
-      log.success(`${respuesta.grupos.length} grupos configurados.`);
-      await this.pausa();
+      const { seleccionados } = await inquirer.prompt([{
+          type: 'checkbox',
+          name: 'seleccionados',
+          message: 'Selecciona los grupos destino:',
+          choices: gruposEscribibles.map(g => ({
+              name: `${g.nombre} (${g.participantes} part.)`,
+              value: { id: g.id, nombre: g.nombre },
+              checked: preseleccionados.includes(g.id)
+          })),
+          loop: false
+      }]);
+
+      reenvioManager.setGruposDestino(seleccionados);
+      console.log(chalk.green(`Configurados ${seleccionados.length} grupos destino.`));
   }
 
   async menuControlHumano() {
-      const resp = await inquirer.prompt([
-          {
+      const enPausa = controlHumano.listarContactosEnPausa();
+      const numPausados = enPausa.length;
+
+      const { opcion } = await inquirer.prompt([{
+          type: 'list',
+          name: 'opcion',
+          message: `Control Humano (${numPausados} pausados):`,
+          choices: [
+              { name: '📋 Ver contactos en pausa', value: 'ver' },
+              { name: '▶️  Reactivar contacto', value: 'reactivar' },
+              { name: '⏱️  Cambiar días de pausa', value: 'dias' },
+              { name: '🔔 Toggle notificación instantánea', value: 'toggle_notif' },
+              { name: 'Volver', value: 'volver' }
+          ]
+      }]);
+
+      if (opcion === 'ver') {
+          console.log(enPausa);
+      } else if (opcion === 'reactivar' && numPausados > 0) {
+          const { id } = await inquirer.prompt([{
               type: 'list',
-              name: 'opcion',
-              message: 'Control Humano:',
-              choices: [
-                  { name: '📋 Ver contactos en pausa', value: 'ver' },
-                  { name: '▶️ Reactivar contacto', value: 'reactivar' },
-                  { name: '🔙 Volver', value: 'volver' }
-              ]
-          }
-      ]);
-
-      if (resp.opcion === 'ver') {
-          log.estado(controlHumano.contactosEnPausa);
-          await this.pausa();
-      } else if (resp.opcion === 'reactivar') {
-          const paused = Object.values(controlHumano.contactosEnPausa);
-           if (paused.length === 0) {
-              log.info('No hay contactos en pausa.');
-              await this.pausa();
-              return;
-          }
-
-          const sel = await inquirer.prompt([
-              {
-                  type: 'list',
-                  name: 'id',
-                  message: 'Seleccione contacto a reactivar:',
-                  choices: paused.map(c => ({ name: `${c.nombre} (${c.diasPausa}d) - ${c.motivo}`, value: c.id }))
-              }
-          ]);
-
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
-          log.success('Contacto reactivado.');
-          await this.pausa();
+              name: 'id',
+              message: 'Selecciona contacto a reactivar:',
+              choices: enPausa.map(c => ({ name: `${c.nombre} (${c.telefono}) - ${c.motivo}`, value: c.oderId }))
+          }]);
+          await controlHumano.reactivarContacto(id);
+      } else if (opcion === 'dias') {
+          const { dias } = await inquirer.prompt([{
+              type: 'number',
+              name: 'dias',
+              message: 'Días por defecto de pausa:',
+              default: controlHumano.data.config.diasPausaDefault
+          }]);
+          controlHumano.setDiasPausa(dias);
+      } else if (opcion === 'toggle_notif') {
+          const act = !controlHumano.data.config.notificarInstantaneo;
+          controlHumano.setNotificacionInstantanea(act);
+          console.log(chalk.green(`Notificaciones ${act ? 'ACTIVADAS' : 'DESACTIVADAS'}`));
       }
   }
 
-  async pausa() {
-    await inquirer.prompt([{ type: 'input', name: 'enter', message: 'Presione Enter para continuar...' }]);
+  async menuLeads() {
+      const leads = formulariosLeads.leads;
+
+      const { opcion } = await inquirer.prompt([{
+          type: 'list',
+          name: 'opcion',
+          message: `Leads (${leads.length} totales):`,
+          choices: [
+              { name: '📋 Ver leads capturados', value: 'ver' },
+              { name: '📤 Exportar leads (CSV)', value: 'exportar' },
+              { name: 'Volver', value: 'volver' }
+          ]
+      }]);
+
+      if (opcion === 'ver') {
+          console.log(leads.map(l => ({
+              nombre: l.contacto.nombre,
+              form: l.formulario,
+              fecha: l.fechaCaptura,
+              datos: l.datos
+          })));
+      } else if (opcion === 'exportar') {
+          if (leads.length === 0) {
+              console.log(chalk.yellow('No hay leads para exportar.'));
+              return;
+          }
+
+          let csv = 'ID,Formulario,Fecha,Nombre,Telefono,DatosExtra\n';
+          for (const l of leads) {
+              const extra = Object.entries(l.datos)
+                  .filter(([k]) => k !== 'nombre' && k !== 'telefono')
+                  .map(([k,v]) => `${k}:${v}`).join(';');
+              csv += `${l.id},${l.formulario},${l.fechaCaptura},${l.contacto.nombre},${l.contacto.numero},${extra}\n`;
+          }
+
+          const expPath = path.join(process.cwd(), 'leads_export.csv');
+          fs.writeFileSync(expPath, csv);
+          console.log(chalk.green(`Leads exportados a ${expPath}`));
+      }
   }
+
 }
 
-export default new Menu();
+export const menu = new MenuInteractvo();

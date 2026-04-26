@@ -1,22 +1,22 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
-import log from '../utils/logger.js';
+import path from 'path';
+import { log } from '../utils/logger.js';
 
-const DATA_FILE = 'data/respuestas.json';
+const DATA_FILE = path.join(process.cwd(), 'data', 'respuestas.json');
 
 class RespuestasAutomaticas {
   constructor() {
-    this.config = {
+    this.data = {
       activo: true,
-      palabrasActivacion: ["hola", "menu", "info", "buenos dias"],
+      palabrasActivacion: ["hola", "menu", "info", "buenos dias", "quiero informacion", "ayuda"],
       cooldownMinutos: 2,
       menuPrincipal: {
-        saludo: "¡Hola! 👋 Bienvenido a *[Empresa]*",
+        saludo: "¡Hola! 👋 Bienvenido a nuestro servicio.\n¿En qué podemos ayudarte el día de hoy?",
         opciones: [
-          { "numero": 1, "texto": "📋 Información", "respuesta": "Somos una empresa dedicada a..." },
-          { "numero": 2, "texto": "💰 Precios", "respuesta": "Nuestros precios son..." },
-          { "numero": 3, "texto": "📍 Ubicación", "respuesta": "Estamos ubicados en..." },
-          { "numero": 4, "texto": "📞 Contacto", "respuesta": "Contáctanos al..." }
+          { numero: 1, texto: "📋 Información", respuesta: "Ofrecemos servicios empresariales y automatización de WhatsApp." },
+          { numero: 2, texto: "💰 Precios", respuesta: "Bot Empresarial: $400 USD creación + $50 USD/mes mantenimiento." },
+          { numero: 3, texto: "📍 Ubicación", respuesta: "Atendemos de manera remota a todo el mundo." },
+          { numero: 4, texto: "📞 Contacto", respuesta: "Puedes contactar al administrador directamente si necesitas asistencia personalizada." }
         ]
       },
       deteccionAutomatica: {
@@ -26,112 +26,95 @@ class RespuestasAutomaticas {
       },
       directorio: {
         migracion: [
-          { "nombre": "Abogado X", "telefono": "123", "especialidad": "Visas" }
+          { nombre: "Abogado X", telefono: "123456789", especialidad: "Visas" }
         ]
       }
     };
     this.cooldowns = new Map();
-    this.cargarConfiguracion();
+    this.cargarDatos();
   }
 
-  cargarConfiguracion() {
+  cargarDatos() {
     try {
       if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        this.config = JSON.parse(data);
+        const raw = fs.readFileSync(DATA_FILE, 'utf8');
+        this.data = JSON.parse(raw);
       } else {
-        // Save default config if not exists
-        this.guardarConfiguracion();
+        this.guardarDatosSync();
       }
     } catch (error) {
-      log.error('Error cargando configuración de respuestas', error);
+      log.error('Error cargando respuestas.json', error);
     }
   }
 
-  guardarConfiguracion() {
+  guardarDatosSync() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      if (!fs.existsSync(path.dirname(DATA_FILE))) {
+        fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+      }
+      fs.writeFileSync(DATA_FILE, JSON.stringify(this.data, null, 2));
     } catch (error) {
-      log.error('Error guardando configuración de respuestas', error);
+      log.error('Error guardando respuestas.json', error);
     }
   }
 
-  debeResponder(mensajeBody, from) {
-    if (!this.config.activo) return false;
+  debeResponder(mensajeBody) {
+    if (!this.data.activo || typeof mensajeBody !== 'string') return false;
 
-    const body = mensajeBody.toLowerCase().trim();
+    const bodyLower = mensajeBody.toLowerCase();
 
-    // Check if it is a number option
-    if (/^\d+$/.test(body)) {
-        const num = parseInt(body);
-        if (this.config.menuPrincipal.opciones.some(o => o.numero === num)) {
-             return true;
-        }
-    }
+    // Check main trigger words
+    if (this.data.palabrasActivacion.some(p => bodyLower.includes(p))) return true;
 
-    // Check cooldown
-    const lastTime = this.cooldowns.get(from);
-    if (lastTime) {
-        const diff = Date.now() - lastTime;
-        if (diff < this.config.cooldownMinutos * 60 * 1000) {
-            return false;
-        }
-    }
-
-    // Check activation words
-    if (this.config.palabrasActivacion.some(p => body.includes(p))) {
-        return true;
-    }
-
-    // Check automatic detection
-    for (const key in this.config.deteccionAutomatica) {
-        if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
-            return true;
-        }
+    // Check menu options (if body is just a number)
+    const numero = parseInt(bodyLower.trim(), 10);
+    if (!isNaN(numero) && this.data.menuPrincipal.opciones.some(o => o.numero === numero)) {
+      return true;
     }
 
     return false;
   }
 
-  procesarMensaje(mensajeBody, from) {
-      this.cooldowns.set(from, Date.now());
-      const body = mensajeBody.toLowerCase().trim();
-
-      // Check number option
-      if (/^\d+$/.test(body)) {
-          const num = parseInt(body);
-          const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
-          if (opcion) return opcion.respuesta;
-      }
-
-      // Check automatic detection first
-      for (const key in this.config.deteccionAutomatica) {
-          if (this.config.deteccionAutomatica[key].some(p => body.includes(p))) {
-              const contactos = this.config.directorio[key];
-              if (contactos && contactos.length > 0) {
-                  let respuesta = `*Directorio de ${key.toUpperCase()}:*\n\n`;
-                  contactos.forEach(c => {
-                      respuesta += `👤 *${c.nombre}*\n📞 ${c.telefono}\n📝 ${c.especialidad}\n\n`;
-                  });
-                  return respuesta;
-              }
-          }
-      }
-
-      // Default menu
-      let menu = `${this.config.menuPrincipal.saludo}\n\n`;
-      this.config.menuPrincipal.opciones.forEach(op => {
-          menu += `${op.numero}. ${op.texto}\n`;
-      });
-      menu += `\nEscribe el número de la opción deseada.`;
-
-      return menu;
+  _tieneCooldown(from) {
+    if (!this.cooldowns.has(from)) return false;
+    const lastTime = this.cooldowns.get(from);
+    const now = Date.now();
+    const dif = now - lastTime;
+    return dif < (this.data.cooldownMinutos * 60 * 1000);
   }
 
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
+  procesarMensaje(mensajeBody, from) {
+    if (typeof mensajeBody !== 'string') return null;
+
+    const bodyLower = mensajeBody.trim().toLowerCase();
+
+    // Is it a direct menu selection?
+    const numero = parseInt(bodyLower, 10);
+    if (!isNaN(numero)) {
+      const opcion = this.data.menuPrincipal.opciones.find(o => o.numero === numero);
+      if (opcion) {
+        return opcion.respuesta;
+      }
+    }
+
+    // Is it an activation word?
+    if (this.data.palabrasActivacion.some(p => bodyLower.includes(p))) {
+        if (this._tieneCooldown(from)) {
+            return null; // Ignore to prevent spam
+        }
+
+        this.cooldowns.set(from, Date.now());
+
+        let menuTxt = `${this.data.menuPrincipal.saludo}\n\nResponde con el número de la opción deseada:\n`;
+        this.data.menuPrincipal.opciones.forEach(o => {
+            menuTxt += `${o.numero}. ${o.texto}\n`;
+        });
+
+        return menuTxt;
+    }
+
+    return null;
   }
 }
 
-export default new RespuestasAutomaticas();
+export const respuestasAutomaticas = new RespuestasAutomaticas();

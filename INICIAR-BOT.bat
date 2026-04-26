@@ -1,34 +1,36 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
+chcp 65001 >nul
+title WHATSAPP BOT v1.4.3
 color 0a
 mode con: cols=120 lines=35
-chcp 65001 >nul
 
-:check_node
+:: Efecto Matrix
+echo.
+echo    ██╗    ██╗██╗  ██╗ █████╗ ████████╗███████╗ █████╗ ██████╗ ██████╗
+echo    ██║    ██║██║  ██║██╔══██╗╚══██╔══╝██╔════╝██╔══██╗██╔══██╗██╔══██╗
+echo    ██║ █╗ ██║███████║███████║   ██║   ███████╗███████║██████╔╝██████╔╝
+echo    ██║███╗██║██╔══██║██╔══██║   ██║   ╚════██║██╔══██║██╔═══╝ ██╔═══╝
+echo    ╚███╔███╔╝██║  ██║██║  ██║   ██║   ███████║██║  ██║██║     ██║
+echo     ╚══╝╚══╝ ╚═╝  ╚═╝╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝╚═╝     ╚═╝
+echo.
+echo ======================================================================
+echo                  BOT EMPRESARIAL - INICIANDO SISTEMA
+echo ======================================================================
+echo.
+
 node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
+    echo [X] ERROR: Node.js no esta instalado. Por favor, instala Node.js v18+.
     pause
     exit
 )
 
-if not exist node_modules (
-    echo [INFO] Instalando dependencias...
+if not exist "node_modules\" (
+    echo [*] Instalando dependencias por primera vez...
     call npm install
 )
 
-cls
+echo [*] Iniciando el Bot de WhatsApp...
 echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
-echo.
-
-call npm start
+npm start
 pause
