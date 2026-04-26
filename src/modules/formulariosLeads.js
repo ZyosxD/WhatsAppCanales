@@ -1,123 +1,158 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
-import controlHumano from './controlHumano.js';
-import log from '../utils/logger.js';
+import path from 'path';
+import { log } from '../utils/logger.js';
+import { controlHumano } from './controlHumano.js';
 
-const DATA_FILE = 'data/leads.json';
+const DATA_FILE = path.join(process.cwd(), 'data', 'leads.json');
 
 class FormulariosLeads {
   constructor() {
     this.formularios = [
-        {
-          id: 'migracion',
-          nombre: '🛂 Formulario de Migración',
-          campos: [
-            { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', validacion: 'nombre', requerido: true },
-            { id: 'situacion', pregunta: '¿Tu situación migratoria?\n1. Indocumentado\n2. Visa\n3. Otro', tipo: 'opcion', opciones: ['Indocumentado', 'Visa de turista', 'Otro'], requerido: true },
-          ],
-        },
-        {
-            id: 'general',
-            nombre: '📝 Información General',
-            campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
-                 { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
-            ]
-        }
+      {
+        id: 'general',
+        nombre: '📋 Formulario General',
+        campos: [
+          { id: 'nombre', pregunta: '¿Cuál es tu *nombre*?', tipo: 'texto', requerido: true },
+          { id: 'telefono', pregunta: '¿Cuál es tu *teléfono* de contacto?', tipo: 'texto', requerido: true }
+        ]
+      },
+      {
+        id: 'migracion',
+        nombre: '🛂 Formulario de Migración',
+        campos: [
+          { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', requerido: true },
+          { id: 'situacion', pregunta: '¿Tu situación migratoria?\n1. Indocumentado\n2. Visa\n3. Otro', tipo: 'opcion', opciones: ['Indocumentado', 'Visa de turista', 'Otro'], requerido: true }
+        ]
+      },
+      {
+        id: 'accidente',
+        nombre: '🚗 Formulario de Accidente',
+        campos: [
+          { id: 'nombre', pregunta: '¿Cuál es tu *nombre*?', tipo: 'texto', requerido: true },
+          { id: 'fecha', pregunta: '¿Cuándo fue el accidente? (ej. Ayer, 12 de Enero)', tipo: 'texto', requerido: true }
+        ]
+      }
     ];
-    this.sesiones = new Map();
+
+    this.formulariosMap = new Map();
+    this.formularios.forEach(f => this.formulariosMap.set(f.id, f));
+
     this.leads = [];
-    this.cargarDatos();
+    this.sesiones = new Map();
+    this.colaEscritura = Promise.resolve();
+    this.cargarLeads();
   }
 
-  cargarDatos() {
-      // Load saved leads
-      try {
-          if (fs.existsSync(DATA_FILE)) {
-              this.leads = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-          }
-      } catch (e) { log.error('Error cargando leads', e); }
-
-      // Could also load custom forms from file
+  cargarLeads() {
+    try {
+      if (fs.existsSync(DATA_FILE)) {
+        const raw = fs.readFileSync(DATA_FILE, 'utf8');
+        this.leads = JSON.parse(raw);
+      } else {
+        this._guardarDatosSync();
+      }
+    } catch (error) {
+      log.error('Error cargando leads.json', error);
+    }
   }
 
-  guardarDatos() {
+  _guardarDatosSync() {
+    try {
+      if (!fs.existsSync(path.dirname(DATA_FILE))) {
+        fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+      }
+      fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
+    } catch (error) {
+      log.error('Error guardando leads.json (sync)', error);
+    }
+  }
+
+  async guardarDatos() {
+    this.colaEscritura = this.colaEscritura.then(async () => {
       try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+        if (!fs.existsSync(path.dirname(DATA_FILE))) {
+          await fs.promises.mkdir(path.dirname(DATA_FILE), { recursive: true });
+        }
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+      } catch (error) {
+        log.error('Error guardando leads.json', error);
+      }
+    });
+    return this.colaEscritura;
+  }
+
+  obtenerFormularios() {
+    return this.formularios;
   }
 
   tieneSesionActiva(from) {
-      return this.sesiones.has(from);
+    return this.sesiones.has(from);
   }
 
-  async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
-      if (!form) return "Formulario no encontrado.";
+  iniciarFormulario(from, formularioId, contacto) {
+    const form = this.formulariosMap.get(formularioId);
+    if (!form) return null;
 
-      this.sesiones.set(from, {
-          formId,
-          step: 0,
-          respuestas: {},
-          contacto: {
-              whatsappId: from,
-              nombre: contacto.pushname || 'Desconocido',
-              numero: from.replace('@c.us', '')
-          }
-      });
+    this.sesiones.set(from, {
+      formularioId,
+      pasoActual: 0,
+      datos: {},
+      contacto: {
+        numero: contacto?.number || from.split('@')[0],
+        nombre: contacto?.name || contacto?.pushname || 'Desconocido',
+        whatsappId: from
+      }
+    });
 
-      return `Has seleccionado: *${form.nombre}*\n\n${form.campos[0].pregunta}`;
+    return form.campos[0].pregunta;
   }
 
   async procesarRespuesta(from, mensajeBody) {
+      if (typeof mensajeBody !== 'string') return "Por favor, responde con texto.";
+
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
-      const campoActual = form.campos[sesion.step];
+      const form = this.formulariosMap.get(sesion.formularioId);
+      const campoActual = form.campos[sesion.pasoActual];
 
-      // Validate input (Basic)
-      let respuesta = mensajeBody.trim();
+      let valorGuardar = mensajeBody.trim();
 
+      // Validación simple para opciones
       if (campoActual.tipo === 'opcion') {
-          // Check if number
-          if (/^\d+$/.test(respuesta)) {
-              const idx = parseInt(respuesta) - 1;
-              if (idx >= 0 && idx < campoActual.opciones.length) {
-                  respuesta = campoActual.opciones[idx];
-              }
+          const num = parseInt(valorGuardar, 10);
+          if (!isNaN(num) && num >= 1 && num <= campoActual.opciones.length) {
+              valorGuardar = campoActual.opciones[num - 1];
           }
       }
 
-      sesion.respuestas[campoActual.id] = respuesta;
-      sesion.step++;
+      sesion.datos[campoActual.id] = valorGuardar;
+      sesion.pasoActual++;
 
-      if (sesion.step < form.campos.length) {
-          return form.campos[sesion.step].pregunta;
+      if (sesion.pasoActual < form.campos.length) {
+          // Siguiente pregunta
+          return form.campos[sesion.pasoActual].pregunta;
       } else {
-          // Completed
+          // Formulario completado
           const lead = {
               id: `lead_${Date.now()}`,
-              formulario: sesion.formId,
-              datos: sesion.respuestas,
+              formulario: form.id,
+              datos: sesion.datos,
               contacto: sesion.contacto,
               fechaCaptura: new Date().toISOString(),
               estado: 'nuevo'
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
+          // Notificar admin y pausar bot
           await controlHumano.notificarNuevoLead(lead);
 
-          return "✅ ¡Gracias! Hemos recibido tus datos. Un asesor te contactará pronto.";
+          return "¡Gracias! Hemos recibido tus datos y un asesor se pondrá en contacto contigo pronto.";
       }
-  }
-
-  obtenerFormularios() {
-      return this.formularios;
   }
 }
 
-export default new FormulariosLeads();
+export const formulariosLeads = new FormulariosLeads();

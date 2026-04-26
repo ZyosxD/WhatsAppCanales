@@ -1,7 +1,7 @@
 import fs from 'fs';
-import log from '../utils/logger.js';
+import path from 'path';
 
-const DATA_FILE = 'data/estadisticas.json';
+const STATS_FILE = path.join(process.cwd(), 'data', 'estadisticas.json');
 
 class Estadisticas {
   constructor() {
@@ -18,21 +18,26 @@ class Estadisticas {
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
-        const saved = JSON.parse(data);
-        this.datos = { ...this.datos, ...saved };
+      if (fs.existsSync(STATS_FILE)) {
+        const raw = fs.readFileSync(STATS_FILE, 'utf8');
+        const parseados = JSON.parse(raw);
+        this.datos = { ...this.datos, ...parseados };
+      } else {
+        this.guardarDatos();
       }
     } catch (error) {
-      log.error('Error cargando estadísticas', error);
+      console.error('Error cargando estadísticas:', error.message);
     }
   }
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.datos, null, 2));
+      if (!fs.existsSync(path.dirname(STATS_FILE))) {
+        fs.mkdirSync(path.dirname(STATS_FILE), { recursive: true });
+      }
+      fs.writeFileSync(STATS_FILE, JSON.stringify(this.datos, null, 2));
     } catch (error) {
-      log.error('Error guardando estadísticas', error);
+      console.error('Error guardando estadísticas:', error.message);
     }
   }
 
@@ -52,24 +57,23 @@ class Estadisticas {
     this.guardarDatos();
   }
 
-  registrarReenvio(exito) {
-      if (exito) {
-          this.datos.reenviosExitosos++;
-          this.datos.mensajesEnviados++;
-      } else {
-          this.datos.errores++;
-      }
-      this.guardarDatos();
+  registrarReenvio(exitoso = true) {
+    if (exitoso) {
+      this.datos.reenviosExitosos++;
+    } else {
+      this.datos.errores++;
+    }
+    this.guardarDatos();
   }
 
   _registrarHora() {
-      const hora = new Date().getHours();
-      this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
+    const hora = new Date().getHours();
+    this.datos.porHora[hora] = (this.datos.porHora[hora] || 0) + 1;
   }
 
-  obtenerEstadisticas() {
-      return this.datos;
+  obtenerResumen() {
+    return { ...this.datos };
   }
 }
 
-export default new Estadisticas();
+export const estadisticas = new Estadisticas();

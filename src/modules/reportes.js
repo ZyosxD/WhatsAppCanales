@@ -1,52 +1,80 @@
 import cron from 'node-cron';
-import whatsappClient from './whatsappClient.js';
-import estadisticas from './estadisticas.js';
 import { ENV } from '../utils/env.js';
-import log from '../utils/logger.js';
+import { log } from '../utils/logger.js';
+import { whatsappClient } from './whatsappClient.js';
+import { estadisticas } from './estadisticas.js';
+import { formulariosLeads } from './formulariosLeads.js';
 
 class Reportes {
   constructor() {
-    this.iniciarCron();
+    this.cronJob = null;
+    this.configurar();
   }
 
-  iniciarCron() {
-    const { horaReporte, minutoReporte } = ENV.horarios;
-    const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
+  configurar() {
+    if (!ENV.horarios.timezone) {
+      log.warn('No se configurarán reportes automáticos: TIMEZONE falta.');
+      return;
+    }
 
-    cron.schedule(cronExpression, () => {
-        this.generarYEnviarReporte();
-    });
+    const cronExpr = `${ENV.reportes.minuto} ${ENV.reportes.hora} * * *`;
 
-    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
+    try {
+        this.cronJob = cron.schedule(cronExpr, () => {
+            log.info('Generando reporte automático...');
+            this.enviarReporte();
+        }, {
+            timezone: ENV.horarios.timezone
+        });
+        log.info(`Reportes programados para las ${ENV.reportes.hora}:${ENV.reportes.minuto.toString().padStart(2, '0')} (${ENV.horarios.timezone})`);
+    } catch (error) {
+        log.error('Error configurando cron de reportes', error);
+    }
   }
 
-  async generarYEnviarReporte() {
-      log.info('Generando reporte diario...');
-      const stats = estadisticas.obtenerEstadisticas();
+  async enviarReporte() {
+      const adminId = ENV.admin.numero ? `${ENV.admin.numero}@c.us` : null;
 
-      let reporte = `📊 *REPORTE DIARIO - ${new Date().toLocaleDateString()}*\n\n`;
-      reporte += `📨 Mensajes recibidos: ${stats.mensajesRecibidos}\n`;
-      reporte += `📤 Mensajes enviados: ${stats.mensajesEnviados}\n`;
-      reporte += `❌ Errores: ${stats.errores}\n`;
-      reporte += `🔄 Reenvíos: ${stats.reenviosExitosos}\n\n`;
-
-      reporte += `⏱️ *Actividad por hora:*\n`;
-      for (const hora in stats.porHora) {
-          const count = stats.porHora[hora];
-          const bar = '█'.repeat(Math.min(count, 10));
-          reporte += `  ${hora}:00 ${bar} ${count}\n`;
+      if (!adminId) {
+          log.warn('No se puede enviar el reporte: ADMIN_NUMERO no está configurado.');
+          return;
+      }
+      if (!whatsappClient.estaConectado()) {
+          log.warn('No se puede enviar el reporte: WhatsApp no está conectado.');
+          return;
       }
 
-      reporte += `\n✅ Estado: Activo\n🤖 WhatsApp Bot v1.4.3`;
+      const stats = estadisticas.obtenerResumen();
+      const numLeads = formulariosLeads.leads.length;
+      const fecha = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' }).format(new Date());
 
-      if (ENV.admin.numero) {
-           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
-           await whatsappClient.enviarMensaje(numeroAdmin, reporte);
-           log.success('Reporte enviado al admin');
-      } else {
-          log.warn('No se pudo enviar reporte: ADMIN_NUMERO no configurado');
+      // Simple graph
+      let actHora = '';
+      for (const [hora, cont] of Object.entries(stats.porHora)) {
+          const blocks = '█'.repeat(Math.min(cont / 5, 20)) || '▏';
+          actHora += `  ${hora}h: ${blocks} ${cont}\n`;
+      }
+      if (!actHora) actHora = '  Sin actividad registrada hoy.\n';
+
+      const mensaje = `📊 *REPORTE DIARIO* - ${fecha}
+
+📨 Mensajes recibidos: ${stats.mensajesRecibidos}
+📤 Mensajes enviados: ${stats.mensajesEnviados}
+👥 Leads capturados: ${numLeads}
+🚨 Errores registrados: ${stats.errores}
+
+⏱️ Actividad por hora:
+${actHora}
+✅ Estado: Activo
+🤖 WhatsApp Bot v1.4.3`;
+
+      try {
+          await whatsappClient.enviarMensaje(adminId, mensaje);
+          log.success('Reporte diario enviado al administrador.');
+      } catch (error) {
+          log.error('Error enviando el reporte diario', error);
       }
   }
 }
 
-export default new Reportes();
+export const reportes = new Reportes();

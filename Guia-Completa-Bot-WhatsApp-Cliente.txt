@@ -1,0 +1,36 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA EL CLIENTE
+
+¡Bienvenido! Este documento te explicará cómo tu nuevo Bot de WhatsApp trabajará por ti las 24 horas del día.
+
+1. ¿QUÉ ES EL BOT?
+Es un asistente virtual instalado en tu número de WhatsApp Business que automatiza tareas que normalmente harías manualmente, ahorrándote tiempo y evitando que pierdas clientes.
+
+2. ¿QUÉ PUEDE HACER?
+- Respuestas Automáticas: Un menú siempre activo para responder preguntas frecuentes, ubicación, precios, etc.
+- Captura de Leads (Formularios): Si alguien dice "quiero información", el bot le hace preguntas predefinidas (Nombre, Teléfono, Situación) para pre-calificarlo.
+- Control Humano y Notificaciones: En cuanto un cliente completa sus datos o dice que tiene una urgencia, el bot se "pausa" durante 7 días y te envía una alerta a tu celular con todos los datos. Así, cuando tú entres a contestar, el bot no interrumpirá.
+- Reenvío de Canales: Si usas canales de difusión, el bot puede tomar tus publicaciones y mandarlas automáticamente a todos tus grupos de WhatsApp.
+
+3. ¿CÓMO FUNCIONA EL DÍA A DÍA?
+- Tú sigues publicando en tus redes sociales.
+- Cuando la gente llega a tu WhatsApp, el bot los saluda y los guía.
+- En tu celular personal, recibirás un mensaje de tu propio Bot diciendo: "🔔 NUEVO LEAD - Juan Pérez - 5551234567".
+- Tú abres el chat de Juan y le hablas normalmente.
+
+4. AHORRO DE TIEMPO
+Se calcula que este bot ahorra en promedio 36 horas al mes en respuestas repetitivas, permitiendo que tu equipo se concentre sólo en cerrar ventas con clientes que ya dejaron sus datos.
+
+5. PREGUNTAS FRECUENTES (FAQ)
+P: ¿Qué pasa si quiero responder yo mismo?
+R: Si es un nuevo cliente que acaba de llenar el formulario, el bot ya se pausó por 7 días. Si quieres pausarlo en cualquier momento, puedes hacerlo desde el menú.
+
+P: ¿Puede el bot enviar fotos o PDFs?
+R: Sí, a través de los mensajes automáticos y reenvíos, soporta imágenes, videos y documentos.
+
+P: ¿Tienen acceso a mis mensajes?
+R: Todo está alojado en servidores seguros. Las conversaciones están cifradas y no las leemos.
+
+P: ¿Puede mi número ser bloqueado por WhatsApp?
+R: El bot incluye un sistema anti-baneo avanzado que simula esperas y oleadas de mensajes como si fuera un humano, lo que reduce enormemente el riesgo. Sin embargo, debes evitar hacer spam y seguir las reglas de WhatsApp.
+
+¡Gracias por confiar en ZyosDigital para automatizar tu negocio!
