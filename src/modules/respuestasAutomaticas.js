@@ -5,6 +5,7 @@ import log from '../utils/logger.js';
 const DATA_FILE = 'data/respuestas.json';
 
 class RespuestasAutomaticas {
+  colaEscritura = Promise.resolve();
   constructor() {
     this.config = {
       activo: true,
@@ -50,7 +51,7 @@ class RespuestasAutomaticas {
 
   guardarConfiguracion() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
+      this.colaEscritura = this.colaEscritura.then(() => fs.promises.writeFile(DATA_FILE, JSON.stringify(this.config, null, 2))).catch(err => log.error('Error en cola de escritura', err));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
     }
@@ -58,6 +59,7 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,6 +96,7 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null;
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 

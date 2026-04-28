@@ -10,36 +10,39 @@ import formulariosLeads from './formulariosLeads.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
-    console.clear();
-    log.banner();
+    let continuar = true;
+    while (continuar) {
+      console.clear();
+      log.banner();
 
-    const respuesta = await inquirer.prompt([
-      {
-        type: 'list',
-        name: 'opcion',
-        message: 'Seleccione una opción:',
-        choices: [
-          new inquirer.Separator('─── REENVÍO DE CANALES ───'),
-          { name: '📺 Seleccionar canal origen', value: 'config_origen' },
-          { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
-          { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
+      const respuesta = await inquirer.prompt([
+        {
+          type: 'list',
+          name: 'opcion',
+          message: 'Seleccione una opción:',
+          choices: [
+            new inquirer.Separator('─── REENVÍO DE CANALES ───'),
+            { name: '📺 Seleccionar canal origen', value: 'config_origen' },
+            { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
+            { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
 
-          new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
-          { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
-          { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
+            new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
+            { name: '📅 Mensajes programados', value: 'mensajes_prog' },
+            { name: '📝 Formularios / Leads', value: 'ver_leads' },
+            { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
 
-          new inquirer.Separator('─── INFORMACIÓN ───'),
-          { name: '📊 Ver estadísticas', value: 'ver_stats' },
-          { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
+            new inquirer.Separator('─── INFORMACIÓN ───'),
+            { name: '📊 Ver estadísticas', value: 'ver_stats' },
+            { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
 
-          new inquirer.Separator('─── SISTEMA ───'),
-          { name: '❌ Salir', value: 'salir' }
-        ]
-      }
-    ]);
+            new inquirer.Separator('─── SISTEMA ───'),
+            { name: '❌ Salir', value: 'salir' }
+          ]
+        }
+      ]);
 
-    await this.procesarOpcion(respuesta.opcion);
+      continuar = await this.procesarOpcion(respuesta.opcion);
+    }
   }
 
   async procesarOpcion(opcion) {
@@ -56,6 +59,9 @@ class Menu {
         await this.pausa();
         break;
       case 'ver_leads':
+          await this.menuLeads();
+          break;
+      case 'old_ver_leads':
           log.estado(formulariosLeads.leads);
           await this.pausa();
           break;
@@ -71,14 +77,49 @@ class Menu {
         await this.pausa();
         break;
       case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
-        break;
+        log.info('Cerrando menú...');
+        console.clear();
+        return false;
       default:
         log.info('Opción en desarrollo...');
         await this.pausa();
     }
-    this.mostrarMenuPrincipal();
+    return true;
+  }
+
+
+  async menuLeads() {
+      const resp = await inquirer.prompt([
+          {
+              type: 'list',
+              name: 'opcion',
+              message: 'Leads Capturados:',
+              choices: [
+                  { name: '📋 Ver leads capturados', value: 'ver' },
+                  { name: '📤 Exportar leads (CSV)', value: 'exportar' },
+                  { name: '🔙 Volver', value: 'volver' }
+              ]
+          }
+      ]);
+
+      if (resp.opcion === 'ver') {
+          log.estado(formulariosLeads.leads);
+          await this.pausa();
+      } else if (resp.opcion === 'exportar') {
+          if (formulariosLeads.leads.length === 0) {
+              log.info('No hay leads para exportar.');
+          } else {
+              const fs = await import('fs');
+              let csv = 'ID,Formulario,Fecha,Nombre,Telefono,Datos\n';
+              formulariosLeads.leads.forEach(l => {
+                  const datos = Object.entries(l.datos).map(([k,v]) => `${k}:${v}`).join(' | ');
+                  csv += `${l.id},${l.formulario},${l.fechaCaptura},${l.contacto.nombre},${l.contacto.numero},${datos}\n`;
+              });
+              fs.writeFileSync('leads_export.csv', csv);
+              log.success('Leads exportados a leads_export.csv');
+          }
+          await this.pausa();
+      }
   }
 
   async configurarOrigen() {

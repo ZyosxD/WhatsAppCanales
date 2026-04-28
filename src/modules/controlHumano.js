@@ -6,6 +6,7 @@ import log from '../utils/logger.js';
 const DATA_FILE = 'data/control-humano.json';
 
 class ControlHumano {
+  colaEscritura = Promise.resolve();
   constructor() {
     this.config = {
       diasPausaDefault: 7,
@@ -31,10 +32,10 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      this.colaEscritura = this.colaEscritura.then(() => fs.promises.writeFile(DATA_FILE, JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
+      }, null, 2))).catch(err => log.error('Error en cola de escritura', err));
     } catch (error) {
       log.error('Error guardando control humano', error);
     }
@@ -67,7 +68,7 @@ class ControlHumano {
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -87,6 +88,7 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
+      if (!contacto) { contacto = await mensaje.getContact(); }
       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;

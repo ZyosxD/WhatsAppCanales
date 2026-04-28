@@ -1,26 +1,31 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+GUÍA RÁPIDA - WHATSAPP BOT
+==========================
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+Requisitos previos:
+- Node.js 18+
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+Configuración de .env paso a paso:
+- Copia .env.example a .env
+- Configura TIMEZONE y ADMIN_NUMERO
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+Cómo ejecutar (Windows/Terminal):
+- Windows: Ejecuta INICIAR-BOT.bat
+- Terminal: bash iniciar-bot.sh
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+Configurar reenvío:
+Usa el menú interactivo para seleccionar el canal de origen y los grupos de destino.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+Cómo funciona la detección de canales/grupos:
+El bot lee todos tus chats al iniciar y los clasifica.
+
+Flujo de trabajo típico:
+1. Inicia el bot.
+2. Escanea el QR.
+3. Configura el reenvío o formularios desde el menú.
+
+Comandos útiles:
+- npm start
+- npm run dev
+
+Solución de problemas:
+Si la sesión expira, elimina la carpeta .wwebjs_auth.

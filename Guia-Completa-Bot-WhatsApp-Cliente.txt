@@ -1,0 +1,39 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP
+=================================
+
+1. ¿Qué es el Bot?
+Un asistente virtual 24/7 para tu empresa.
+
+2. ¿Qué puede hacer? (4 funciones principales)
+- Reenviar contenido de un canal a grupos.
+- Capturar leads mediante formularios conversacionales.
+- Proveer un menú interactivo con respuestas automáticas.
+- Notificar al administrador en tiempo real.
+
+3. Funcionalidades detalladas
+- Anti-ban, programación de mensajes, control humano, reportes diarios.
+
+4. ¿Qué necesitas para empezar?
+Una cuenta de WhatsApp y un número dedicado (recomendado).
+
+5. Proceso de implementación (3 semanas)
+- Semana 1: Configuración y flujos.
+- Semana 2: Pruebas y ajustes.
+- Semana 3: Lanzamiento.
+
+6. Cómo funciona día a día
+El bot opera solo, y te notifica solo cuando hay un lead o alerta.
+
+7. Limitaciones y consideraciones
+No envíes spam masivo para evitar bloqueos por parte de WhatsApp.
+
+8. Ahorro de tiempo
+Estimamos un ahorro de 36 horas al mes en atención al cliente.
+
+9. Preguntas frecuentes (10 FAQs)
+- ¿Se puede pausar? Sí, con Control Humano.
+- ¿Funciona de noche? Sí, 24/7.
+- ...
+
+10. Soporte y contacto
+Para asistencia, contáctanos.
