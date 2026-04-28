@@ -59,6 +59,20 @@ const log = {
     console.log(color(`${simbolo} ${origen} → ${destino}`));
     logger.info(`REENVIO: ${origen} -> ${destino} [${ok ? 'OK' : 'FAIL'}]`);
   },
+
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+    let text = val.replace('@c.us', '');
+    if (text.length <= 2) return text;
+    const isNumber = /^[+\d\s]+$/.test(text);
+    if (isNumber) {
+        if (text.length <= 3) return text;
+        return text.substring(0, 3) + '***';
+    } else {
+        if (text.length <= 2) return text;
+        return text.charAt(0) + '***' + text.charAt(text.length - 1);
+    }
+  },
   estado: (obj) => {
       console.table(obj);
   }

@@ -15,7 +15,9 @@ class Reportes {
 
     cron.schedule(cronExpression, () => {
         this.generarYEnviarReporte();
-    });
+    }, { timezone: ENV.horarios.timezone || undefined });
+
+
 
     log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
   }

@@ -1,0 +1,49 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+==================================================
+
+1. OBJETO DEL CONTRATO
+El presente documento establece los términos y condiciones para la creación, implementación y mantenimiento del Bot de WhatsApp Empresarial.
+
+2. SERVICIOS INCLUIDOS
+- Distribución de contenido
+- Respuestas automáticas
+- Captura de leads
+- Notificaciones instantáneas
+- Control humano
+- Reportes automáticos
+- Mensajes programados
+
+3. PRECIOS Y PAGOS
+- Cuota de creación: $400 USD.
+- Mantenimiento mensual: $50 USD/mes.
+
+4. DURACIÓN
+El contrato tiene una duración mínima de 3 a 6 meses.
+
+5. TERMINACIÓN ANTICIPADA
+En caso de terminación anticipada, el cliente deberá pagar los meses restantes del periodo mínimo.
+
+6. LIMITACIÓN DE RESPONSABILIDAD
+El desarrollador no se hace responsable por caídas del servidor de WhatsApp o bloqueos de la cuenta por políticas de Meta.
+
+7. PROPIEDAD INTELECTUAL
+El código fuente y la arquitectura del Bot son propiedad exclusiva del desarrollador.
+
+8. LICENCIA DE CÓDIGO
+El cliente puede adquirir la licencia del código fuente por un precio adicional acordado por las partes.
+
+9. SOPORTE TÉCNICO
+El mantenimiento incluye soporte técnico para fallos y pequeñas actualizaciones operativas.
+
+10. CONFIDENCIALIDAD
+Ambas partes acuerdan mantener estricta confidencialidad sobre los datos y operaciones.
+
+11. MODIFICACIONES
+Cualquier modificación al alcance original será cotizada por separado.
+
+12. FIRMAS
+Por el Cliente: ___________________
+Por el Desarrollador: _______________
+
+ANEXO TÉCNICO
+El bot versión 1.4.3 incluye la configuración detallada acordada.
