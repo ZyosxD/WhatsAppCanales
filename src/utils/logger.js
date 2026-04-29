@@ -61,6 +61,25 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val) return val;
+    const str = String(val);
+
+    // Check if it's a phone number / whatsapp ID
+    if (/^\d+/.test(str)) {
+      if (str.length <= 3) return str;
+      const atIndex = str.indexOf('@');
+      const suffix = atIndex !== -1 ? str.substring(atIndex) : '';
+      const numPart = atIndex !== -1 ? str.substring(0, atIndex) : str;
+      return numPart.substring(0, 3) + '***' + suffix;
+    }
+
+    // Otherwise assume it's a name
+    if (str.length > 2) {
+      return str.charAt(0) + '***' + str.charAt(str.length - 1);
+    }
+    return '***';
   }
 };
 
