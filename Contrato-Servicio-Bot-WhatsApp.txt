@@ -1,0 +1,38 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS: BOT DE WHATSAPP EMPRESARIAL
+
+1. Objeto del Contrato
+El proveedor (Zyos Digital) desarrollará y mantendrá un Bot de WhatsApp para el cliente.
+
+2. Precios
+- Desarrollo e Implementación: $400 USD
+- Mantenimiento Mensual: $50 USD/mes
+
+3. Duración y Términos
+El contrato tiene una duración mínima obligatoria de 6 meses.
+
+4. Terminación Anticipada
+Si el cliente cancela antes de los 6 meses, deberá pagar los meses restantes como penalidad.
+
+5. Limitación de Responsabilidad
+El proveedor no se hace responsable por caídas de servidor externas o bloqueos de WhatsApp ajenos al código.
+
+6. Propiedad Intelectual
+El código fuente sigue siendo propiedad del desarrollador.
+
+7. Licencia de Código
+Si el cliente desea adquirir la propiedad total del código, deberá pagar una tarifa adicional (licencia).
+
+8. Confidencialidad
+Los datos recabados son confidenciales.
+
+9. Soporte Técnico
+Incluye corrección de errores dentro del mantenimiento mensual.
+
+10. Actualizaciones
+Nuevas funcionalidades fuera del alcance inicial tendrán un costo extra.
+
+11. Suspensión de Servicio
+El servicio se suspenderá si hay atraso mayor a 5 días en el pago mensual.
+
+12. Firmas y Anexo Técnico
+Firmado el día __ de ______ de 20__.
