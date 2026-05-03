@@ -2,6 +2,7 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
@@ -39,8 +40,26 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      if (!ENV.horarios.timezone) {
+          return { now, dateStr: null, timeStr: null };
+      }
+      try {
+          const dateStr = new Intl.DateTimeFormat('en-CA', { timeZone: ENV.horarios.timezone, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);
+          let timeStr = new Intl.DateTimeFormat('en-US', { timeZone: ENV.horarios.timezone, hour: '2-digit', minute: '2-digit', hour12: false }).format(now);
+          // Remap midnight '24' to '00'
+          if (timeStr.startsWith('24:')) {
+              timeStr = '00' + timeStr.substring(2);
+          }
+          return { now, dateStr, timeStr };
+      } catch (e) {
+          return { now, dateStr: null, timeStr: null };
+      }
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const { now, timeStr } = this._getNowZoned();
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -48,17 +67,21 @@ class MensajesProgramados {
           let enviar = false;
 
           if (prog.recurrente) {
-              // Check time match (HH:mm)
-              const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+              // Check time match (HH:mm) against zoned timeStr, or fallback to locale
+              if (timeStr) {
+                  if (prog.horaRecurrente === timeStr) enviar = true;
+              } else {
+                  const [hora, minuto] = prog.horaRecurrente.split(':');
+                  if (now.getHours() === parseInt(hora) && now.getMinutes() === parseInt(minuto)) {
+                      enviar = true;
+                  }
               }
           } else {
               // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
               // Check if time is passed or is now (within 1 minute tolerance or just passed)
               // To avoid resending, we check if not sent.
-              if (ahora >= fechaProg && !prog.enviado) {
+              if (now >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
           }

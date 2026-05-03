@@ -2,22 +2,26 @@ import pkg from 'whatsapp-web.js';
 const { Client, LocalAuth } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+    if (ENV.bot.disableSandbox) {
+        puppeteerArgs.push('--no-sandbox', '--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
@@ -101,7 +105,7 @@ class WhatsAppClient {
       await this.client.sendMessage(id, texto);
       return true;
     } catch (error) {
-      log.error(`Error enviando mensaje a ${id}`, error);
+      log.error(`Error enviando mensaje a ${log.redact(id)}`, error);
       return false;
     }
   }
@@ -112,7 +116,7 @@ class WhatsAppClient {
             await msg.forward(id);
             return true;
         } catch (error) {
-            log.error(`Error reenviando mensaje a ${id}`, error);
+            log.error(`Error reenviando mensaje a ${log.redact(id)}`, error);
             if(msg.body) {
                 return await this.enviarMensaje(id, msg.body);
             }

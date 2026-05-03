@@ -61,6 +61,30 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+
+    // Mask WhatsApp IDs or Phone Numbers (e.g. 5551234567@c.us, 123456789)
+    // Preserving first 3 digits, masking the rest before @
+    if (val.includes('@') || /^\d+$/.test(val)) {
+        let parts = val.split('@');
+        let num = parts[0];
+        if (num.length > 3) {
+            num = num.substring(0, 3) + '***' + num.slice(-2); // Or just *** for middle
+            // Actually, instruction says "preserves first 3 chars... replacing the middle with ***"
+            // Let's refine. "preserves first 3 digits for WhatsApp IDs/phone numbers"
+            num = num.substring(0, 3) + '***';
+        }
+        parts[0] = num;
+        return parts.join('@');
+    }
+
+    // Mask names (preserves first and last characters for length > 2)
+    if (val.length > 2) {
+      return val.charAt(0) + '***' + val.charAt(val.length - 1);
+    }
+    return val;
   }
 };
 
