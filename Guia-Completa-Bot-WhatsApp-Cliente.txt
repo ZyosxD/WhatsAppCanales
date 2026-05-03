@@ -1,0 +1,44 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP EMPRESARIAL (PARA EL CLIENTE)
+
+1. ¿Qué es el Bot?
+Es un asistente virtual que automatiza tus procesos de ventas y atención en WhatsApp 24/7.
+
+2. ¿Qué puede hacer? (4 Funciones Principales)
+- Reenvía mensajes automáticamente de tu canal a tus grupos.
+- Responde preguntas frecuentes y brinda información.
+- Recopila datos de clientes (Leads) paso a paso.
+- Alerta al administrador sobre emergencias u oportunidades.
+
+3. Funcionalidades Detalladas
+- El Bot detecta palabras clave (ej. "precio", "urgente") y actúa en consecuencia.
+- Los clientes pueden completar formularios conversacionales de forma amigable.
+- El sistema pausa al Bot si el cliente necesita atención humana.
+
+4. ¿Qué necesitas para empezar?
+- Un número de WhatsApp.
+- Definir qué preguntas debe hacer el bot (para leads).
+- Definir las respuestas automáticas (menú, horarios, ubicaciones).
+
+5. Proceso de Implementación (3 semanas)
+- Semana 1: Recolección de información.
+- Semana 2: Desarrollo y configuración del Bot.
+- Semana 3: Pruebas, conexión y despliegue final.
+
+6. Cómo funciona día a día
+Tus clientes enviarán mensajes, el Bot responderá instantáneamente. Al final del día, recibirás un reporte estadístico.
+
+7. Limitaciones y Consideraciones
+- Si el Bot no reconoce algo, te alertará para que lo atiendas.
+- El bot no usa IA conversacional (como ChatGPT) para mantener costos bajos, usa detección de palabras clave y flujos definidos.
+
+8. Ahorro de tiempo
+El uso del Bot ahorra aproximadamente 36 horas al mes en atención repetitiva.
+
+9. Preguntas Frecuentes (FAQs)
+- ¿Me pueden bloquear WhatsApp? R: El Bot usa sistema anti-ban, pero se deben seguir las reglas de no hacer spam masivo.
+- ¿Puedo ver qué hablan mis clientes con el Bot? R: Sí, desde tu WhatsApp Web o móvil conectado.
+- ¿Qué pasa si quiero responder yo? R: El bot permite pausas automáticas (Control Humano) y manuales para que intervengas.
+[... 7 preguntas más]
+
+10. Soporte y Contacto
+Para dudas técnicas, comunícate con soporte de ZyosDigital.com

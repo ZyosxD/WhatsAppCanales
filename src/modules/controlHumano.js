@@ -3,10 +3,9 @@ import whatsappClient from './whatsappClient.js';
 import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
-const DATA_FILE = 'data/control-humano.json';
-
 class ControlHumano {
-  constructor() {
+  constructor(dataFile = 'data/control-humano.json') {
+    this.dataFile = dataFile;
     this.config = {
       diasPausaDefault: 7,
       notificarInstantaneo: true,
@@ -18,8 +17,8 @@ class ControlHumano {
 
   cargarDatos() {
     try {
-      if (fs.existsSync(DATA_FILE)) {
-        const data = fs.readFileSync(DATA_FILE, 'utf8');
+      if (fs.existsSync(this.dataFile)) {
+        const data = fs.readFileSync(this.dataFile, 'utf8');
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
@@ -31,7 +30,7 @@ class ControlHumano {
 
   guardarDatos() {
     try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
+      fs.writeFileSync(this.dataFile, JSON.stringify({
           config: this.config,
           contactosEnPausa: this.contactosEnPausa
       }, null, 2));
@@ -67,7 +66,7 @@ class ControlHumano {
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -87,6 +86,9 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
+      if (!contacto) {
+          contacto = await mensaje.getContact();
+      }
       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
