@@ -61,7 +61,31 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+      if (!val) return val;
+      const str = String(val);
+
+      if (/^\d+(@[c|g]\.us)?$/.test(str)) { // looks like a whatsapp id or phone number
+          const parts = str.split('@');
+          const num = parts[0];
+          if (num.length > 3) {
+              return num.substring(0, 3) + '***' + (parts[1] ? '@' + parts[1] : '');
+          }
+      } else if (str.includes('@')) {
+          const parts = str.split('@');
+          const num = parts[0];
+          if (num.length > 3) {
+              return num.substring(0, 3) + '***' + (parts[1] ? '@' + parts[1] : '');
+          }
+      }
+
+      if (str.length > 2) {
+          return str.charAt(0) + '***' + str.charAt(str.length - 1);
+      }
+      return '***';
   }
 };
 
+export { log };
 export default log;

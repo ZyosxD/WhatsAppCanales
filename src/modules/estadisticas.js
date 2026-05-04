@@ -72,4 +72,5 @@ class Estadisticas {
   }
 }
 
-export default new Estadisticas();
+export const estadisticas = new Estadisticas();
+export default estadisticas;

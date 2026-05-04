@@ -58,6 +58,7 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,6 +95,7 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null;
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
@@ -134,4 +136,5 @@ class RespuestasAutomaticas {
   }
 }
 
-export default new RespuestasAutomaticas();
+export const respuestasAutomaticas = new RespuestasAutomaticas();
+export default respuestasAutomaticas;
