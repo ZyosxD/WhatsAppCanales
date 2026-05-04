@@ -1,19 +1,21 @@
 import inquirer from 'inquirer';
 import chalk from 'chalk';
 import log from '../utils/logger.js';
-import whatsappClient from './whatsappClient.js';
-import reenvioManager from './reenvio.js';
-import estadisticas from './estadisticas.js';
-import reportes from './reportes.js';
-import controlHumano from './controlHumano.js';
-import formulariosLeads from './formulariosLeads.js';
+import { whatsappClient } from './whatsappClient.js';
+import { reenvioManager } from './reenvio.js';
+import { estadisticas } from './estadisticas.js';
+import { reportes } from './reportes.js';
+import { controlHumano } from './controlHumano.js';
+import { formulariosLeads } from './formulariosLeads.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
-    console.clear();
-    log.banner();
+    let continuar = true;
+    while (continuar) {
+      console.clear();
+      log.banner();
 
-    const respuesta = await inquirer.prompt([
+      const respuesta = await inquirer.prompt([
       {
         type: 'list',
         name: 'opcion',
@@ -39,7 +41,8 @@ class Menu {
       }
     ]);
 
-    await this.procesarOpcion(respuesta.opcion);
+      continuar = await this.procesarOpcion(respuesta.opcion);
+    }
   }
 
   async procesarOpcion(opcion) {
@@ -71,14 +74,14 @@ class Menu {
         await this.pausa();
         break;
       case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
-        break;
+        log.info('Cerrando menú...');
+        console.clear();
+        return false;
       default:
         log.info('Opción en desarrollo...');
         await this.pausa();
     }
-    this.mostrarMenuPrincipal();
+    return true;
   }
 
   async configurarOrigen() {
@@ -182,4 +185,5 @@ class Menu {
   }
 }
 
-export default new Menu();
+export const menu = new Menu();
+export default menu;

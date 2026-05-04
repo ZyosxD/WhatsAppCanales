@@ -21,32 +21,40 @@ class AlertasAdmin {
       this.controlHumano = ch;
   }
 
+  _getNowZoned() {
+      // Not actually used in alertasAdmin in memory, but requested in plan.
+      return { now: new Date() };
+  }
+
   async procesarMensaje(mensaje, contacto) {
-      if (!mensaje.body) return null;
+      if (!mensaje || typeof mensaje.body !== 'string') return null;
       const body = mensaje.body.toLowerCase();
 
       let tipo = null;
       let palabrasEncontradas = [];
 
       // Check Urgent
-      const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
-      if (urgentes.length > 0) {
+      palabrasEncontradas = this.palabrasUrgentes.filter(p => body.includes(p));
+      if (palabrasEncontradas.length > 0) {
           tipo = 'urgente';
-          palabrasEncontradas = urgentes;
       }
       // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+      else {
+          palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
+          if (palabrasEncontradas.length > 0) {
+              tipo = 'oportunidad';
+          }
+          // Check Important
+          else {
+              palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+              if (palabrasEncontradas.length > 0) {
+                  tipo = 'importante';
+              }
+          }
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
 
           return { tipo, palabras: palabrasEncontradas };
       }
@@ -55,4 +63,5 @@ class AlertasAdmin {
   }
 }
 
-export default new AlertasAdmin();
+export const alertasAdmin = new AlertasAdmin();
+export default alertasAdmin;

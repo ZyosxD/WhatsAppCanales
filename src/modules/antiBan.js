@@ -50,4 +50,5 @@ class AntiBan {
   }
 }
 
-export default new AntiBan();
+export const antiBan = new AntiBan();
+export default antiBan;

@@ -1,6 +1,7 @@
 import fs from 'fs';
+import { promises as fsp } from 'fs';
 import whatsappClient from './whatsappClient.js';
-import controlHumano from './controlHumano.js';
+import { controlHumano } from './controlHumano.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/leads.json';
@@ -25,8 +26,13 @@ class FormulariosLeads {
             ]
         }
     ];
+
+    this.formulariosMap = new Map();
+    this.formularios.forEach(f => this.formulariosMap.set(f.id, f));
+
     this.sesiones = new Map();
     this.leads = [];
+    this.colaEscritura = Promise.resolve();
     this.cargarDatos();
   }
 
@@ -41,10 +47,15 @@ class FormulariosLeads {
       // Could also load custom forms from file
   }
 
-  guardarDatos() {
-      try {
-          fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
-      } catch (e) { log.error('Error guardando leads', e); }
+  async guardarDatos() {
+      this.colaEscritura = this.colaEscritura.catch(() => {}).then(async () => {
+          try {
+              await fsp.writeFile(DATA_FILE, JSON.stringify(this.leads, null, 2));
+          } catch (e) {
+              log.error('Error guardando leads', e);
+          }
+      });
+      return this.colaEscritura;
   }
 
   tieneSesionActiva(from) {
@@ -52,7 +63,7 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -73,7 +84,7 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
       // Validate input (Basic)
@@ -106,7 +117,7 @@ class FormulariosLeads {
           };
 
           this.leads.push(lead);
-          this.guardarDatos();
+          await this.guardarDatos();
           this.sesiones.delete(from);
 
           await controlHumano.notificarNuevoLead(lead);
@@ -120,4 +131,5 @@ class FormulariosLeads {
   }
 }
 
-export default new FormulariosLeads();
+export const formulariosLeads = new FormulariosLeads();
+export default formulariosLeads;

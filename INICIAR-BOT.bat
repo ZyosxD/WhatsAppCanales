@@ -1,4 +1,5 @@
 @echo off
+chcp 65001 >nul
 title WHATSAPP BOT - ZYOS DIGITAL
 color 0a
 mode con: cols=120 lines=35

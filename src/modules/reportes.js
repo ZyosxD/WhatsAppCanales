@@ -1,7 +1,7 @@
 import cron from 'node-cron';
-import whatsappClient from './whatsappClient.js';
-import estadisticas from './estadisticas.js';
-import { ENV } from '../utils/env.js';
+import { whatsappClient } from './whatsappClient.js';
+import { estadisticas } from './estadisticas.js';
+import { env as ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 class Reportes {
@@ -13,9 +13,11 @@ class Reportes {
     const { horaReporte, minutoReporte } = ENV.horarios;
     const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
 
+    const options = ENV.horarios.timezone ? { timezone: ENV.horarios.timezone } : {};
+
     cron.schedule(cronExpression, () => {
         this.generarYEnviarReporte();
-    });
+    }, options);
 
     log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
   }
@@ -49,4 +51,5 @@ class Reportes {
   }
 }
 
-export default new Reportes();
+export const reportes = new Reportes();
+export default reportes;
