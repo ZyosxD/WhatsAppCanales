@@ -25,20 +25,20 @@ class FormulariosLeads {
             ]
         }
     ];
+    this.formulariosMap = new Map();
+    this.formularios.forEach(f => this.formulariosMap.set(f.id, f));
+
     this.sesiones = new Map();
     this.leads = [];
     this.cargarDatos();
   }
 
   cargarDatos() {
-      // Load saved leads
       try {
           if (fs.existsSync(DATA_FILE)) {
               this.leads = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
           }
       } catch (e) { log.error('Error cargando leads', e); }
-
-      // Could also load custom forms from file
   }
 
   guardarDatos() {
@@ -52,7 +52,7 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -73,14 +73,12 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
-      let respuesta = mensajeBody.trim();
+      let respuesta = typeof mensajeBody === 'string' ? mensajeBody.trim() : '';
 
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {

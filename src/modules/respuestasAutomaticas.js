@@ -40,7 +40,11 @@ class RespuestasAutomaticas {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         this.config = JSON.parse(data);
       } else {
-        // Save default config if not exists
+        // Create file if it doesn't exist
+        const dir = 'data';
+        if (!fs.existsSync(dir)){
+            fs.mkdirSync(dir, { recursive: true });
+        }
         this.guardarConfiguracion();
       }
     } catch (error) {
@@ -58,6 +62,7 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+    if (typeof mensajeBody !== 'string') return false; // Explicit type guard
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,10 +99,12 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null; // Explicit type guard
+
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
-      // Check number option
+      // Check number option directly
       if (/^\d+$/.test(body)) {
           const num = parseInt(body);
           const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
@@ -126,11 +133,6 @@ class RespuestasAutomaticas {
       menu += `\nEscribe el número de la opción deseada.`;
 
       return menu;
-  }
-
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
   }
 }
 

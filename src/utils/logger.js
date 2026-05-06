@@ -10,7 +10,32 @@ const logger = winston.createLogger({
   ],
 });
 
+const redact = (val) => {
+    if (!val || typeof val !== 'string') return val;
+
+    const hasAt = val.includes('@');
+    const isDigitPattern = /^\d+$/.test(val.replace(/\D/g, '')) && val.replace(/\D/g, '').length > 5;
+
+    if (hasAt || isDigitPattern) {
+        if (hasAt) {
+            const [prefix, domain] = val.split('@');
+            if (prefix.length <= 3) return val;
+            return `${prefix.substring(0, 3)}***@${domain}`;
+        } else {
+            const digitsOnly = val.replace(/\D/g, '');
+            if (val.length <= 3) return val;
+            return `${val.substring(0, 3)}***`;
+        }
+    } else {
+        if (val.length > 2) {
+            return `${val[0]}***${val[val.length - 1]}`;
+        }
+        return val;
+    }
+};
+
 const log = {
+  redact,
   info: (msg) => {
     console.log(chalk.cyan(`ℹ️  ${msg}`));
     logger.info(msg);

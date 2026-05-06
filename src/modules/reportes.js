@@ -10,14 +10,16 @@ class Reportes {
   }
 
   iniciarCron() {
-    const { horaReporte, minutoReporte } = ENV.horarios;
+    const { horaReporte, minutoReporte, timezone } = ENV.horarios;
     const cronExpression = `${minutoReporte} ${horaReporte} * * *`;
 
     cron.schedule(cronExpression, () => {
         this.generarYEnviarReporte();
+    }, {
+        timezone: timezone
     });
 
-    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')}`);
+    log.info(`Reportes programados para las ${horaReporte}:${minutoReporte.toString().padStart(2, '0')} (Timezone: ${timezone})`);
   }
 
   async generarYEnviarReporte() {

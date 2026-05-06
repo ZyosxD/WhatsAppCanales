@@ -13,6 +13,8 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
+    this.datosPendientes = false;
     this.cargarDatos();
   }
 
@@ -30,14 +32,19 @@ class ControlHumano {
   }
 
   guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+      this.datosPendientes = true;
+      this.colaEscritura = this.colaEscritura.then(() => {
+          if (!this.datosPendientes) return;
+          this.datosPendientes = false;
+          try {
+              fs.writeFileSync(DATA_FILE, JSON.stringify({
+                  config: this.config,
+                  contactosEnPausa: this.contactosEnPausa
+              }, null, 2));
+          } catch (error) {
+              log.error('Error guardando control humano', error);
+          }
+      }).catch(err => log.error('Error en cola de escritura', err));
   }
 
   estaEnPausa(from) {
@@ -47,6 +54,7 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
+          // Triggers async save without awaiting
           this.guardarDatos();
           return false;
       }
@@ -67,7 +75,7 @@ class ControlHumano {
           diasPausa
       };
       this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -87,7 +95,12 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+       if (!contacto) {
+           contacto = await mensaje.getContact();
+       }
+
+       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
