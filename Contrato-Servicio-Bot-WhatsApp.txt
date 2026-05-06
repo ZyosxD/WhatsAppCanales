@@ -1,0 +1,28 @@
+CONTRATO DE SERVICIO DE BOT DE WHATSAPP EMPRESARIAL
+
+Este documento establece los términos del servicio del Bot de WhatsApp.
+
+1. Descripción del Servicio
+El proveedor ofrece un Bot de WhatsApp que automatiza la distribución de contenido, respuestas automáticas, captura de leads, notificaciones, entre otros.
+
+2. Precios y Condiciones de Pago
+El costo de creación e implementación inicial es de $400 USD.
+El costo de mantenimiento mensual es de $50 USD/mes.
+
+3. Duración del Contrato
+La duración mínima del contrato es de 3 a 6 meses.
+
+4. Terminación Anticipada
+En caso de terminación anticipada, el cliente deberá pagar los meses restantes del contrato.
+
+5. Limitación de Responsabilidad
+El proveedor no se hace responsable por caídas del servidor de WhatsApp o bloqueos de cuenta derivados del uso inadecuado o políticas de WhatsApp (Meta).
+
+6. Propiedad Intelectual
+El código fuente del Bot es propiedad exclusiva del desarrollador (proveedor). El cliente adquiere una licencia de uso.
+
+7. Licencia de Código Fuente
+La adquisición del código fuente por parte del cliente tiene un precio adicional, el cual se negociará por separado.
+
+8. Firmas
+[Espacio para firmas]

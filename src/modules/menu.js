@@ -10,36 +10,43 @@ import formulariosLeads from './formulariosLeads.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
-    console.clear();
-    log.banner();
+    let continuar = true;
+    while (continuar) {
+        console.clear();
+        log.banner();
 
-    const respuesta = await inquirer.prompt([
-      {
-        type: 'list',
-        name: 'opcion',
-        message: 'Seleccione una opción:',
-        choices: [
-          new inquirer.Separator('─── REENVÍO DE CANALES ───'),
-          { name: '📺 Seleccionar canal origen', value: 'config_origen' },
-          { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
-          { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
+        const respuesta = await inquirer.prompt([
+        {
+            type: 'list',
+            name: 'opcion',
+            message: 'Seleccione una opción:',
+            choices: [
+            new inquirer.Separator('─── REENVÍO DE CANALES ───'),
+            { name: '📺 Seleccionar canal origen', value: 'config_origen' },
+            { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
+            { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
 
-          new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
-          { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
-          { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
+            new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
+            { name: '📅 Mensajes programados', value: 'mensajes_prog' },
+            { name: '🔔 Alertas al admin', value: 'alertas_admin' },
+            { name: '📝 Formularios / Leads', value: 'ver_leads' },
+            { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
+            { name: '🤖 Respuestas automáticas', value: 'respuestas_auto' },
 
-          new inquirer.Separator('─── INFORMACIÓN ───'),
-          { name: '📊 Ver estadísticas', value: 'ver_stats' },
-          { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
+            new inquirer.Separator('─── INFORMACIÓN ───'),
+            { name: '📱 Ver todos los grupos', value: 'ver_grupos' },
+            { name: '📊 Ver estadísticas', value: 'ver_stats' },
+            { name: '🔄 Ver estado del sistema', value: 'ver_estado' },
+            { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
 
-          new inquirer.Separator('─── SISTEMA ───'),
-          { name: '❌ Salir', value: 'salir' }
-        ]
-      }
-    ]);
+            new inquirer.Separator('─── SISTEMA ───'),
+            { name: '❌ Salir', value: 'salir' }
+            ]
+        }
+        ]);
 
-    await this.procesarOpcion(respuesta.opcion);
+        continuar = await this.procesarOpcion(respuesta.opcion);
+    }
   }
 
   async procesarOpcion(opcion) {
@@ -72,13 +79,13 @@ class Menu {
         break;
       case 'salir':
         log.info('Cerrando...');
-        process.exit(0);
-        break;
+        console.clear();
+        return false;
       default:
         log.info('Opción en desarrollo...');
         await this.pausa();
     }
-    this.mostrarMenuPrincipal();
+    return true;
   }
 
   async configurarOrigen() {

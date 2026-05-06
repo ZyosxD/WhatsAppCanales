@@ -16,39 +16,32 @@ class AlertasAdmin {
     ];
   }
 
-  // Need to inject controlHumano dependency or use it
   setControlHumano(ch) {
       this.controlHumano = ch;
   }
 
   async procesarMensaje(mensaje, contacto) {
-      if (!mensaje.body) return null;
+      if (!mensaje || !mensaje.body || typeof mensaje.body !== 'string') return null;
+
       const body = mensaje.body.toLowerCase();
 
-      let tipo = null;
-      let palabrasEncontradas = [];
-
-      // Check Urgent
+      // Sequential checks with single-pass filter
       const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
       if (urgentes.length > 0) {
-          tipo = 'urgente';
-          palabrasEncontradas = urgentes;
-      }
-      // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+          log.warn(`Alerta detectada [urgente]: ${urgentes.map(u => log.redact(u)).join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
+          return { tipo: 'urgente', palabras: urgentes };
       }
 
-      if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+      const oportunidades = this.palabrasOportunidad.filter(p => body.includes(p));
+      if (oportunidades.length > 0) {
+          log.warn(`Alerta detectada [oportunidad]: ${oportunidades.map(o => log.redact(o)).join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
+          return { tipo: 'oportunidad', palabras: oportunidades };
+      }
 
-          return { tipo, palabras: palabrasEncontradas };
+      const importantes = this.palabrasImportantes.filter(p => body.includes(p));
+      if (importantes.length > 0) {
+          log.warn(`Alerta detectada [importante]: ${importantes.map(i => log.redact(i)).join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
+          return { tipo: 'importante', palabras: importantes };
       }
 
       return null;

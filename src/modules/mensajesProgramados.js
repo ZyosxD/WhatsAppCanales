@@ -2,6 +2,7 @@ import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
 
@@ -39,8 +40,41 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      if (!ENV.horarios.timezone) {
+          return { now, dateStr: '', timeStr: '' };
+      }
+
+      const options = {
+          timeZone: ENV.horarios.timezone,
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false,
+          year: 'numeric',
+          month: '2-digit',
+          day: '2-digit'
+      };
+
+      const parts = new Intl.DateTimeFormat('en-US', options).formatToParts(now);
+      const tzNow = {};
+      parts.forEach(({ type, value }) => {
+          tzNow[type] = value;
+      });
+
+      // Handle '24' to '00' mapping for hour
+      let hour = tzNow.hour;
+      if (hour === '24') hour = '00';
+
+      const timeStr = `${hour}:${tzNow.minute}`;
+      const dateStr = `${tzNow.year}-${tzNow.month}-${tzNow.day}`;
+
+      return { now, dateStr, timeStr, hour: parseInt(hour, 10), minute: parseInt(tzNow.minute, 10) };
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const zoned = this._getNowZoned();
+      const ahora = new Date(); // still need raw Date for relative comparisons
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -48,16 +82,18 @@ class MensajesProgramados {
           let enviar = false;
 
           if (prog.recurrente) {
-              // Check time match (HH:mm)
               const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
-                  enviar = true;
+              if (zoned.timeStr) {
+                  if (zoned.hour === parseInt(hora) && zoned.minute === parseInt(minuto)) {
+                      enviar = true;
+                  }
+              } else {
+                  if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+                      enviar = true;
+                  }
               }
           } else {
-              // Specific date/time
               const fechaProg = new Date(prog.fechaHora);
-              // Check if time is passed or is now (within 1 minute tolerance or just passed)
-              // To avoid resending, we check if not sent.
               if (ahora >= fechaProg && !prog.enviado) {
                   enviar = true;
               }
@@ -74,7 +110,6 @@ class MensajesProgramados {
 
       for (const destino of prog.destinos) {
           await whatsappClient.enviarMensaje(destino, prog.mensaje);
-          // Simple delay to avoid block if many destinations
           await new Promise(r => setTimeout(r, 1000));
       }
 

@@ -24,12 +24,14 @@ class AntiBan {
   async prepararEnvio() {
     const delay = this.obtenerDelayAleatorio();
     await this.esperar(delay);
+  }
 
-    this.contadorMensajes++;
-    if (this.contadorMensajes % this.config.mensajesParaPausa === 0) {
-        log.warn(`Pausa de seguridad de ${this.config.pausaSeguridad / 1000}s activada...`);
-        await this.esperar(this.config.pausaSeguridad);
-    }
+  async postEnvio() {
+      this.contadorMensajes++;
+      if (this.contadorMensajes % this.config.mensajesParaPausa === 0) {
+          log.warn(`Pausa de seguridad de ${this.config.pausaSeguridad / 1000}s activada...`);
+          await this.esperar(this.config.pausaSeguridad);
+      }
   }
 
   async pausaOleada() {

@@ -3,8 +3,7 @@ import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -53,8 +52,7 @@ class ReenvioManager {
       return this.config.activo;
   }
 
-  async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
+  procesarMensaje(mensaje) {
     if (!this.config.activo) return;
     if (mensaje.from !== this.config.canalOrigenId) return;
 
@@ -62,7 +60,8 @@ class ReenvioManager {
     this.colaMensajes.push(mensaje);
 
     if (!this.procesando) {
-        this.procesarCola();
+        // Trigger loop without awaiting
+        this.procesarCola().catch(err => log.error('Error procesando cola', err));
     }
   }
 
@@ -76,7 +75,10 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+
+    // Generic labels to prevent logging content
+    const msgLabel = mensaje.body ? '[Texto]' : '[Media]';
+    log.info(`Mensaje: ${msgLabel}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
@@ -96,11 +98,13 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            estadisticas.registrarReenvio(false);
         }
+
+        await antiBan.postEnvio();
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
 
@@ -113,7 +117,8 @@ class ReenvioManager {
     log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
     log.separador();
 
-    this.procesarCola();
+    // Trigger next iteration
+    this.procesarCola().catch(err => log.error('Error procesando cola', err));
   }
 }
 

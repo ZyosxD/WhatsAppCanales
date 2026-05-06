@@ -1,3 +1,4 @@
+chcp 65001 >nul
 @echo off
 title WHATSAPP BOT - ZYOS DIGITAL
 color 0a
