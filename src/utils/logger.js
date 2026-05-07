@@ -61,6 +61,25 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+      if (typeof val !== 'string') return val;
+
+      const str = val.toString();
+
+      if (str.includes('@') || /^\d+$/.test(str)) {
+          // It's likely an ID or phone number.
+          // Preserve first 3 chars, mask the rest.
+          if (str.length <= 3) return '***';
+          const prefix = str.substring(0, 3);
+          return `${prefix}***`;
+      }
+
+      // General string masking
+      if (str.length > 2) {
+          return `${str[0]}***${str[str.length - 1]}`;
+      }
+      return '***';
   }
 };
 

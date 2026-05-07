@@ -1,6 +1,7 @@
 import fs from 'fs';
 import cron from 'node-cron';
 import whatsappClient from './whatsappClient.js';
+import { ENV } from '../utils/env.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/mensajes-programados.json';
@@ -39,8 +40,50 @@ class MensajesProgramados {
       log.info('Sistema de mensajes programados iniciado');
   }
 
+  _getNowZoned() {
+      const now = new Date();
+      let dateStr, timeStr;
+
+      try {
+          const tz = ENV.horarios?.timezone || undefined;
+
+          const formatter = new Intl.DateTimeFormat('en-US', {
+              timeZone: tz,
+              hour12: false,
+              year: 'numeric',
+              month: '2-digit',
+              day: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit',
+              second: '2-digit'
+          });
+
+          const parts = formatter.formatToParts(now);
+          const mapped = {};
+          parts.forEach(p => mapped[p.type] = p.value);
+
+          // Remap '24' to '00' safely
+          if (mapped.hour === '24') {
+              mapped.hour = '00';
+          }
+
+          dateStr = `${mapped.year}-${mapped.month}-${mapped.day}`;
+          timeStr = `${mapped.hour}:${mapped.minute}:${mapped.second}`;
+      } catch (e) {
+          // Fallback
+          dateStr = now.toISOString().split('T')[0];
+          timeStr = now.toTimeString().split(' ')[0];
+      }
+
+      return { now, dateStr, timeStr };
+  }
+
   async verificarMensajes() {
-      const ahora = new Date();
+      const zoned = this._getNowZoned();
+      const ahora = zoned.now;
+      const [currentHourStr, currentMinuteStr] = zoned.timeStr.split(':');
+      const currentHour = parseInt(currentHourStr, 10);
+      const currentMinute = parseInt(currentMinuteStr, 10);
 
       for (const prog of this.programaciones) {
           if (!prog.activo) continue;
@@ -50,7 +93,7 @@ class MensajesProgramados {
           if (prog.recurrente) {
               // Check time match (HH:mm)
               const [hora, minuto] = prog.horaRecurrente.split(':');
-              if (ahora.getHours() === parseInt(hora) && ahora.getMinutes() === parseInt(minuto)) {
+              if (currentHour === parseInt(hora, 10) && currentMinute === parseInt(minuto, 10)) {
                   enviar = true;
               }
           } else {
