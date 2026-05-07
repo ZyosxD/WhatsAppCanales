@@ -29,24 +29,30 @@ class AlertasAdmin {
       let palabrasEncontradas = [];
 
       // Check Urgent
-      const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
-      if (urgentes.length > 0) {
+      let filtradas = this.palabrasUrgentes.filter(p => body.includes(p));
+      if (filtradas.length > 0) {
           tipo = 'urgente';
-          palabrasEncontradas = urgentes;
+          palabrasEncontradas = filtradas;
       }
       // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
-          tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+      else {
+          filtradas = this.palabrasOportunidad.filter(p => body.includes(p));
+          if (filtradas.length > 0) {
+              tipo = 'oportunidad';
+              palabrasEncontradas = filtradas;
+          }
+          // Check Important
+          else {
+              filtradas = this.palabrasImportantes.filter(p => body.includes(p));
+              if (filtradas.length > 0) {
+                  tipo = 'importante';
+                  palabrasEncontradas = filtradas;
+              }
+          }
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
 
           return { tipo, palabras: palabrasEncontradas };
       }

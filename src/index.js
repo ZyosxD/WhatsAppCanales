@@ -63,6 +63,23 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
+    // Check form selection by number logic if in temporary state
+    const isSelectingFormKey = `${mensaje.from}_selecting_form`;
+    if (formulariosLeads.sesiones.has(isSelectingFormKey)) {
+        formulariosLeads.sesiones.delete(isSelectingFormKey); // Consume the state unconditionally
+
+        if (/^\d+$/.test(mensaje.body.trim())) {
+            const idx = parseInt(mensaje.body.trim()) - 1;
+            const forms = formulariosLeads.obtenerFormularios();
+            if (idx >= 0 && idx < forms.length) {
+                const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
+                await whatsappClient.enviarMensaje(mensaje.from, init);
+                estadisticas.registrarMensajeEnviado();
+                return;
+            }
+        }
+    }
+
     // Verificar formulario activo
     if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
       const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, mensaje.body);
@@ -93,21 +110,10 @@ async function procesarMensajeEntrante(mensaje) {
          const forms = formulariosLeads.obtenerFormularios();
          let txt = "Selecciona un formulario:\n";
          forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
+         formulariosLeads.sesiones.set(`${mensaje.from}_selecting_form`, true);
          await whatsappClient.enviarMensaje(mensaje.from, txt);
          estadisticas.registrarMensajeEnviado();
          return;
-    }
-
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
-        const forms = formulariosLeads.obtenerFormularios();
-        if (idx >= 0 && idx < forms.length) {
-             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
-             await whatsappClient.enviarMensaje(mensaje.from, init);
-             estadisticas.registrarMensajeEnviado();
-             return;
-        }
     }
   }
 }
