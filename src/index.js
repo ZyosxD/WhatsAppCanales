@@ -14,8 +14,13 @@ import './modules/mensajesProgramados.js';
 // Validar entorno
 const configCheck = validarConfiguracion();
 if (!configCheck.valido) {
-  configCheck.errores.forEach(e => log.error(e));
+  configCheck.errores.forEach(e => {
+      if (e.startsWith('❌')) log.error(e);
+      else log.warn(e);
+  });
   process.exit(1);
+} else {
+  configCheck.errores.forEach(e => log.warn(e)); // Print warnings if valid
 }
 
 log.banner();
@@ -44,6 +49,7 @@ async function main() {
 }
 
 async function procesarMensajeEntrante(mensaje) {
+  if (!mensaje || !mensaje.from) return;
   const esGrupo = mensaje.from.includes('@g.us');
   const esCanal = mensaje.from.includes('@newsletter');
 
@@ -54,8 +60,13 @@ async function procesarMensajeEntrante(mensaje) {
     await reenvioManager.procesarMensaje(mensaje);
   }
 
-  // 2. Chats privados
+  // 2. Chats privados (No grupo, No canal)
   if (!esGrupo && !esCanal) {
+    // Flag for number collision
+    if (formulariosLeads.sesiones.has(`${mensaje.from}_selecting_form`)) {
+        formulariosLeads.sesiones.delete(`${mensaje.from}_selecting_form`);
+    }
+
     const contacto = await mensaje.getContact();
 
     // Verificar pausa (control humano)
@@ -71,14 +82,14 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
-    // Verificar alertas urgentes
+    // Verificar alertas urgentes/oportunidades
     const alerta = await alertasAdmin.procesarMensaje(mensaje, contacto);
     if (alerta?.tipo === 'urgente') {
       await controlHumano.notificarMensajeUrgente(mensaje, contacto);
-      return;
+      return; // Stop processing, human takes over
     }
 
-    // Respuestas automáticas
+    // Respuestas automáticas (Menu)
     if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
       const respuesta = respuestasAutomaticas.procesarMensaje(mensaje.body, mensaje.from);
       if (respuesta) {
@@ -89,18 +100,20 @@ async function procesarMensajeEntrante(mensaje) {
     }
 
     // Auto-detect form intention if not handled by auto-responses
-    if (mensaje.body.toLowerCase().includes('formulario')) {
+    const bodyStr = typeof mensaje.body === 'string' ? mensaje.body.toLowerCase() : '';
+    if (bodyStr.includes('formulario')) {
          const forms = formulariosLeads.obtenerFormularios();
          let txt = "Selecciona un formulario:\n";
          forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
          await whatsappClient.enviarMensaje(mensaje.from, txt);
          estadisticas.registrarMensajeEnviado();
+         formulariosLeads.sesiones.set(`${mensaje.from}_selecting_form`, true);
          return;
     }
 
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
+    // Check form selection by number logic (only if selecting form flag was present or just explicitly choosing)
+    if (/^\d+$/.test(bodyStr.trim())) {
+        const idx = parseInt(bodyStr.trim()) - 1;
         const forms = formulariosLeads.obtenerFormularios();
         if (idx >= 0 && idx < forms.length) {
              const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);

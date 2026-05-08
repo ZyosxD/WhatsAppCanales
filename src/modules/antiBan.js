@@ -13,40 +13,50 @@ class AntiBan {
     this.contadorMensajes = 0;
   }
 
-  async esperar(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
+  async prepararEnvio(indice, totalGrupos) {
+    if (indice === 0) {
+      this.contadorMensajes = 0;
+      this.calcularTiempoEstimado(totalGrupos);
+      return;
+    }
+
+    const delay = Math.floor(Math.random() * (this.config.delayMaximo - this.config.delayMinimo + 1)) + this.config.delayMinimo;
+    log.debug(`[AntiBan] Delay de ${delay / 1000}s`);
+    await this.sleep(delay);
   }
 
-  obtenerDelayAleatorio() {
-    return Math.floor(Math.random() * (this.config.delayMaximo - this.config.delayMinimo + 1)) + this.config.delayMinimo;
-  }
-
-  async prepararEnvio() {
-    const delay = this.obtenerDelayAleatorio();
-    await this.esperar(delay);
-
+  async postEnvio() {
     this.contadorMensajes++;
+
     if (this.contadorMensajes % this.config.mensajesParaPausa === 0) {
-        log.warn(`Pausa de seguridad de ${this.config.pausaSeguridad / 1000}s activada...`);
-        await this.esperar(this.config.pausaSeguridad);
+      log.info(`[AntiBan] Pausa de seguridad: ${this.config.pausaSeguridad / 1000}s...`);
+      await this.sleep(this.config.pausaSeguridad);
+    } else if (this.contadorMensajes % this.config.gruposPorOleada === 0) {
+      log.info(`[AntiBan] Pausa entre oleadas: ${this.config.pausaEntreOleadas / 1000}s...`);
+      await this.sleep(this.config.pausaEntreOleadas);
     }
   }
 
-  async pausaOleada() {
-      log.info(`Pausa entre oleadas de ${this.config.pausaEntreOleadas / 1000}s...`);
-      await this.esperar(this.config.pausaEntreOleadas);
-  }
-
   calcularTiempoEstimado(totalGrupos) {
+    if (totalGrupos === 0) return 0;
+
     const delayPromedio = (this.config.delayMinimo + this.config.delayMaximo) / 2;
     const oleadas = Math.ceil(totalGrupos / this.config.gruposPorOleada);
     const pausasSeguridad = Math.floor(totalGrupos / this.config.mensajesParaPausa);
 
     const tiempoMensajes = totalGrupos * delayPromedio;
-    const tiempoOleadas = (oleadas - 1) * this.config.pausaEntreOleadas;
+    const tiempoOleadas = (oleadas > 0 ? oleadas - 1 : 0) * this.config.pausaEntreOleadas;
     const tiempoPausas = pausasSeguridad * this.config.pausaSeguridad;
 
-    return tiempoMensajes + tiempoOleadas + tiempoPausas;
+    const totalMs = tiempoMensajes + tiempoOleadas + tiempoPausas;
+    const minutos = Math.ceil(totalMs / 60000);
+
+    log.info(`[AntiBan] Tiempo estimado de reenvío: ~${minutos} minutos`);
+    return minutos;
+  }
+
+  sleep(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
   }
 }
 

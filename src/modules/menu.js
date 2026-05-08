@@ -1,184 +1,217 @@
 import inquirer from 'inquirer';
+import ora from 'ora';
 import chalk from 'chalk';
+import Table from 'cli-table3';
 import log from '../utils/logger.js';
-import whatsappClient from './whatsappClient.js';
 import reenvioManager from './reenvio.js';
+import whatsappClient from './whatsappClient.js';
 import estadisticas from './estadisticas.js';
-import reportes from './reportes.js';
 import controlHumano from './controlHumano.js';
-import formulariosLeads from './formulariosLeads.js';
 
 class Menu {
   async mostrarMenuPrincipal() {
-    console.clear();
-    log.banner();
+    let continuar = true;
+    while (continuar) {
+      console.clear();
+      log.banner();
 
-    const respuesta = await inquirer.prompt([
+      const { opcion } = await inquirer.prompt([
+        {
+          type: 'list',
+          name: 'opcion',
+          message: 'Selecciona una opción:',
+          choices: [
+            new inquirer.Separator('─── REENVÍO DE CANALES ───'),
+            { name: '📺 Seleccionar canal origen', value: 'origen' },
+            { name: '👥 Seleccionar grupos destino', value: 'destino' },
+            { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle' },
+            new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
+            { name: '🎛️  Control humano / Pausas', value: 'control' },
+            new inquirer.Separator('─── INFORMACIÓN ───'),
+            { name: '📱 Ver todos los grupos', value: 'grupos' },
+            { name: '📊 Ver estadísticas', value: 'stats' },
+            new inquirer.Separator(),
+            { name: '❌ Salir', value: 'salir' }
+          ],
+          pageSize: 20
+        }
+      ]);
+
+      continuar = await this.ejecutarOpcion(opcion);
+
+      if (continuar) {
+          const { enter } = await inquirer.prompt([{ type: 'input', name: 'enter', message: 'Presiona Enter para continuar...' }]);
+      }
+    }
+    console.clear();
+  }
+
+  async ejecutarOpcion(opcion) {
+    const spinner = ora();
+
+    switch (opcion) {
+      case 'origen':
+        await this.seleccionarOrigen(spinner);
+        break;
+      case 'destino':
+        await this.seleccionarDestinos(spinner);
+        break;
+      case 'toggle':
+        reenvioManager.config.activo = !reenvioManager.config.activo;
+        reenvioManager.guardarConfiguracion();
+        log.success(`Reenvío ${reenvioManager.config.activo ? 'ACTIVADO' : 'DESACTIVADO'}`);
+        break;
+      case 'control':
+        await this.menuControlHumano();
+        break;
+      case 'grupos':
+        this.mostrarGrupos();
+        break;
+      case 'stats':
+        this.mostrarEstadisticas();
+        break;
+      case 'salir':
+        log.info('Cerrando menú...');
+        return false;
+    }
+    return true;
+  }
+
+  async seleccionarOrigen(spinner) {
+    if (whatsappClient.canales.length === 0) {
+      log.warn('No se encontraron canales. ¿Estás suscrito a alguno?');
+      return;
+    }
+
+    const { canal } = await inquirer.prompt([
       {
         type: 'list',
-        name: 'opcion',
-        message: 'Seleccione una opción:',
-        choices: [
-          new inquirer.Separator('─── REENVÍO DE CANALES ───'),
-          { name: '📺 Seleccionar canal origen', value: 'config_origen' },
-          { name: '👥 Seleccionar grupos destino', value: 'config_destino' },
-          { name: `▶️  ${reenvioManager.config.activo ? 'Detener' : 'Iniciar'} reenvío`, value: 'toggle_reenvio' },
-
-          new inquirer.Separator('─── AUTOMATIZACIÓN ───'),
-          { name: '📅 Mensajes programados', value: 'mensajes_prog' },
-          { name: '📝 Leads capturados', value: 'ver_leads' },
-          { name: '🎛️  Control humano / Pausas', value: 'control_humano' },
-
-          new inquirer.Separator('─── INFORMACIÓN ───'),
-          { name: '📊 Ver estadísticas', value: 'ver_stats' },
-          { name: '📨 Enviar reporte ahora', value: 'enviar_reporte' },
-
-          new inquirer.Separator('─── SISTEMA ───'),
-          { name: '❌ Salir', value: 'salir' }
-        ]
+        name: 'canal',
+        message: 'Selecciona el canal origen:',
+        choices: whatsappClient.canales.map(c => ({
+          name: c.nombre,
+          value: c
+        }))
       }
     ]);
 
-    await this.procesarOpcion(respuesta.opcion);
+    reenvioManager.config.canalOrigenId = canal.id;
+    reenvioManager.config.canalOrigenNombre = canal.nombre;
+    reenvioManager.guardarConfiguracion();
+    log.success(`Canal origen configurado: ${canal.nombre}`);
   }
 
-  async procesarOpcion(opcion) {
-    switch (opcion) {
-      case 'config_origen':
-        await this.configurarOrigen();
-        break;
-      case 'config_destino':
-        await this.configurarDestino();
-        break;
-      case 'toggle_reenvio':
-        const estado = reenvioManager.toggleActivo();
-        log.success(`Reenvío ${estado ? 'ACTIVADO' : 'DESACTIVADO'}`);
-        await this.pausa();
-        break;
-      case 'ver_leads':
-          log.estado(formulariosLeads.leads);
-          await this.pausa();
-          break;
-      case 'control_humano':
-          await this.menuControlHumano();
-          break;
-      case 'ver_stats':
-        log.estado(estadisticas.obtenerEstadisticas());
-        await this.pausa();
-        break;
-      case 'enviar_reporte':
-        await reportes.generarYEnviarReporte();
-        await this.pausa();
-        break;
-      case 'salir':
-        log.info('Cerrando...');
-        process.exit(0);
-        break;
-      default:
-        log.info('Opción en desarrollo...');
-        await this.pausa();
+  async seleccionarDestinos(spinner) {
+    const gruposPermitidos = whatsappClient.grupos.filter(g => g.puedoEscribir);
+
+    if (gruposPermitidos.length === 0) {
+      log.warn('No se encontraron grupos donde el bot pueda escribir.');
+      return;
     }
-    this.mostrarMenuPrincipal();
-  }
 
-  async configurarOrigen() {
-      log.info('Cargando canales...');
-      const canales = await whatsappClient.obtenerCanales();
-
-      if (canales.length === 0) {
-          log.warn('No se encontraron canales (newsletters).');
-          await this.pausa();
-          return;
+    const { seleccionados } = await inquirer.prompt([
+      {
+        type: 'checkbox',
+        name: 'seleccionados',
+        message: 'Selecciona los grupos destino:',
+        choices: gruposPermitidos.map(g => ({
+          name: `${g.nombre} (${g.participantes} usuarios)`,
+          value: { id: g.id, nombre: g.nombre },
+          checked: reenvioManager.config.gruposDestino.some(d => d.id === g.id)
+        })),
+        pageSize: 15
       }
+    ]);
 
-      const respuesta = await inquirer.prompt([
-          {
-              type: 'list',
-              name: 'canal',
-              message: 'Seleccione el canal origen:',
-              choices: canales.map(c => ({ name: c.name, value: { id: c.id._serialized, name: c.name } }))
-          }
-      ]);
-
-      reenvioManager.config.canalOrigenId = respuesta.canal.id;
-      reenvioManager.config.canalOrigenNombre = respuesta.canal.name;
-      reenvioManager.guardarConfiguracion();
-      log.success(`Origen configurado: ${respuesta.canal.name}`);
-      await this.pausa();
-  }
-
-  async configurarDestino() {
-      log.info('Cargando grupos...');
-      const grupos = await whatsappClient.obtenerGrupos();
-
-      if (grupos.length === 0) {
-          log.warn('No se encontraron grupos.');
-          await this.pausa();
-          return;
-      }
-
-      const respuesta = await inquirer.prompt([
-          {
-              type: 'checkbox',
-              name: 'grupos',
-              message: 'Seleccione los grupos destino:',
-              choices: grupos.map(g => ({
-                  name: `[${g.participantes}] ${g.nombre} ${g.puedoEscribir ? '' : '(Solo Admins)'}`,
-                  value: { id: g.id, nombre: g.nombre },
-                  checked: reenvioManager.config.gruposDestino.some(d => d.id === g.id)
-              }))
-          }
-      ]);
-
-      reenvioManager.config.gruposDestino = respuesta.grupos;
-      reenvioManager.guardarConfiguracion();
-      log.success(`${respuesta.grupos.length} grupos configurados.`);
-      await this.pausa();
+    reenvioManager.config.gruposDestino = seleccionados;
+    reenvioManager.guardarConfiguracion();
+    log.success(`Configurados ${seleccionados.length} grupos destino.`);
   }
 
   async menuControlHumano() {
-      const resp = await inquirer.prompt([
-          {
-              type: 'list',
-              name: 'opcion',
-              message: 'Control Humano:',
-              choices: [
-                  { name: '📋 Ver contactos en pausa', value: 'ver' },
-                  { name: '▶️ Reactivar contacto', value: 'reactivar' },
-                  { name: '🔙 Volver', value: 'volver' }
-              ]
-          }
+      const { opcion } = await inquirer.prompt([
+        {
+          type: 'list',
+          name: 'opcion',
+          message: 'Control Humano:',
+          choices: [
+            { name: '📋 Ver contactos en pausa', value: 'ver' },
+            { name: '▶️  Reactivar contacto', value: 'reactivar' },
+            { name: '⏱️  Cambiar días de pausa', value: 'dias' },
+            { name: 'Volver', value: 'volver' }
+          ]
+        }
       ]);
 
-      if (resp.opcion === 'ver') {
-          log.estado(controlHumano.contactosEnPausa);
-          await this.pausa();
-      } else if (resp.opcion === 'reactivar') {
-          const paused = Object.values(controlHumano.contactosEnPausa);
-           if (paused.length === 0) {
-              log.info('No hay contactos en pausa.');
-              await this.pausa();
-              return;
+      if (opcion === 'ver') {
+          const pausas = controlHumano.listarContactosEnPausa();
+          if (pausas.length === 0) {
+              log.info('No hay contactos en pausa actualmente.');
+          } else {
+              const table = new Table({ head: ['Nombre', 'ID', 'Motivo', 'Hasta'] });
+              pausas.forEach(p => {
+                  table.push([p.nombre, p.id.split('@')[0], p.motivo, new Date(p.hasta).toLocaleDateString()]);
+              });
+              console.log(table.toString());
           }
-
-          const sel = await inquirer.prompt([
-              {
-                  type: 'list',
-                  name: 'id',
-                  message: 'Seleccione contacto a reactivar:',
-                  choices: paused.map(c => ({ name: `${c.nombre} (${c.diasPausa}d) - ${c.motivo}`, value: c.id }))
+      } else if (opcion === 'reactivar') {
+          const pausas = controlHumano.listarContactosEnPausa();
+          if (pausas.length === 0) {
+              log.info('No hay contactos en pausa para reactivar.');
+          } else {
+              const { reactivarId } = await inquirer.prompt([
+                  {
+                      type: 'list',
+                      name: 'reactivarId',
+                      message: 'Selecciona contacto a reactivar:',
+                      choices: pausas.map(p => ({ name: p.nombre, value: p.id }))
+                  }
+              ]);
+              if (controlHumano.reactivarContacto(reactivarId)) {
+                  log.success('Contacto reactivado.');
               }
+          }
+      } else if (opcion === 'dias') {
+          const { dias } = await inquirer.prompt([
+              { type: 'number', name: 'dias', message: 'Días de pausa automáticos:', default: controlHumano.config.diasPausaDefault }
           ]);
-
-          delete controlHumano.contactosEnPausa[sel.id];
-          controlHumano.guardarDatos();
-          log.success('Contacto reactivado.');
-          await this.pausa();
+          controlHumano.setDiasPausa(dias);
+          log.success(`Días de pausa por defecto actualizados a ${dias}`);
       }
   }
 
-  async pausa() {
-    await inquirer.prompt([{ type: 'input', name: 'enter', message: 'Presione Enter para continuar...' }]);
+  mostrarGrupos() {
+    const table = new Table({
+      head: ['Nombre', 'Participantes', 'Permiso Escritura']
+    });
+
+    whatsappClient.grupos.forEach(g => {
+      table.push([
+        g.nombre.substring(0, 30),
+        g.participantes,
+        g.puedoEscribir ? chalk.green('Sí') : chalk.red('No')
+      ]);
+    });
+
+    console.log(table.toString());
+    console.log(`\nTotal: ${whatsappClient.grupos.length} grupos (${whatsappClient.grupos.filter(g => g.puedoEscribir).length} permitidos)`);
+  }
+
+  mostrarEstadisticas() {
+    const stats = estadisticas.datos;
+    const table = new Table({
+      head: ['Métrica', 'Valor']
+    });
+
+    table.push(
+      ['Mensajes Recibidos', stats.mensajesRecibidos],
+      ['Mensajes Enviados', stats.mensajesEnviados],
+      ['Reenvíos Exitosos', stats.reenviosExitosos],
+      ['Errores', stats.errores],
+      ['Sesión Iniciada', new Date(stats.sesionInicio).toLocaleString()]
+    );
+
+    console.log(table.toString());
   }
 }
 

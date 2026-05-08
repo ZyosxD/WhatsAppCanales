@@ -13,11 +13,18 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+
+    this.colaEscritura = Promise.resolve();
+    this.datosPendientes = false;
+
     this.cargarDatos();
   }
 
   cargarDatos() {
     try {
+      if (!fs.existsSync('data')) {
+        fs.mkdirSync('data', { recursive: true });
+      }
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         const json = JSON.parse(data);
@@ -29,15 +36,24 @@ class ControlHumano {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+    this.datosPendientes = true;
+    this.colaEscritura = this.colaEscritura.then(() => {
+        if (!this.datosPendientes) return;
+        this.datosPendientes = false;
+        return new Promise((resolve) => {
+             fs.writeFile(DATA_FILE, JSON.stringify({
+                  config: this.config,
+                  contactosEnPausa: this.contactosEnPausa
+             }, null, 2), (err) => {
+                  if (err) log.error('Error guardando control humano', err);
+                  resolve();
+             });
+        });
+    }).catch(err => {
+         log.error('Error en colaEscritura controlHumano', err);
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -47,7 +63,8 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
-          this.guardarDatos();
+          // Background task without awaiting
+          this.guardarDatos().catch(e => log.error(e));
           return false;
       }
       return true;
@@ -66,8 +83,8 @@ class ControlHumano {
           hasta: hasta.toISOString(),
           diasPausa
       };
-      this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      await this.guardarDatos();
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -87,8 +104,11 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
+      if (!contacto) {
+          contacto = await mensaje.getContact();
+      }
       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
-       if (ENV.admin.numero) {
+      if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
                           `👤 ${contacto.pushname || 'Usuario'}\n` +
@@ -97,7 +117,43 @@ class ControlHumano {
                           `⏸️ Bot pausado 3 días.\n` +
                           `👆 https://wa.me/${mensaje.from.replace('@c.us', '')}`;
             await whatsappClient.enviarMensaje(numeroAdmin, aviso);
-       }
+      }
+  }
+
+  reactivarContacto(from) {
+      if (this.contactosEnPausa[from]) {
+          delete this.contactosEnPausa[from];
+          this.guardarDatos();
+          return true;
+      }
+      return false;
+  }
+
+  extenderPausa(from, diasExtra) {
+      const pausa = this.contactosEnPausa[from];
+      if (pausa) {
+          const hasta = new Date(pausa.hasta);
+          hasta.setDate(hasta.getDate() + diasExtra);
+          pausa.hasta = hasta.toISOString();
+          pausa.diasPausa += diasExtra;
+          this.guardarDatos();
+          return true;
+      }
+      return false;
+  }
+
+  listarContactosEnPausa() {
+      return Object.values(this.contactosEnPausa);
+  }
+
+  setDiasPausa(dias) {
+      this.config.diasPausaDefault = dias;
+      this.guardarDatos();
+  }
+
+  setNotificacionInstantanea(bool) {
+      this.config.notificarInstantaneo = bool;
+      this.guardarDatos();
   }
 }
 

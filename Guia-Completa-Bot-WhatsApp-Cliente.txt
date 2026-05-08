@@ -1,0 +1,32 @@
+GUÍA COMPLETA PARA EL CLIENTE - BOT DE WHATSAPP EMPRESARIAL
+
+1. ¿Qué es el Bot?
+Una herramienta de automatización 24/7 conectada a tu WhatsApp.
+
+2. ¿Qué puede hacer? (4 funciones principales)
+- Distribuir contenido de Canales a Grupos.
+- Responder automáticamente con un Menú a dudas comunes.
+- Capturar datos (leads) de posibles clientes de forma conversacional.
+- Notificar urgentemente cuando hay ventas u oportunidades.
+
+3. ¿Qué necesitas para empezar?
+Solo un número de WhatsApp (preferiblemente Business) y una PC o servidor.
+
+4. Proceso de implementación
+Dura aproximadamente 3 semanas, desde la recolección de tus respuestas automáticas hasta las pruebas finales.
+
+5. Cómo funciona día a día
+Tú operas desde tu celular normal. El bot tomará control en paralelo y se pausará si necesita atención humana.
+
+6. Limitaciones y consideraciones
+WhatsApp puede bloquear envíos si son excesivamente rápidos, por eso nuestro Bot usa pausas antiban.
+
+7. Ahorro de tiempo
+Ahorra unas 36 horas al mes de trabajo manual respondiendo dudas y recolectando datos.
+
+8. Preguntas Frecuentes
+- ¿Puedo ver los mensajes? Sí, desde tu WhatsApp.
+- ¿Me bloquean la cuenta? Minimizamos el riesgo, pero debes seguir nuestras guías antiban.
+
+9. Soporte y Contacto
+Comunícate por tu canal asignado de soporte en horario comercial.

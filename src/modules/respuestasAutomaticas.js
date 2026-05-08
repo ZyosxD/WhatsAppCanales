@@ -1,5 +1,4 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/respuestas.json';
@@ -36,11 +35,13 @@ class RespuestasAutomaticas {
 
   cargarConfiguracion() {
     try {
+      if (!fs.existsSync('data')) {
+        fs.mkdirSync('data', { recursive: true });
+      }
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         this.config = JSON.parse(data);
       } else {
-        // Save default config if not exists
         this.guardarConfiguracion();
       }
     } catch (error) {
@@ -50,6 +51,9 @@ class RespuestasAutomaticas {
 
   guardarConfiguracion() {
     try {
+      if (!fs.existsSync('data')) {
+        fs.mkdirSync('data', { recursive: true });
+      }
       fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de respuestas', error);
@@ -58,6 +62,7 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,6 +99,8 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null;
+
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
@@ -126,11 +133,6 @@ class RespuestasAutomaticas {
       menu += `\nEscribe el número de la opción deseada.`;
 
       return menu;
-  }
-
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
   }
 }
 

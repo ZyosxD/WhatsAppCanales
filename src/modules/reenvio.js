@@ -1,28 +1,29 @@
 import fs from 'fs';
-import path from 'path';
+import log from '../utils/logger.js';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
-import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
 class ReenvioManager {
   constructor() {
     this.config = {
+      activo: false,
       canalOrigenId: null,
       canalOrigenNombre: null,
-      gruposDestino: [],
-      activo: false
+      gruposDestino: []
     };
-    this.cargarConfiguracion();
-    this.colaMensajes = [];
+    this.cola = [];
     this.procesando = false;
+    this.cargarConfiguracion();
   }
 
   cargarConfiguracion() {
     try {
+      if (!fs.existsSync('data')) {
+        fs.mkdirSync('data', { recursive: true });
+      }
       if (fs.existsSync(DATA_FILE)) {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         this.config = JSON.parse(data);
@@ -34,86 +35,76 @@ class ReenvioManager {
 
   guardarConfiguracion() {
     try {
+      if (!fs.existsSync('data')) {
+        fs.mkdirSync('data', { recursive: true });
+      }
       fs.writeFileSync(DATA_FILE, JSON.stringify(this.config, null, 2));
     } catch (error) {
       log.error('Error guardando configuración de reenvío', error);
     }
   }
 
-  setConfig(origenId, origenNombre, grupos) {
-      this.config.canalOrigenId = origenId;
-      this.config.canalOrigenNombre = origenNombre;
-      this.config.gruposDestino = grupos;
-      this.guardarConfiguracion();
-  }
-
-  toggleActivo() {
-      this.config.activo = !this.config.activo;
-      this.guardarConfiguracion();
-      return this.config.activo;
-  }
-
   async procesarMensaje(mensaje) {
-    // Check if reenvio is active and message is from source channel
-    if (!this.config.activo) return;
-    if (mensaje.from !== this.config.canalOrigenId) return;
+    if (!this.config.activo || !this.config.canalOrigenId) return;
 
-    log.info(`Nuevo mensaje detectado en canal: ${this.config.canalOrigenNombre}`);
-    this.colaMensajes.push(mensaje);
+    if (mensaje.from === this.config.canalOrigenId) {
+      const isMedia = mensaje.hasMedia;
+      const desc = isMedia ? '[Media]' : '[Texto]';
+      log.info(`Mensaje detectado en origen: ${desc}`);
 
-    if (!this.procesando) {
-        this.procesarCola();
+      this.cola.push(mensaje);
+
+      if (!this.procesando) {
+        // Run in background
+        this.procesarCola().catch(err => log.error('Error en procesarCola', err));
+      }
     }
   }
 
   async procesarCola() {
-    if (this.colaMensajes.length === 0) {
-        this.procesando = false;
-        return;
+    if (this.cola.length === 0) {
+      this.procesando = false;
+      return;
     }
 
     this.procesando = true;
-    const mensaje = this.colaMensajes.shift();
+    const mensaje = this.cola.shift();
 
-    log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
-    log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
-
-    const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
-    log.info(`Tiempo estimado: ~${Math.ceil(tiempoEstimado / 1000 / 60)} minutos`);
-
-    let enviados = 0;
+    log.info(`Iniciando reenvío a ${this.config.gruposDestino.length} grupos...`);
+    let exitosos = 0;
     let errores = 0;
 
     for (let i = 0; i < this.config.gruposDestino.length; i++) {
-        const grupo = this.config.gruposDestino[i];
+      const destino = this.config.gruposDestino[i];
+      await antiBan.prepararEnvio(i, this.config.gruposDestino.length);
 
-        // Anti-ban preparation
-        await antiBan.prepararEnvio();
-
-        // Send
-        const exito = await whatsappClient.reenviarMensaje(mensaje, grupo.id);
-
-        if (exito) {
-            enviados++;
-            // estadisticas.registrarReenvio(true);
+      let ok = false;
+      if (mensaje.hasMedia) {
+        const media = await whatsappClient.descargarMedia(mensaje);
+        if (media) {
+            ok = await whatsappClient.enviarMedia(destino.id, media, mensaje.body || '');
         } else {
-            errores++;
-            // estadisticas.registrarReenvio(false);
+            // fallback if media download failed
+            ok = await whatsappClient.reenviarMensaje(mensaje, destino.id);
         }
+      } else {
+        ok = await whatsappClient.reenviarMensaje(mensaje, destino.id);
+      }
 
-        log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
+      estadisticas.registrarReenvio(ok);
+      if (ok) exitosos++;
+      else errores++;
 
-        // Waves logic
-        if ((i + 1) % antiBan.config.gruposPorOleada === 0 && i < this.config.gruposDestino.length - 1) {
-            await antiBan.pausaOleada();
-        }
+      log.reenvio(this.config.canalOrigenNombre || this.config.canalOrigenId, destino.nombre, ok);
+      await antiBan.postEnvio();
     }
 
-    log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
+    log.separador('RESUMEN DE REENVÍO');
+    log.success(`Completado: ✅ ${exitosos} enviados, ❌ ${errores} errores`);
     log.separador();
 
-    this.procesarCola();
+    // Process next if any
+    this.procesarCola().catch(err => log.error('Error en siguiente ciclo de procesarCola', err));
   }
 }
 

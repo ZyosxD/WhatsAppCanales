@@ -61,6 +61,24 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (typeof val !== 'string') return val;
+    // detect if looks like whatsapp id or phone number (digits and @)
+    if (val.includes('@') && val.match(/\d/)) {
+        const parts = val.split('@');
+        const num = parts[0];
+        if (num.length <= 3) return val;
+        return num.substring(0, 3) + '***@' + parts[1];
+    } else if (val.match(/^\d+$/)) { // Just a number
+         if (val.length <= 3) return val;
+         return val.substring(0, 3) + '***';
+    } else {
+        if (val.length > 2) {
+            return val[0] + '***' + val[val.length - 1];
+        }
+        return val;
+    }
   }
 };
 
