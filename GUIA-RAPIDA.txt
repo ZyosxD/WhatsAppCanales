@@ -1,26 +1,30 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+# Guía Rápida
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+## Requisitos previos
+- Node.js versión 18+.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+## Configuración de .env paso a paso
+1. Renombra `.env.example` a `.env`.
+2. Define la zona horaria en `TIMEZONE` (Ej: America/Denver).
+3. Añade el número de admin en `ADMIN_NUMERO`.
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+## Cómo ejecutar (Windows/Terminal)
+- Windows: Ejecuta `INICIAR-BOT.bat`.
+- Linux/Mac: Ejecuta `iniciar-bot.sh`.
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+## Configurar reenvío
+A través del menú interactivo, selecciona tu canal origen y los grupos de destino permitidos.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+## Cómo funciona la detección
+- Canales terminan en @newsletter.
+- Grupos terminan en @g.us.
+- Chats privados terminan en @c.us.
+
+## Flujo de trabajo típico
+1. Iniciar bot.
+2. Escanear QR.
+3. Activar reenvíos y automatizaciones vía menú CLI.
+
+## Solución de problemas
+- Error de Chrome: Verifica tu conexión y los flags en disableSandbox.
+- Sesión expirada: Borra `.wwebjs_auth`.

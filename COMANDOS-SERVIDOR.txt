@@ -1,29 +1,16 @@
-GUÍA DE SERVIDOR (VPS/UBUNTU)
-=============================
+# Comandos y Guía para Servidores
 
-1. Actualizar sistema
-   sudo apt update && sudo apt upgrade -y
+## Requisitos del servidor (RAM, disco)
+Mínimo 1GB RAM recomendado debido a que Puppeteer carga una instancia de Chromium en headless.
 
-2. Instalar Node.js 18
-   curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
-   sudo apt-get install -y nodejs
-   sudo apt-get install -y build-essential
+## Instalación Node.js 18 LTS
+Usa `nvm install 18` o `sudo apt install nodejs`.
 
-3. Instalar dependencias de Chrome (Puppeteer)
-   sudo apt-get install -y chromium-browser
+## Dependencias Chrome/Puppeteer
+Es posible que necesites instalar `libnss3` o librerías de interfaz gráfica en tu VPS.
 
-4. Instalar PM2 (Gestor de procesos)
-   sudo npm install -g pm2
+## PM2 para 24/7
+Ejecuta `npm run pm2:start`.
 
-5. Subir archivos
-   (Usar FileZilla o SCP para subir la carpeta del bot)
-
-6. Iniciar Bot
-   cd whatsapp-bot
-   npm install
-   pm2 start ecosystem.config.cjs
-   pm2 save
-   pm2 startup
-
-7. Ver logs
-   pm2 logs whatsapp-bot
+## Inicio automático (pm2 startup)
+Usa `pm2 startup` y `pm2 save` para que persista entre reinicios de la máquina.

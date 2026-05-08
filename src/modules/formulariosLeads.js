@@ -1,5 +1,4 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
 import controlHumano from './controlHumano.js';
 import log from '../utils/logger.js';
 
@@ -17,32 +16,44 @@ class FormulariosLeads {
           ],
         },
         {
+            id: 'accidente',
+            nombre: '🚑 Formulario de Accidente',
+            campos: [
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', requerido: true },
+                 { id: 'fecha', pregunta: '¿Cuándo fue el accidente?', tipo: 'texto' }
+            ]
+        },
+        {
             id: 'general',
             nombre: '📝 Información General',
             campos: [
-                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto' },
+                 { id: 'nombre', pregunta: '¿Cuál es tu *nombre completo*?', tipo: 'texto', requerido: true },
                  { id: 'consulta', pregunta: '¿En qué podemos ayudarte?', tipo: 'texto' }
             ]
         }
     ];
+    this.formulariosMap = new Map(this.formularios.map(f => [f.id, f]));
     this.sesiones = new Map();
     this.leads = [];
     this.cargarDatos();
   }
 
   cargarDatos() {
-      // Load saved leads
       try {
+          if (!fs.existsSync('data')) {
+              fs.mkdirSync('data', { recursive: true });
+          }
           if (fs.existsSync(DATA_FILE)) {
               this.leads = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
           }
       } catch (e) { log.error('Error cargando leads', e); }
-
-      // Could also load custom forms from file
   }
 
   guardarDatos() {
       try {
+          if (!fs.existsSync('data')) {
+              fs.mkdirSync('data', { recursive: true });
+          }
           fs.writeFileSync(DATA_FILE, JSON.stringify(this.leads, null, 2));
       } catch (e) { log.error('Error guardando leads', e); }
   }
@@ -52,7 +63,7 @@ class FormulariosLeads {
   }
 
   async iniciarFormulario(from, formId, contacto) {
-      const form = this.formularios.find(f => f.id === formId);
+      const form = this.formulariosMap.get(formId);
       if (!form) return "Formulario no encontrado.";
 
       this.sesiones.set(from, {
@@ -73,14 +84,12 @@ class FormulariosLeads {
       const sesion = this.sesiones.get(from);
       if (!sesion) return null;
 
-      const form = this.formularios.find(f => f.id === sesion.formId);
+      const form = this.formulariosMap.get(sesion.formId);
       const campoActual = form.campos[sesion.step];
 
-      // Validate input (Basic)
-      let respuesta = mensajeBody.trim();
+      let respuesta = (mensajeBody || '').trim();
 
       if (campoActual.tipo === 'opcion') {
-          // Check if number
           if (/^\d+$/.test(respuesta)) {
               const idx = parseInt(respuesta) - 1;
               if (idx >= 0 && idx < campoActual.opciones.length) {
