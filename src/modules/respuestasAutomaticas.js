@@ -58,6 +58,7 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,6 +95,8 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      if (typeof mensajeBody !== 'string') return null;
+
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
@@ -126,11 +129,6 @@ class RespuestasAutomaticas {
       menu += `\nEscribe el número de la opción deseada.`;
 
       return menu;
-  }
-
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
   }
 }
 

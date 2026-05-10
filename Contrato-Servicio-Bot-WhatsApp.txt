@@ -1,0 +1,46 @@
+CONTRATO DE SERVICIO - BOT DE WHATSAPP EMPRESARIAL
+==================================================
+
+1. OBJETIVO DEL SERVICIO
+   El desarrollador proveerá un bot de WhatsApp para automatizar respuestas, captura de leads, y reenvíos, con notificaciones instantáneas al administrador.
+
+2. PRECIO Y PAGOS
+   - Costo de desarrollo e implementación: $400 USD
+   - Costo de mantenimiento mensual: $50 USD
+   - Los pagos de mantenimiento se realizarán por adelantado cada mes.
+
+3. DURACIÓN MÍNIMA
+   Este contrato tiene una duración mínima de 3 a 6 meses.
+   En caso de terminación anticipada, el cliente deberá pagar los meses restantes.
+
+4. ALCANCE TÉCNICO
+   - Respuestas automáticas 24/7.
+   - Formularios de captura de leads.
+   - Reenvío de mensajes (canales a grupos).
+   - Panel de control y reportes estadísticos.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+   El desarrollador no será responsable por caídas del servidor, bloqueos de números por parte de WhatsApp ni problemas derivados del uso inadecuado por parte del cliente.
+
+6. PROPIEDAD INTELECTUAL Y CÓDIGO
+   - El código fuente, algoritmos y diseño son propiedad exclusiva del desarrollador.
+   - El servicio se brinda bajo un modelo de suscripción (SaaS).
+   - Una licencia de código fuente podrá ser negociada a un precio aparte.
+
+7. SOPORTE Y ACTUALIZACIONES
+   El pago mensual incluye corrección de errores, monitoreo y ajustes menores a flujos existentes.
+
+8. MODIFICACIONES DE PLATAFORMAS DE TERCEROS
+   WhatsApp y Meta pueden cambiar sus políticas. El desarrollador hará su mejor esfuerzo por adaptar el bot a las nuevas normativas, lo cual puede requerir costos adicionales si son cambios estructurales.
+
+9. CONFIDENCIALIDAD
+   La información recopilada por el bot (leads, mensajes) es propiedad del cliente y será tratada de manera confidencial por el desarrollador.
+
+10. TERMINACIÓN POR INCUMPLIMIENTO
+    El incumplimiento de pago de la cuota de mantenimiento por más de 10 días resultará en la suspensión del servicio.
+
+11. JURISDICCIÓN
+    Cualquier disputa derivada de este contrato será resuelta de buena fe.
+
+12. FIRMAS Y ANEXO TÉCNICO
+    [Firma del Cliente]                    [Firma del Desarrollador]

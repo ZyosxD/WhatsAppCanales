@@ -63,6 +63,22 @@ async function procesarMensajeEntrante(mensaje) {
       return;
     }
 
+    // Check if the user was selecting a form
+    const isSelectingForm = formulariosLeads.sesiones.get(`${mensaje.from}_selecting_form`);
+    if (isSelectingForm) {
+      formulariosLeads.sesiones.delete(`${mensaje.from}_selecting_form`); // Unconditionally delete
+      if (typeof mensaje.body === 'string' && /^\d+$/.test(mensaje.body.trim())) {
+          const idx = parseInt(mensaje.body.trim()) - 1;
+          const forms = formulariosLeads.obtenerFormularios();
+          if (idx >= 0 && idx < forms.length) {
+              const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
+              await whatsappClient.enviarMensaje(mensaje.from, init);
+              estadisticas.registrarMensajeEnviado();
+              return;
+          }
+      }
+    }
+
     // Verificar formulario activo
     if (formulariosLeads.tieneSesionActiva(mensaje.from)) {
       const respuesta = await formulariosLeads.procesarRespuesta(mensaje.from, mensaje.body);
@@ -77,6 +93,9 @@ async function procesarMensajeEntrante(mensaje) {
       await controlHumano.notificarMensajeUrgente(mensaje, contacto);
       return;
     }
+
+    // Protect against non-string body before string operations
+    if (typeof mensaje.body !== 'string') return;
 
     // Respuestas automáticas
     if (respuestasAutomaticas.debeResponder(mensaje.body, mensaje.from)) {
@@ -93,21 +112,10 @@ async function procesarMensajeEntrante(mensaje) {
          const forms = formulariosLeads.obtenerFormularios();
          let txt = "Selecciona un formulario:\n";
          forms.forEach((f, i) => txt += `${i+1}. ${f.nombre}\n`);
+         formulariosLeads.sesiones.set(`${mensaje.from}_selecting_form`, true); // Set the flag for next input
          await whatsappClient.enviarMensaje(mensaje.from, txt);
          estadisticas.registrarMensajeEnviado();
          return;
-    }
-
-    // Check form selection by number logic
-    if (/^\d+$/.test(mensaje.body.trim())) {
-        const idx = parseInt(mensaje.body.trim()) - 1;
-        const forms = formulariosLeads.obtenerFormularios();
-        if (idx >= 0 && idx < forms.length) {
-             const init = await formulariosLeads.iniciarFormulario(mensaje.from, forms[idx].id, contacto);
-             await whatsappClient.enviarMensaje(mensaje.from, init);
-             estadisticas.registrarMensajeEnviado();
-             return;
-        }
     }
   }
 }
