@@ -2,22 +2,27 @@ import pkg from 'whatsapp-web.js';
 const { Client, LocalAuth } = pkg;
 import qrcode from 'qrcode-terminal';
 import log from '../utils/logger.js';
+import { ENV } from '../utils/env.js';
 
 class WhatsAppClient {
   constructor() {
+    const puppeteerArgs = [
+      '--disable-dev-shm-usage',
+      '--disable-accelerated-2d-canvas',
+      '--no-first-run',
+      '--no-zygote',
+      '--disable-gpu',
+    ];
+
+    if (ENV.bot.disableSandbox) {
+      puppeteerArgs.push('--no-sandbox', '--disable-setuid-sandbox');
+    }
+
     this.client = new Client({
       authStrategy: new LocalAuth(),
       puppeteer: {
         headless: true,
-        args: [
-          '--no-sandbox',
-          '--disable-setuid-sandbox',
-          '--disable-dev-shm-usage',
-          '--disable-accelerated-2d-canvas',
-          '--no-first-run',
-          '--no-zygote',
-          '--disable-gpu',
-        ],
+        args: puppeteerArgs,
       },
     });
     this.ready = false;
