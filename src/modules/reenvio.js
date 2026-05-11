@@ -3,8 +3,7 @@ import path from 'path';
 import whatsappClient from './whatsappClient.js';
 import antiBan from './antiBan.js';
 import log from '../utils/logger.js';
-// TODO: Importar estadisticas cuando el módulo esté creado
-// import estadisticas from './estadisticas.js';
+import estadisticas from './estadisticas.js';
 
 const DATA_FILE = 'data/reenvio-config.json';
 
@@ -62,7 +61,7 @@ class ReenvioManager {
     this.colaMensajes.push(mensaje);
 
     if (!this.procesando) {
-        this.procesarCola();
+        this.procesarCola(); // Fire and forget
     }
   }
 
@@ -76,7 +75,8 @@ class ReenvioManager {
     const mensaje = this.colaMensajes.shift();
 
     log.separador('INICIANDO REENVÍO MASIVO');
-    log.info(`Mensaje: ${mensaje.body ? mensaje.body.substring(0, 50) + '...' : '[Media]'}`);
+    const mensajeTypeLabel = (mensaje.body && typeof mensaje.body === 'string' && mensaje.body.trim().length > 0) ? '[Texto]' : '[Media]';
+    log.info(`Mensaje: ${mensajeTypeLabel}`);
     log.info(`Destinos: ${this.config.gruposDestino.length} grupos`);
 
     const tiempoEstimado = antiBan.calcularTiempoEstimado(this.config.gruposDestino.length);
@@ -96,10 +96,10 @@ class ReenvioManager {
 
         if (exito) {
             enviados++;
-            // estadisticas.registrarReenvio(true);
+            estadisticas.registrarReenvio(true);
         } else {
             errores++;
-            // estadisticas.registrarReenvio(false);
+            estadisticas.registrarReenvio(false);
         }
 
         log.reenvio(this.config.canalOrigenNombre, grupo.nombre, exito);
@@ -113,7 +113,7 @@ class ReenvioManager {
     log.success(`Reenvío completado: ${enviados} ✅, ${errores} ❌`);
     log.separador();
 
-    this.procesarCola();
+    this.procesarCola(); // Continue processing next in queue
   }
 }
 

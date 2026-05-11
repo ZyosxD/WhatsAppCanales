@@ -28,25 +28,26 @@ class AlertasAdmin {
       let tipo = null;
       let palabrasEncontradas = [];
 
-      // Check Urgent
+      // Evaluate sequentially in prioritized order: urgente > oportunidad > importante
       const urgentes = this.palabrasUrgentes.filter(p => body.includes(p));
+      const oportunidades = this.palabrasOportunidad.filter(p => body.includes(p));
+      const importantes = this.palabrasImportantes.filter(p => body.includes(p));
+
       if (urgentes.length > 0) {
           tipo = 'urgente';
           palabrasEncontradas = urgentes;
-      }
-      // Check Opportunity
-      else if (this.palabrasOportunidad.some(p => body.includes(p))) {
-           tipo = 'oportunidad';
-           palabrasEncontradas = this.palabrasOportunidad.filter(p => body.includes(p));
-      }
-      // Check Important
-      else if (this.palabrasImportantes.some(p => body.includes(p))) {
+      } else if (oportunidades.length > 0) {
+          tipo = 'oportunidad';
+          palabrasEncontradas = oportunidades;
+      } else if (importantes.length > 0) {
           tipo = 'importante';
-          palabrasEncontradas = this.palabrasImportantes.filter(p => body.includes(p));
+          palabrasEncontradas = importantes;
       }
 
       if (tipo) {
-          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${mensaje.from}`);
+          // Timezone midnight fix context might be applicable in logging/scheduling, but not directly parsing time here.
+          // Applying log.redact for PII, keeping keywords plain.
+          log.warn(`Alerta detectada [${tipo}]: ${palabrasEncontradas.join(', ')} en mensaje de ${log.redact(mensaje.from)}`);
 
           return { tipo, palabras: palabrasEncontradas };
       }

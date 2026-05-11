@@ -10,7 +10,7 @@ if %errorlevel% neq 0 (
     echo [ERROR] Node.js no esta instalado.
     echo Por favor instale Node.js version 18 o superior.
     pause
-    exit
+    goto end
 )
 
 if not exist node_modules (
@@ -30,5 +30,7 @@ echo.
 echo  [INFO] Iniciando sistema...
 echo.
 
-call npm start
+node src/index.js
 pause
+
+:end
