@@ -61,6 +61,23 @@ const log = {
   },
   estado: (obj) => {
       console.table(obj);
+  },
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+    // PII masking for WhatsApp IDs and phone numbers
+    if (val.includes('@') || /^\d+$/.test(val.replace(/\D/g, ''))) {
+      const parts = val.split('@');
+      let numStr = parts[0];
+      if (numStr.length > 3) {
+        numStr = numStr.substring(0, 3) + '***';
+      }
+      return parts.length > 1 ? `${numStr}@${parts[1]}` : numStr;
+    }
+    // For other strings longer than 2 characters
+    if (val.length > 2) {
+      return val.charAt(0) + '***' + val.charAt(val.length - 1);
+    }
+    return val;
   }
 };
 

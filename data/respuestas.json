@@ -1,0 +1,62 @@
+{
+  "activo": true,
+  "palabrasActivacion": [
+    "hola",
+    "menu",
+    "info",
+    "buenos dias"
+  ],
+  "cooldownMinutos": 2,
+  "menuPrincipal": {
+    "saludo": "¡Hola! 👋 Bienvenido a *[Empresa]*",
+    "opciones": [
+      {
+        "numero": 1,
+        "texto": "📋 Información",
+        "respuesta": "Somos una empresa dedicada a..."
+      },
+      {
+        "numero": 2,
+        "texto": "💰 Precios",
+        "respuesta": "Nuestros precios son..."
+      },
+      {
+        "numero": 3,
+        "texto": "📍 Ubicación",
+        "respuesta": "Estamos ubicados en..."
+      },
+      {
+        "numero": 4,
+        "texto": "📞 Contacto",
+        "respuesta": "Contáctanos al..."
+      }
+    ]
+  },
+  "deteccionAutomatica": {
+    "migracion": [
+      "visa",
+      "papeles",
+      "migra",
+      "indocumentado"
+    ],
+    "abogados": [
+      "abogado",
+      "legal",
+      "demanda"
+    ],
+    "accidente": [
+      "accidente",
+      "choque",
+      "lesion"
+    ]
+  },
+  "directorio": {
+    "migracion": [
+      {
+        "nombre": "Abogado X",
+        "telefono": "123",
+        "especialidad": "Visas"
+      }
+    ]
+  }
+}

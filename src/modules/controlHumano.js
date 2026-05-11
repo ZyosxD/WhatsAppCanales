@@ -13,6 +13,8 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+    this.colaEscritura = Promise.resolve();
+    this.datosPendientes = false;
     this.cargarDatos();
   }
 
@@ -29,15 +31,21 @@ class ControlHumano {
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+    this.datosPendientes = true;
+    this.colaEscritura = this.colaEscritura.then(async () => {
+      if (!this.datosPendientes) return;
+      this.datosPendientes = false;
+      try {
+        await fs.promises.writeFile(DATA_FILE, JSON.stringify({
+            config: this.config,
+            contactosEnPausa: this.contactosEnPausa
+        }, null, 2));
+      } catch (error) {
+        log.error('Error guardando control humano', error);
+      }
+    });
+    return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -47,7 +55,7 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
-          this.guardarDatos();
+          this.guardarDatos(); // called asynchronously
           return false;
       }
       return true;
@@ -87,6 +95,9 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
+      if (!contacto) {
+          contacto = await mensaje.getContact();
+      }
       await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
