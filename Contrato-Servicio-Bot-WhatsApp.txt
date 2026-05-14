@@ -1,0 +1,46 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS PARA BOT DE WHATSAPP EMPRESARIAL
+
+Este contrato se celebra entre el Desarrollador (Zyos Matt) y el Cliente para la implementación y mantenimiento de un Bot de WhatsApp Empresarial (v1.4.3).
+
+1. OBJETO DEL CONTRATO
+El Desarrollador se compromete a instalar, configurar y mantener un Bot de WhatsApp con funciones de automatización, reenvío, captura de leads y atención automática según lo descrito en la Guía del Cliente.
+
+2. PRECIO Y FORMA DE PAGO
+El costo total por el desarrollo, configuración e implementación inicial es de $400 USD.
+El mantenimiento, monitoreo y soporte mensual tendrá un costo de $50 USD/mes, pagaderos al inicio de cada mes de servicio.
+
+3. DURACIÓN MÍNIMA
+El contrato tiene una duración mínima obligatoria de 3 a 6 meses. Durante este periodo, el Cliente no podrá cancelar el servicio sin incurrir en penalidades.
+
+4. TERMINACIÓN ANTICIPADA
+En caso de que el Cliente decida terminar el servicio antes de cumplir el periodo mínimo estipulado (3 a 6 meses), deberá abonar los meses restantes del contrato en su totalidad.
+
+5. LIMITACIÓN DE RESPONSABILIDAD
+El Desarrollador no se hace responsable por caídas del servidor, cortes de energía, problemas en los servicios de WhatsApp, Facebook, o Meta, ni de bloqueos (baneos) de números por violar los términos de servicio de WhatsApp.
+
+6. PROPIEDAD INTELECTUAL
+El código fuente del Bot, la arquitectura, los módulos (antiBan.js, reenvio.js, etc.) y cualquier sistema propietario desarrollado por Zyos Matt pertenece exclusivamente al Desarrollador. El Cliente obtiene únicamente el derecho de uso del servicio mientras pague la cuota de mantenimiento.
+
+7. LICENCIA DE CÓDIGO (OPCIONAL)
+En caso de que el Cliente desee adquirir el código fuente y todos sus derechos para uso propio o modificación, se negociará un precio aparte y distinto al mencionado en la Cláusula 2.
+
+8. CONFIDENCIALIDAD Y DATOS
+El Desarrollador se compromete a no compartir, vender ni utilizar los datos de los leads capturados ("data/leads.json") o cualquier información del Cliente.
+
+9. MANTENIMIENTO Y SOPORTE
+La cuota de mantenimiento de $50 USD/mes cubre monitoreo, actualizaciones menores, reinicios en caso de falla y soporte técnico general. Modificaciones profundas a la lógica requerirán una cotización adicional.
+
+10. RESPONSABILIDADES DEL CLIENTE
+El Cliente debe proporcionar un número de teléfono válido con acceso a WhatsApp, asegurar la disponibilidad de la cuenta y respetar las políticas de uso de Meta para evitar bloqueos.
+
+11. LEGISLACIÓN APLICABLE
+Este contrato se regirá por las leyes y normativas del país/estado acordado por ambas partes, las cuales aplican para la resolución de cualquier disputa.
+
+12. ACEPTACIÓN Y FIRMAS
+El presente contrato se entiende leído y aceptado por ambas partes a partir de la fecha de firma.
+
+Anexo Técnico incluido.
+
+Firma Desarrollador (Zyos Matt)                     Firma Cliente
+___________________________                        ___________________________
+Fecha:                                             Fecha:

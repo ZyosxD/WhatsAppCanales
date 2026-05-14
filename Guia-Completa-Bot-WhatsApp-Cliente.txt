@@ -1,0 +1,54 @@
+GUÍA COMPLETA: BOT DE WHATSAPP EMPRESARIAL PARA CLIENTES
+
+Bienvenido a tu nuevo asistente virtual. Esta guía te explicará todo lo que necesitas saber para aprovechar al máximo tu Bot de WhatsApp Empresarial v1.4.3.
+
+1. ¿QUÉ ES EL BOT?
+El Bot de WhatsApp Empresarial es un sistema inteligente diseñado para automatizar la atención a tus clientes 24/7. Funciona como un empleado digital que no descansa, contesta al instante, captura datos y te ayuda a distribuir tu contenido de forma masiva y organizada.
+
+2. ¿QUÉ PUEDE HACER? (4 FUNCIONES PRINCIPALES)
+A) Distribución de contenido: Reenvía mensajes y publicaciones desde tu canal principal hacia decenas de grupos de forma automática.
+B) Respuestas Automáticas: Despliega un menú interactivo y contesta consultas frecuentes al instante.
+C) Captura de Leads: Utiliza formularios conversacionales para recolectar información (nombre, teléfono, interés) de tus clientes potenciales.
+D) Notificaciones Instantáneas: Te envía un aviso de inmediato en tu WhatsApp personal cuando se captura un lead o alguien dice una palabra urgente.
+
+3. FUNCIONALIDADES DETALLADAS
+- Sistema Anti-Ban: El bot envía los mensajes en oleadas, con pausas aleatorias que simulan comportamiento humano para evitar bloqueos por parte de WhatsApp.
+- Control Humano: Cuando un lead deja sus datos o requiere ayuda urgente, el bot pausa automáticamente ese contacto por 7 días, permitiendo que un humano tome el control sin que el bot interfiera.
+- Reportes Diarios: Recibirás un resumen completo al final del día (mensajes enviados/recibidos, leads, alertas).
+- Programación de mensajes: Envía ofertas y recordatorios en la fecha y hora que tú elijas.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de WhatsApp exclusivo para el bot (de preferencia WhatsApp Business).
+- Un servidor VPS o una computadora encendida 24/7 para alojar el sistema.
+- Tu propio número de celular donde recibirás los reportes y alertas como administrador.
+
+5. PROCESO DE IMPLEMENTACIÓN (3 SEMANAS)
+- Semana 1: Recopilación de información, menús, preguntas del formulario y configuración del servidor.
+- Semana 2: Programación, pruebas internas y ajustes de zonas horarias.
+- Semana 3: Despliegue en vivo, capacitación y monitoreo intensivo inicial.
+
+6. CÓMO FUNCIONA DÍA A DÍA
+Tú solo tienes que revisar los leads que el bot te notifique, publicando tus novedades en el canal origen y dejando que el bot las replique. El sistema se encarga de dar la bienvenida, pedir datos y de pausarse solo cuando sea momento de cerrar la venta.
+
+7. LIMITACIONES Y CONSIDERACIONES
+- WhatsApp no permite el spam masivo desmedido. El bot debe respetar las pausas del sistema anti-ban, por lo que envíos a cientos de grupos pueden tardar de 15 a 30 minutos.
+- Tu teléfono del bot debe mantenerse conectado a internet si usamos WhatsApp Web, de lo contrario el bot se apagará.
+- No uses el número del bot para conversaciones personales.
+
+8. AHORRO DE TIEMPO
+Un asistente humano tarda en promedio de 2 a 3 minutos en recabar datos de un cliente. Con 10 consultas al día, eso son casi 15 horas al mes. Sumado al reenvío de mensajes (20 horas), el bot te ahorrará aproximadamente 36 horas mensuales, permitiéndote enfocarte en vender y no en teclear.
+
+9. PREGUNTAS FRECUENTES (FAQs)
+1. ¿El bot funciona si mi celular se apaga? No, a menos que uses un VPS, en cuyo caso es independiente.
+2. ¿Qué pasa si me bloquean el número? Te ayudaremos a vincular uno nuevo, pero no podemos evitar las políticas de Meta.
+3. ¿Puedo cambiar el menú después? Sí, cualquier cambio entra en la cuota de mantenimiento mensual.
+4. ¿El bot manda audios? Por ahora se limita a texto, imágenes y documentos.
+5. ¿Puede responder a Estados? No, está diseñado para chats privados y grupos.
+6. ¿Cuántos formularios puedo tener? Incluimos 3 por defecto (Migración, General, Accidente), pero podemos agregar más.
+7. ¿Puedo responderle a alguien aunque el bot esté activo? Sí, si es un lead, el bot ya lo pausó por 7 días.
+8. ¿Es compatible con WhatsApp Normal y Business? Con ambos, pero Business es recomendado.
+9. ¿Mis datos están seguros? Sí, todo se almacena en el servidor donde está el bot.
+10. ¿Qué pasa si quiero cancelar? Revisa la cláusula de terminación del contrato; si es después de los 3-6 meses mínimos, puedes cancelar sin recargo.
+
+10. SOPORTE Y CONTACTO
+Ante cualquier caída, error o ajuste que requieras, contacta a soporte técnico de Zyos Digital. El mantenimiento está incluido en tu mensualidad. ¡Estamos para ayudarte a escalar tu negocio!
