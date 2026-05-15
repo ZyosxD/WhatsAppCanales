@@ -11,6 +11,21 @@ const logger = winston.createLogger({
 });
 
 const log = {
+  redact: (val) => {
+    if (!val || typeof val !== 'string') return val;
+    // Check if it looks like a WhatsApp ID or phone number
+    if (val.includes('@') || /^\d+$/.test(val.replace(/\D/g, ''))) {
+      const match = val.match(/^(\+?\d{1,3})/);
+      const prefix = match ? match[1] : val.substring(0, 3);
+      return `${prefix}***`;
+    }
+
+    // Masking other strings (like names)
+    if (val.length > 2) {
+      return val[0] + '***' + val[val.length - 1];
+    }
+    return '***';
+  },
   info: (msg) => {
     console.log(chalk.cyan(`ℹ️  ${msg}`));
     logger.info(msg);

@@ -13,6 +13,11 @@ class ControlHumano {
       incluirLinkDirecto: true
     };
     this.contactosEnPausa = {};
+
+    // Write queue to prevent overlapping synchronous writes
+    this.colaEscritura = Promise.resolve();
+    this.datosPendientes = false;
+
     this.cargarDatos();
   }
 
@@ -23,21 +28,31 @@ class ControlHumano {
         const json = JSON.parse(data);
         this.config = json.config || this.config;
         this.contactosEnPausa = json.contactosEnPausa || {};
+      } else {
+        if (!fs.existsSync('data')) {
+            fs.mkdirSync('data', { recursive: true });
+        }
       }
     } catch (error) {
       log.error('Error cargando control humano', error);
     }
   }
 
-  guardarDatos() {
-    try {
-      fs.writeFileSync(DATA_FILE, JSON.stringify({
-          config: this.config,
-          contactosEnPausa: this.contactosEnPausa
-      }, null, 2));
-    } catch (error) {
-      log.error('Error guardando control humano', error);
-    }
+  async guardarDatos() {
+      this.datosPendientes = true;
+      this.colaEscritura = this.colaEscritura.then(async () => {
+          if (!this.datosPendientes) return;
+          try {
+              fs.writeFileSync(DATA_FILE, JSON.stringify({
+                  config: this.config,
+                  contactosEnPausa: this.contactosEnPausa
+              }, null, 2));
+              this.datosPendientes = false;
+          } catch (error) {
+              log.error('Error guardando control humano', error);
+          }
+      });
+      return this.colaEscritura;
   }
 
   estaEnPausa(from) {
@@ -47,6 +62,7 @@ class ControlHumano {
       const hasta = new Date(pausa.hasta);
       if (new Date() > hasta) {
           delete this.contactosEnPausa[from];
+          // Trigger save in background without awaiting to avoid blocking main loop
           this.guardarDatos();
           return false;
       }
@@ -66,8 +82,8 @@ class ControlHumano {
           hasta: hasta.toISOString(),
           diasPausa
       };
-      this.guardarDatos();
-      log.info(`Contacto pausado: ${nombre} (${from}) por ${diasPausa} días.`);
+      await this.guardarDatos();
+      log.info(`Contacto pausado: ${log.redact(nombre)} (${log.redact(from)}) por ${diasPausa} días.`);
   }
 
   async notificarNuevoLead(lead) {
@@ -75,10 +91,12 @@ class ControlHumano {
 
       if (this.config.notificarInstantaneo && ENV.admin.numero) {
           const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+          // Admin notification avoids log.redact so the admin actually sees the real info
           const mensaje = `🔔 *NUEVO LEAD - ACCIÓN REQUERIDA*\n\n` +
                           `👤 ${lead.contacto.nombre}\n` +
                           `📞 ${lead.contacto.numero}\n` +
                           `📋 Formulario: ${lead.formulario}\n` +
+                          `📝 Datos: ${Object.keys(lead.datos).map(k => `${k}: ${lead.datos[k]}`).join(', ')}\n` +
                           `⏸️ Bot pausado ${this.config.diasPausaDefault} días\n` +
                           (this.config.incluirLinkDirecto ? `👆 https://wa.me/${lead.contacto.numero}` : '');
 
@@ -87,11 +105,17 @@ class ControlHumano {
   }
 
   async notificarMensajeUrgente(mensaje, contacto) {
-      await this.pausarContacto(mensaje.from, contacto.pushname || 'Desconocido', 'Mensaje Urgente', 3);
+      if (!contacto && mensaje.getContact) {
+          contacto = await mensaje.getContact();
+      }
+      const nombreContacto = contacto?.pushname || 'Desconocido';
+
+      await this.pausarContacto(mensaje.from, nombreContacto, 'Mensaje Urgente', 3);
        if (ENV.admin.numero) {
            const numeroAdmin = ENV.admin.numero.includes('@') ? ENV.admin.numero : `${ENV.admin.numero}@c.us`;
+            // Admin notification avoids log.redact
             const aviso = `🚨 *ALERTA URGENTE*\n\n` +
-                          `👤 ${contacto.pushname || 'Usuario'}\n` +
+                          `👤 ${nombreContacto}\n` +
                           `📞 ${mensaje.from.replace('@c.us', '')}\n` +
                           `💬 "${mensaje.body}"\n\n` +
                           `⏸️ Bot pausado 3 días.\n` +

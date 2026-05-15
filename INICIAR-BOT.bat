@@ -1,34 +1,37 @@
 @echo off
-title WHATSAPP BOT - ZYOS DIGITAL
+chcp 65001 >nul
 color 0a
 mode con: cols=120 lines=35
-chcp 65001 >nul
+title WHATSAPP BOT EMPRESARIAL v1.4.3
 
-:check_node
-node -v >nul 2>&1
+:matrix
+cls
+echo 01010101010101010101010101010101010101010101010101010101010101010101010101010101
+echo.
+echo     __          __  _           _                            ____        _
+echo     \ \        / / | |         | |                          |  _ \      | |
+echo      \ \  /\  / /__| |__   __ _| |_ ___  __ _ _ __  _ __    | |_) | ___ | |_
+echo       \ \/  \/ / _ \ '_ \ / _` | __/ __|/ _` | '_ \| '_ \   |  _ < / _ \| __|
+echo        \  /\  /  __/ | | | (_| | |_\__ \ (_| | |_) | |_) |  | |_) | (_) | |_
+echo         \/  \/ \___|_| |_|\__,_|\__|___/\__,_| .__/| .__/   |____/ \___/ \__|
+echo                                              | |   | |
+echo                                              |_|   |_|
+echo.
+echo 01010101010101010101010101010101010101010101010101010101010101010101010101010101
+echo.
+echo Verificando dependencias...
+call node -v >nul 2>&1
 if %errorlevel% neq 0 (
-    echo [ERROR] Node.js no esta instalado.
-    echo Por favor instale Node.js version 18 o superior.
+    echo [ERROR] Node.js no está instalado. Por favor, instálalo desde https://nodejs.org/
     pause
-    exit
+    exit /b
 )
 
-if not exist node_modules (
-    echo [INFO] Instalando dependencias...
+if not exist "node_modules\" (
+    echo Instalando dependencias (esto puede tardar unos minutos)...
     call npm install
 )
 
-cls
-echo.
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo %random%%random%%random%%random%%random%%random%%random%%random%
-echo.
-echo  W H A T S A P P   B O T   E M P R E S A R I A L
-echo.
-echo           v1.4.3
-echo.
-echo  [INFO] Iniciando sistema...
-echo.
-
+echo Iniciando Bot...
 call npm start
 pause

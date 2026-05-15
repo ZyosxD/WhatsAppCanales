@@ -1,5 +1,4 @@
 import fs from 'fs';
-import whatsappClient from './whatsappClient.js';
 import log from '../utils/logger.js';
 
 const DATA_FILE = 'data/respuestas.json';
@@ -40,7 +39,10 @@ class RespuestasAutomaticas {
         const data = fs.readFileSync(DATA_FILE, 'utf8');
         this.config = JSON.parse(data);
       } else {
-        // Save default config if not exists
+        // Creates the data/respuestas.json file automatically as instructed
+        if (!fs.existsSync('data')) {
+            fs.mkdirSync('data', { recursive: true });
+        }
         this.guardarConfiguracion();
       }
     } catch (error) {
@@ -58,6 +60,9 @@ class RespuestasAutomaticas {
 
   debeResponder(mensajeBody, from) {
     if (!this.config.activo) return false;
+
+    // Type guard for non-string bodies (like media)
+    if (typeof mensajeBody !== 'string') return false;
 
     const body = mensajeBody.toLowerCase().trim();
 
@@ -94,10 +99,13 @@ class RespuestasAutomaticas {
   }
 
   procesarMensaje(mensajeBody, from) {
+      // Type guard for non-string bodies
+      if (typeof mensajeBody !== 'string') return null;
+
       this.cooldowns.set(from, Date.now());
       const body = mensajeBody.toLowerCase().trim();
 
-      // Check number option
+      // Check number option (replaced obtenerRespuestaOpcion)
       if (/^\d+$/.test(body)) {
           const num = parseInt(body);
           const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === num);
@@ -126,11 +134,6 @@ class RespuestasAutomaticas {
       menu += `\nEscribe el número de la opción deseada.`;
 
       return menu;
-  }
-
-  obtenerRespuestaOpcion(opcionNumero) {
-      const opcion = this.config.menuPrincipal.opciones.find(o => o.numero === parseInt(opcionNumero));
-      return opcion ? opcion.respuesta : null;
   }
 }
 
