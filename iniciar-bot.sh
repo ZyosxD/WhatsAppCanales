@@ -1,29 +1,35 @@
 #!/bin/bash
 
-# Colores
-GREEN='\033[0;32m'
+# Colores ANSI
+VERDE='\033[0;32m'
+ROJO='\033[0;31m'
 CYAN='\033[0;36m'
-RED='\033[0;31m'
-NC='\033[0m'
+AMARILLO='\033[1;33m'
+NC='\033[0m' # No Color
 
-echo -e "${GREEN}"
-echo "  W H A T S A P P   B O T   E M P R E S A R I A L"
-echo "           v1.4.3"
-echo -e "${NC}"
+function matrix_effect() {
+    echo -e "${VERDE}01010101010101010101010101010101010101010101010101010101${NC}"
+    echo -e "${VERDE}    WHATSAPP BOT EMPRESARIAL v1.4.3    ${NC}"
+    echo -e "${VERDE}01010101010101010101010101010101010101010101010101010101${NC}"
+}
 
-# Verificar Node
-if ! command -v node &> /dev/null; then
-    echo -e "${RED}[ERROR] Node.js no instalado.${NC}"
-    echo "Instale Node.js 18+ para continuar."
+clear
+matrix_effect
+
+echo -e "\n${CYAN}Verificando dependencias...${NC}"
+
+if ! command -v node &> /dev/null
+then
+    echo -e "${ROJO}[ERROR] Node.js no está instalado.${NC}"
+    echo -e "${AMARILLO}Ubuntu/Debian: sudo apt install nodejs npm${NC}"
+    echo -e "${AMARILLO}Mac: brew install node${NC}"
     exit 1
 fi
 
-# Instalar dependencias
 if [ ! -d "node_modules" ]; then
-    echo -e "${CYAN}[INFO] Instalando dependencias...${NC}"
+    echo -e "${AMARILLO}Instalando dependencias...${NC}"
     npm install
 fi
 
-# Iniciar
-echo -e "${GREEN}[START] Iniciando bot...${NC}"
+echo -e "\n${VERDE}Iniciando Bot...${NC}\n"
 npm start

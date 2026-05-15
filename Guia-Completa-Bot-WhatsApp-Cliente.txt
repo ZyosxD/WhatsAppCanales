@@ -1,0 +1,45 @@
+GUÍA COMPLETA DEL BOT DE WHATSAPP PARA CLIENTES
+=================================================
+
+1. ¿QUÉ ES EL BOT?
+Es un asistente virtual automatizado diseñado específicamente para empresas de servicios, capaz de atender a sus clientes 24/7 a través de WhatsApp.
+
+2. ¿QUÉ PUEDE HACER? (Funciones Principales)
+a) Respuestas Automáticas: Un menú interactivo atiende consultas frecuentes (horarios, ubicación, precios).
+b) Captura de Leads: Mediante formularios conversacionales, el bot le pide los datos al cliente interesado.
+c) Control Humano: Cuando detecta un cliente potencial, el bot notifica a tu equipo de ventas y se pausa automáticamente.
+d) Distribución de Contenido: Reenvía automáticamente mensajes de un canal a múltiples grupos.
+
+3. FUNCIONALIDADES DETALLADAS
+- Detecta palabras clave ("necesito un abogado", "información de visas").
+- Protecciones anti-bloqueo (Anti-ban).
+- Programación de mensajes para enviar recordatorios.
+
+4. ¿QUÉ NECESITAS PARA EMPEZAR?
+- Un número de WhatsApp exclusivo para el Bot (recomendado WhatsApp Business).
+- Computadora o servidor para alojar la aplicación.
+- Conexión a internet estable.
+
+5. PROCESO DE IMPLEMENTACIÓN
+Semana 1: Recopilación de información, menús y respuestas deseadas.
+Semana 2: Desarrollo y personalización del bot según su empresa.
+Semana 3: Pruebas, ajustes finales y entrega.
+
+6. CÓMO FUNCIONA EL DÍA A DÍA
+El bot atiende a todos los usuarios. Cuando un usuario llena un formulario solicitando sus servicios, usted recibe un mensaje de WhatsApp indicándole que hay un "NUEVO LEAD". El bot dejará de responder a esa persona por 7 días, permitiendo que usted le atienda personalmente.
+
+7. LIMITACIONES Y CONSIDERACIONES
+El bot simula el comportamiento humano. Para envíos masivos, el bot hace pausas intencionales. Un envío a 80 grupos puede tardar 20 minutos para evitar que WhatsApp bloquee la cuenta.
+
+8. AHORRO DE TIEMPO
+Automatizar preguntas frecuentes y capturar datos de clientes ahorra un promedio de 36 horas al mes de trabajo manual.
+
+9. PREGUNTAS FRECUENTES (FAQ)
+P: ¿Me pueden bloquear el número?
+R: Sí, si envía Spam a personas que no lo desean. El bot incluye protecciones (anti-ban), pero recomendamos seguir las buenas prácticas.
+
+P: ¿Puedo tomar el control del chat?
+R: Sí, al marcar a un usuario "en pausa", el bot deja de intervenir y usted puede chatear libremente.
+
+10. SOPORTE Y CONTACTO
+Para dudas o problemas técnicos, comuníquese con el soporte designado por el desarrollador.

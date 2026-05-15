@@ -1,0 +1,35 @@
+CONTRATO DE PRESTACIÓN DE SERVICIOS TECNOLÓGICOS (BOT DE WHATSAPP)
+===================================================================
+
+Entre [Nombre de la Agencia/Desarrollador], en adelante "EL PROVEEDOR", y [Nombre del Cliente/Empresa], en adelante "EL CLIENTE", se celebra el presente contrato bajo las siguientes cláusulas:
+
+1. OBJETO DEL CONTRATO
+EL PROVEEDOR se compromete a implementar, alojar y mantener un Bot de WhatsApp Empresarial con las funcionalidades de automatización, respuestas automáticas, captura de leads, control humano, y reenvío de contenido, de acuerdo con el Anexo Técnico.
+
+2. PRECIOS Y FORMA DE PAGO
+El servicio consta de dos componentes:
+- Pago inicial de implementación y desarrollo: $400 USD (Pago único).
+- Pago recurrente por mantenimiento y hosting: $50 USD/mes.
+
+3. DURACIÓN Y TERMINACIÓN
+El presente contrato tiene una duración mínima obligatoria de [3-6] meses. En caso de terminación anticipada por parte de EL CLIENTE, éste deberá abonar los meses restantes del periodo obligatorio.
+
+4. LIMITACIÓN DE RESPONSABILIDAD
+EL PROVEEDOR no será responsable por:
+a) Caídas en el servicio de WhatsApp, bloqueos de números por parte de Meta, o cambios en sus políticas.
+b) Caídas temporales del servidor de alojamiento que escapen al control directo de EL PROVEEDOR.
+
+5. PROPIEDAD INTELECTUAL
+El código fuente, arquitectura y scripts subyacentes son propiedad exclusiva de EL PROVEEDOR. EL CLIENTE adquiere únicamente el derecho de uso del software como servicio (SaaS).
+
+6. LICENCIA DE CÓDIGO
+En caso de que EL CLIENTE desee adquirir los derechos sobre el código fuente, este tendrá un costo adicional e independiente al presente contrato, a negociar entre las partes.
+
+7. SOPORTE Y MANTENIMIENTO
+El pago mensual incluye soporte técnico por errores del sistema, actualizaciones de seguridad, y mantenimiento del servidor. No incluye el desarrollo de nuevas características no contempladas en el Anexo Técnico.
+
+... (Faltan cláusulas estándar de confidencialidad, jurisdicción y firmas).
+
+Firmas:
+___________________________           ___________________________
+EL PROVEEDOR                          EL CLIENTE

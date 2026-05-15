@@ -14,6 +14,7 @@ const ENV = {
   bot: {
     nodeEnv: process.env.NODE_ENV || 'development',
     prefijo: process.env.PREFIJO_COMANDO || '!',
+    disableSandbox: process.env.PUPPETEER_DISABLE_SANDBOX === 'true'
   }
 };
 

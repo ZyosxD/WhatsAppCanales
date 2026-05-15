@@ -1,26 +1,40 @@
-GUÍA RÁPIDA DE INICIO
-=====================
+GUÍA RÁPIDA - BOT DE WHATSAPP EMPRESARIAL
+===========================================
 
-1. PREPARACIÓN
-   - Asegúrate de tener Node.js instalado (v18+).
-   - Ten tu teléfono listo para escanear el QR.
+1. REQUISITOS PREVIOS
+---------------------
+- Descarga e instala Node.js (versión 18 o superior) desde https://nodejs.org/
+- Ten tu celular con WhatsApp a mano.
 
-2. CONFIGURACIÓN
-   - Abre el archivo .env.example
-   - Guárdalo como .env
-   - Edita TIMEZONE y ADMIN_NUMERO (es vital).
+2. CONFIGURACIÓN INICIAL
+---------------------
+- Duplica el archivo `.env.example` y renómbralo a `.env`.
+- Abre el archivo `.env` en un bloc de notas y edita las siguientes líneas:
+   - TIMEZONE=America/Denver (Cámbialo por tu zona horaria, es OBLIGATORIO)
+   - ADMIN_NUMERO=1234567890 (Tu número con código de país, sin el +, ej. 5215512345678)
 
-3. INICIO
-   - Windows: Ejecuta INICIAR-BOT.bat
-   - Linux/Mac: Ejecuta ./iniciar-bot.sh
-   - Escanea el código QR que aparecerá en la terminal.
+3. CÓMO EJECUTAR EL BOT
+---------------------
+- Si usas Windows: Da doble clic en el archivo `INICIAR-BOT.bat`.
+- Si usas Mac/Linux: Abre la terminal, navega a la carpeta y escribe `./iniciar-bot.sh`.
 
-4. MENÚ PRINCIPAL
-   - Usa las flechas para navegar.
-   - Configura el "Canal Origen" y los "Grupos Destino".
-   - Activa el reenvío.
+4. VINCULAR CON WHATSAPP
+---------------------
+- La primera vez que lo inicies, descargará Chromium (puede demorar unos minutos).
+- Luego mostrará un código QR en la consola.
+- Abre WhatsApp en tu teléfono -> Dispositivos vinculados -> Vincular dispositivo.
+- Escanea el QR de la pantalla.
+- ¡Listo! El bot mostrará el menú principal.
 
-5. SOLUCIÓN DE PROBLEMAS
-   - Si el QR no carga, revisa tu conexión.
-   - Si el bot se detiene, revisa logs/error.log
-   - Para reiniciar sesión, borra la carpeta .wwebjs_auth
+5. CONFIGURAR REENVÍO
+---------------------
+- En el menú principal de la consola, elige "REENVÍO DE CANALES".
+- Selecciona el canal origen.
+- Selecciona los grupos destino.
+- Activa el reenvío.
+
+6. SOLUCIÓN DE PROBLEMAS
+---------------------
+- "No se pudo iniciar Puppeteer": Faltan dependencias de Chrome. Revisa el archivo COMANDOS-SERVIDOR.txt.
+- "Error TIMEZONE": Te olvidaste de configurar el archivo .env o escribiste mal la zona horaria.
+- El bot no lee los grupos: Asegúrate de que no seas sólo un participante en grupos donde está restringido enviar mensajes (Announce mode).

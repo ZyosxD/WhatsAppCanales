@@ -8,8 +8,9 @@ Bot de WhatsApp completo para automatización, reenvío de canales, captación d
 - **Respuestas automáticas**: Menú interactivo y detección de palabras clave.
 - **Captura de Leads**: Formularios conversacionales.
 - **Anti-Ban**: Sistema de protección con oleadas y pausas.
-- **Control Humano**: Pausas automáticas y notificaciones al admin.
+- **Control Humano**: Pausas automáticas de 7 días al capturar un lead y notificaciones al admin.
 - **Reportes**: Estadísticas diarias automáticas.
+- **Mensajes Programados**: Envía mensajes a una hora y fecha en específico.
 
 ## Requisitos
 
@@ -33,6 +34,7 @@ Bot de WhatsApp completo para automatización, reenvío de canales, captación d
 - `src/`: Código fuente.
 - `data/`: Datos persistentes (JSON).
 - `logs/`: Registros de actividad.
+- `tests/`: Pruebas unitarias.
 
 ## Soporte
 
